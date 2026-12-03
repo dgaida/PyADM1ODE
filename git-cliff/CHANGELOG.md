@@ -4,9 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## [unreleased]
 
+### Features
+
+- Shared settings framework and plant settings API  
+
+## [0.7.0] - 2026-11-20
+
 ### Miscellaneous Tasks
 
 - Prepare release 0.7.0  
+- Auto version and badges [skip ci]  
 
 ## [0.6.4] - 2026-11-20
 

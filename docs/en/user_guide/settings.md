@@ -47,16 +47,16 @@ settings.to_document()
 | `chps.<id>` | `P_el_nom`, `eta_el`, `eta_th` |
 | `substrate_costs` | Price per substrate [EUR/t FM] |
 
-- **Unknown fields and names are rejected**, so a typo fails at once, with the
-  dotted path of the field in the message.
-- **Everything is stored complete**: a version keeps its meaning when a default
-  in the code changes later.
-- **The layout is not a setting.** Which components a plant has, their volumes
+- **Unknown fields and names are rejected**, so a typo fails at once, with the  
+  dotted path of the field in the message.  
+- **Everything is stored complete**: a version keeps its meaning when a default  
+  in the code changes later.  
+- **The layout is not a setting.** Which components a plant has, their volumes  
   and connections are configuration, built with `PlantConfigurator` and saved
   with `BiogasPlant.to_json()`. The state of the digesters is not a setting
   either; `apply_settings` keeps it, so a changed temperature or feed takes
-  effect from the next step on.
-- `digester.adm1.get_effective_parameters()` returns the parameter values the
+  effect from the next step on.  
+- `digester.adm1.get_effective_parameters()` returns the parameter values the  
   ODE currently uses, overrides and defaults together; `get_calibration_parameters()`
   returns only the overrides.
 
@@ -79,15 +79,15 @@ service.diff(1)        # [SettingsChange('digesters.F1.T_ad', 313.15, 311.15), .
 service.rollback(1, author="tyn", reason="Back to the start")
 ```
 
-- `validate(patch)` checks without storing, `changes(patch)` lists the values a
+- `validate(patch)` checks without storing, `changes(patch)` lists the values a  
   change would alter, `replace(settings, ...)` stores complete settings, e.g.
-  values read from the plant.
-- A change without effect stores no version.
-- With `expected_version` a change is stored only if nobody changed the
-  settings in between (`SettingsConflictError`).
-- Errors come as `SettingsValidationError` with one readable line per problem,
-  e.g. `digesters.F1.adm1: unknown ADM1 parameter(s) ['k_dis_PSX']`.
-- `describe()` returns the JSON schema of the settings, with a description on
+  values read from the plant.  
+- A change without effect stores no version.  
+- With `expected_version` a change is stored only if nobody changed the  
+  settings in between (`SettingsConflictError`).  
+- Errors come as `SettingsValidationError` with one readable line per problem,  
+  e.g. `digesters.F1.adm1: unknown ADM1 parameter(s) ['k_dis_PSX']`.  
+- `describe()` returns the JSON schema of the settings, with a description on  
   every field, for a client to show.
 
 ## Versions
@@ -161,8 +161,8 @@ Every package re-exports the service, the stores and the guards from its own
 
 ## Limits
 
-- Roles and rights (who may change what) are not part of these packages.
-- The file store is meant for one machine; several machines or containers
-  without a shared disk need a database store.
-- A version is checked again when it is read: a stored name that the code no
+- Roles and rights (who may change what) are not part of these packages.  
+- The file store is meant for one machine; several machines or containers  
+  without a shared disk need a database store.  
+- A version is checked again when it is read: a stored name that the code no  
   longer knows cannot be loaded.

@@ -49,16 +49,16 @@ settings.to_document()
 | `chps.<id>` | `P_el_nom`, `eta_el`, `eta_th` |
 | `substrate_costs` | Preis je Substrat [EUR/t FM] |
 
-- **Unbekannte Felder und Namen werden abgelehnt**, ein Tippfehler fällt also
-  sofort auf, mit dem Pfad des Feldes in der Meldung.
-- **Gespeichert wird vollständig**: Eine Version behält ihre Bedeutung, auch
-  wenn sich später ein Standardwert im Code ändert.
-- **Der Aufbau ist keine Einstellung.** Welche Komponenten eine Anlage hat,
+- **Unbekannte Felder und Namen werden abgelehnt**, ein Tippfehler fällt also  
+  sofort auf, mit dem Pfad des Feldes in der Meldung.  
+- **Gespeichert wird vollständig**: Eine Version behält ihre Bedeutung, auch  
+  wenn sich später ein Standardwert im Code ändert.  
+- **Der Aufbau ist keine Einstellung.** Welche Komponenten eine Anlage hat,  
   ihre Volumen und Verbindungen sind Konfiguration; sie wird mit
   `PlantConfigurator` gebaut und mit `BiogasPlant.to_json()` gespeichert. Auch
   der Zustand der Fermenter ist keine Einstellung; `apply_settings` behält ihn,
-  eine geänderte Temperatur oder Fütterung wirkt ab dem nächsten Schritt.
-- `digester.adm1.get_effective_parameters()` liefert die Parameterwerte, die
+  eine geänderte Temperatur oder Fütterung wirkt ab dem nächsten Schritt.  
+- `digester.adm1.get_effective_parameters()` liefert die Parameterwerte, die  
   die ODE gerade nutzt, Überschreibungen und Standardwerte zusammen;
   `get_calibration_parameters()` nur die Überschreibungen.
 
@@ -81,15 +81,15 @@ service.diff(1)        # [SettingsChange('digesters.F1.T_ad', 313.15, 311.15), .
 service.rollback(1, author="tyn", reason="Zurück zum Ausgangsstand")
 ```
 
-- `validate(patch)` prüft ohne zu speichern, `changes(patch)` zeigt die
+- `validate(patch)` prüft ohne zu speichern, `changes(patch)` zeigt die  
   geänderten Werte, `replace(settings, ...)` speichert vollständige
-  Einstellungen, z. B. aus der Anlage gelesene Werte.
-- Eine Änderung ohne Wirkung legt keine Version an.
-- Mit `expected_version` wird nur gespeichert, wenn niemand in der
-  Zwischenzeit geändert hat (`SettingsConflictError`).
-- Fehler kommen als `SettingsValidationError` mit einer lesbaren Zeile je
-  Problem, z. B. `digesters.F1.adm1: unknown ADM1 parameter(s) ['k_dis_PSX']`.
-- `describe()` liefert das JSON-Schema der Einstellungen mit einer
+  Einstellungen, z. B. aus der Anlage gelesene Werte.  
+- Eine Änderung ohne Wirkung legt keine Version an.  
+- Mit `expected_version` wird nur gespeichert, wenn niemand in der  
+  Zwischenzeit geändert hat (`SettingsConflictError`).  
+- Fehler kommen als `SettingsValidationError` mit einer lesbaren Zeile je  
+  Problem, z. B. `digesters.F1.adm1: unknown ADM1 parameter(s) ['k_dis_PSX']`.  
+- `describe()` liefert das JSON-Schema der Einstellungen mit einer  
   Beschreibung je Feld, damit ein Client es anzeigen kann.
 
 ## Versionen
@@ -164,8 +164,8 @@ Jedes Paket exportiert Service, Speicher und Schutzgrenzen aus seinem eigenen
 
 ## Grenzen
 
-- Rollen und Rechte (wer darf was ändern) sind nicht Teil dieser Pakete.
-- Der Datei-Speicher ist für einen Rechner gedacht. Mehrere Rechner oder
-  Container ohne gemeinsames Laufwerk brauchen einen Datenbank-Speicher.
-- Eine Version wird beim Lesen neu geprüft. Ein gespeicherter Name, den der
+- Rollen und Rechte (wer darf was ändern) sind nicht Teil dieser Pakete.  
+- Der Datei-Speicher ist für einen Rechner gedacht. Mehrere Rechner oder  
+  Container ohne gemeinsames Laufwerk brauchen einen Datenbank-Speicher.  
+- Eine Version wird beim Lesen neu geprüft. Ein gespeicherter Name, den der  
   Code nicht mehr kennt, lässt sich nicht mehr laden.
