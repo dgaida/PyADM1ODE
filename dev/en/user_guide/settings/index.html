@@ -1102,17 +1102,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#guard-limits" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Guard limits
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#binding-to-a-plant" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2538,17 +2527,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#guard-limits" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Guard limits
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#binding-to-a-plant" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2636,7 +2614,7 @@ control packages use for their own settings, so every package offers one API:</p
 <tr>
 <td><code>SettingsService</code></td>
 <td></td>
-<td>Versions with author and reason, changes as merge patch, rollback, guard limits</td>
+<td>Versions with author and reason, changes as merge patch, rollback</td>
 </tr>
 <tr>
 <td><code>SettingsBound</code></td>
@@ -2764,33 +2742,12 @@ content.</p>
 </table>
 <p>A database store only has to implement <code>SettingsStore</code>: <code>versions()</code>,
 <code>latest()</code>, <code>append(version)</code> and the <code>model</code> attribute.</p>
-<h2 id="guard-limits">Guard limits<a class="headerlink" href="#guard-limits" title="Permanent link">&para;</a></h2>
-<p>Guards are bounds that settings changed through the API must keep, written in
-a YAML file nested like the settings, with a rule at every leaf:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nt">digesters</span><span class="p">:</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="s">"*"</span><span class="p p-Indicator">:</span><span class="w">                       </span><span class="c1"># every digester</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="nt">T_ad</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">ge</span><span class="p">:</span><span class="w"> </span><span class="nv">293.15</span><span class="p p-Indicator">,</span><span class="nt"> le</span><span class="p">:</span><span class="w"> </span><span class="nv">333.15</span><span class="p p-Indicator">,</span><span class="nt"> status</span><span class="p">:</span><span class="w"> </span><span class="nv">proposed</span><span class="p p-Indicator">,</span><span class="nt"> reason</span><span class="p">:</span><span class="w"> </span><span class="s">"Mesophilic</span><span class="nv"> </span><span class="s">or</span><span class="nv"> </span><span class="s">thermophilic"</span><span class="p p-Indicator">}</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="nt">adm1</span><span class="p">:</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">      </span><span class="nt">k_dis_PS</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">ge</span><span class="p">:</span><span class="w"> </span><span class="nv">0.005</span><span class="p p-Indicator">,</span><span class="nt"> le</span><span class="p">:</span><span class="w"> </span><span class="nv">0.5</span><span class="p p-Indicator">,</span><span class="nt"> status</span><span class="p">:</span><span class="w"> </span><span class="nv">proposed</span><span class="p p-Indicator">,</span><span class="nt"> reason</span><span class="p">:</span><span class="w"> </span><span class="s">"Plausible</span><span class="nv"> </span><span class="s">range"</span><span class="p p-Indicator">}</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nt">chps</span><span class="p">:</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="s">"*"</span><span class="p p-Indicator">:</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="nt">eta_el</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">le</span><span class="p">:</span><span class="w"> </span><span class="nv">0.5</span><span class="p p-Indicator">}</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyadm1.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">Guards</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">service</span> <span class="o">=</span> <span class="n">SettingsService</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="n">guards</span><span class="o">=</span><span class="n">Guards</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"config/guard_limits.yaml"</span><span class="p">))</span>
-</code></pre></div>
-<p>Rules: <code>ge</code> (at least), <code>le</code> (at most), <code>fixed</code> (exactly). <code>status</code> is
-<code>proposed</code> until a rule has been discussed, then <code>agreed</code>; <code>reason</code> is
-documentation. The service checks every version against the guards, the first
-one included; the API has no way to change the file. pyadm1 ships no guard
-file; a service that uses none passes <code>Guards.none()</code> or nothing.</p>
 <h2 id="binding-to-a-plant">Binding to a plant<a class="headerlink" href="#binding-to-a-plant" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyadm1.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">SettingsBound</span><span class="p">,</span> <span class="n">apply_settings</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">bound</span> <span class="o">=</span> <span class="n">SettingsBound</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="n">service</span><span class="p">,</span> <span class="n">apply_settings</span><span class="p">)</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">bound</span><span class="o">.</span><span class="n">sync</span><span class="p">()</span>            <span class="c1"># applies the newest version if it is not applied yet</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">bound</span><span class="o">.</span><span class="n">applied_version</span>   <span class="c1"># e.g. 2</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyadm1.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">SettingsBound</span><span class="p">,</span> <span class="n">apply_settings</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">bound</span> <span class="o">=</span> <span class="n">SettingsBound</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="n">service</span><span class="p">,</span> <span class="n">apply_settings</span><span class="p">)</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">bound</span><span class="o">.</span><span class="n">sync</span><span class="p">()</span>            <span class="c1"># applies the newest version if it is not applied yet</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">bound</span><span class="o">.</span><span class="n">applied_version</span>   <span class="c1"># e.g. 2</span>
 </code></pre></div>
 <p><code>SettingsBound</code> passes every other attribute to the plant. The extension
 packages subclass it so that their main call (<code>calibrate</code>, <code>run</code>, <code>solve</code>)
@@ -2827,7 +2784,7 @@ syncs first.</p>
 </tr>
 </tbody>
 </table>
-<p>Every package re-exports the service, the stores and the guards from its own
+<p>Every package re-exports the service and the stores from its own
 <code>settings</code> module, so a client imports from one place per package.</p>
 <h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
 <ul>
