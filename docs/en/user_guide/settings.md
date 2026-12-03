@@ -14,7 +14,7 @@ control packages use for their own settings, so every package offers one API:
 | Root model | `PlantSettings` | Validates values, converts to and from JSON, describes itself (`describe()`) |
 | `read_settings(target)` | from a `BiogasPlant` | The current values of the running object |
 | `apply_settings(target, settings)` | into a `BiogasPlant` | Puts settings into the running object |
-| `SettingsService` | | Versions with author and reason, changes as merge patch, rollback, guard limits |
+| `SettingsService` | | Versions with author and reason, changes as merge patch, rollback |
 | `SettingsBound` | | Keeps a running object on the newest version |
 
 ```text
@@ -105,34 +105,6 @@ content.
 A database store only has to implement `SettingsStore`: `versions()`,
 `latest()`, `append(version)` and the `model` attribute.
 
-## Guard limits
-
-Guards are bounds that settings changed through the API must keep, written in
-a YAML file nested like the settings, with a rule at every leaf:
-
-```yaml
-digesters:
-  "*":                       # every digester
-    T_ad: {ge: 293.15, le: 333.15, status: proposed, reason: "Mesophilic or thermophilic"}
-    adm1:
-      k_dis_PS: {ge: 0.005, le: 0.5, status: proposed, reason: "Plausible range"}
-chps:
-  "*":
-    eta_el: {le: 0.5}
-```
-
-```python
-from pyadm1.settings import Guards
-
-service = SettingsService(store, guards=Guards.load("config/guard_limits.yaml"))
-```
-
-Rules: `ge` (at least), `le` (at most), `fixed` (exactly). `status` is
-`proposed` until a rule has been discussed, then `agreed`; `reason` is
-documentation. The service checks every version against the guards, the first
-one included; the API has no way to change the file. pyadm1 ships no guard
-file; a service that uses none passes `Guards.none()` or nothing.
-
 ## Binding to a plant
 
 ```python
@@ -156,7 +128,7 @@ syncs first.
 | PyADM1ODE_estimate | `EstimationSettings` | estimators |
 | PyADM1ODE_control | `ControlSettings` | NMPC controllers |
 
-Every package re-exports the service, the stores and the guards from its own
+Every package re-exports the service and the stores from its own
 `settings` module, so a client imports from one place per package.
 
 ## Limits

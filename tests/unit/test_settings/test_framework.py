@@ -1,4 +1,4 @@
-"""The settings framework: patch, versions, guards and the service."""
+"""The settings framework: patch, versions and the service."""
 
 from __future__ import annotations
 
@@ -8,8 +8,6 @@ import pytest
 from pydantic import Field
 
 from pyadm1.settings import (
-    Guards,
-    GuardValue,
     InMemorySettingsStore,
     JsonlSettingsStore,
     SettingsBound,
@@ -39,14 +37,6 @@ class Demo(SettingsModel):
         if "name" in patch and patch["name"] != document["name"] and "blocks" not in patch:
             document["blocks"][patch["name"]] = {"gain": 1.0}
         return document
-
-    def guard_view(self):
-        # Rules on "active.*" apply to the active block only.
-        view = super().guard_view()
-        block = self.blocks[self.name]
-        view.append(GuardValue("active.gain", f"blocks.{self.name}.gain", block.gain))
-        view.append(GuardValue("active.limit", f"blocks.{self.name}.limit", block.limit, unbounded=float("inf")))
-        return view
 
 
 # ----------------------------------------------------------------------
@@ -102,46 +92,6 @@ class TestModel:
         assert model.__doc__ == "A cost."
         with pytest.raises(ValueError):
             model(w_limt=5.0)
-
-
-# ----------------------------------------------------------------------
-# Guards
-# ----------------------------------------------------------------------
-class TestGuards:
-    def test_nested_file_layout_is_flattened(self):
-        guards = Guards.from_mapping({"blocks": {"*": {"gain": {"le": 5.0, "reason": "r"}}}, "active": {"limit": {"le": 9.0}}})
-        assert set(guards.rules) == {"blocks.*.gain", "active.limit"}
-        assert guards.to_list()[0]["path"] == "blocks.*.gain"
-
-    def test_rule_without_bound_is_rejected(self):
-        with pytest.raises(ValueError):
-            Guards.from_mapping({"blocks": {"a": {"gain": {"status": "agreed"}}}})
-
-    def test_wildcard_checks_every_block(self):
-        guards = Guards.from_mapping({"blocks": {"*": {"gain": {"le": 1.5}}}})
-        found = guards.check(Demo())
-        assert [v.path for v in found] == ["blocks.b.gain"]
-        assert "must be <= 1.5" in str(found[0])
-
-    def test_view_paths_and_unbounded_values(self):
-        guards = Guards.from_mapping({"active": {"limit": {"le": 9.0}}})
-        assert [v.path for v in guards.check(Demo())] == ["blocks.a.limit"]  # missing limit counts as inf
-        assert guards.check(Demo(blocks={"a": Inner(limit=3.0), "b": Inner()})) == []
-
-    def test_fixed_rule(self):
-        guards = Guards.from_mapping({"name": {"fixed": "a"}})
-        assert guards.check(Demo()) == []
-        assert guards.check(Demo(name="b"))[0].message == "must be 'a', got 'b'"
-
-    def test_rule_on_missing_value_is_skipped_by_default(self):
-        guards = Guards.from_mapping({"blocks": {"zzz": {"gain": {"le": 1.0}}}})
-        assert guards.check(Demo()) == []
-
-    def test_load_from_yaml(self, tmp_path: Path):
-        file = tmp_path / "g.yaml"
-        file.write_text("blocks:\n  a:\n    gain: {ge: 0.5, status: agreed, reason: 'floor'}\n")
-        guards = Guards.load(file)
-        assert guards.rules["blocks.a.gain"].status == "agreed"
 
 
 # ----------------------------------------------------------------------
@@ -209,20 +159,6 @@ class TestService:
         with pytest.raises(SettingsConflictError):
             service.apply({"name": "a"}, author="t", reason="r", expected_version=1)
         service.apply({"name": "a"}, author="t", reason="r", expected_version=2)
-
-    def test_guards_reject_changes_and_initial_settings(self):
-        guards = Guards.from_mapping({"active": {"gain": {"le": 2.0, "reason": "cap"}}})
-        service = SettingsService(InMemorySettingsStore(Demo), guards=guards)
-        with pytest.raises(SettingsValidationError) as info:
-            service.apply({"blocks": {"a": {"gain": 3.0}}}, author="t", reason="r")
-        assert info.value.guard_violations[0].path == "blocks.a.gain"
-        service.apply({"blocks": {"b": {"gain": 3.0}}}, author="t", reason="inactive block")  # not guarded
-        with pytest.raises(SettingsValidationError):
-            service.apply({"name": "b", "blocks": {"b": {"gain": 3.0}}}, author="t", reason="would activate it")
-        with pytest.raises(SettingsValidationError):
-            SettingsService(
-                InMemorySettingsStore(Demo), initial=Demo(blocks={"a": Inner(gain=5.0), "b": Inner()}), guards=guards
-            )
 
     def test_describe(self, service):
         assert "blocks" in service.describe()["properties"]

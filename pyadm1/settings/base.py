@@ -21,7 +21,6 @@ from __future__ import annotations
 import inspect
 import re
 from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass
 from typing import Any, get_type_hints
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model
@@ -33,16 +32,14 @@ STRICT = ConfigDict(extra="forbid", frozen=True)
 
 
 class SettingsValidationError(ValueError):
-    """Settings that are not valid or break a guard.
+    """Settings that are not valid.
 
     Attributes:
         errors: One readable message per problem, with the dotted path of the field.
-        guard_violations: The broken guard rules, if any.
     """
 
-    def __init__(self, errors: list[str], guard_violations: list[Any] | None = None) -> None:
+    def __init__(self, errors: list[str]) -> None:
         self.errors = errors
-        self.guard_violations = guard_violations or []
         super().__init__("Invalid settings:\n" + "\n".join(f"  - {e}" for e in errors))
 
 
@@ -61,25 +58,6 @@ def validation_messages(exc: ValidationError) -> list[str]:
         message = error["msg"].removeprefix("Value error, ")
         lines.append(f"{path}: {message}" if path else message)
     return lines
-
-
-@dataclass(frozen=True)
-class GuardValue:
-    """One value of the settings as the guard rules see it.
-
-    Attributes:
-        rule_path: Path a rule is written against, e.g. ``"limits.digester.pH.min"``.
-        path: Where the value is in the settings, used in messages, e.g.
-            ``"limits.digesters.F1.pH.min"``. Several values may share a rule path.
-        value: The value; ``None`` for a missing one.
-        unbounded: What a missing value stands for when a bound is compared,
-            e.g. ``-inf`` for a lower limit bound. ``None`` skips the check.
-    """
-
-    rule_path: str
-    path: str
-    value: Any
-    unbounded: float | None = None
 
 
 class SettingsModel(BaseModel):
@@ -134,25 +112,6 @@ class SettingsModel(BaseModel):
             The document the patch is applied to.
         """
         return document
-
-    def guard_view(self) -> list[GuardValue]:
-        """The values that guard rules are checked against.
-
-        The default flattens the document: every leaf becomes a
-        :class:`GuardValue` whose rule path equals its path. A package
-        overrides it when rules should apply to derived values, e.g. to the
-        merged limits of every digester.
-        """
-        return [GuardValue(path, path, value) for path, value in flatten(self.to_document())]
-
-    def guard_default(self, rule_path: str) -> GuardValue | None:
-        """The value to check when a rule path matches nothing in :meth:`guard_view`.
-
-        The default is ``None``: a rule on a value that does not exist is not
-        checked. A package returns a :class:`GuardValue` when a missing value
-        must count as a violation, e.g. a removed limit.
-        """
-        return None
 
 
 def flatten(document: Mapping[str, Any], prefix: str = "") -> list[tuple[str, Any]]:
@@ -250,7 +209,6 @@ def parameter_model(
 
 __all__ = [
     "STRICT",
-    "GuardValue",
     "SettingsModel",
     "SettingsValidationError",
     "argument_descriptions",

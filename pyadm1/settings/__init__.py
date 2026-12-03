@@ -7,7 +7,7 @@ Every PyADM1ODE package exposes its settings the same way:
 - ``read_settings(target)`` and ``apply_settings(target, settings)`` to
   move values between the settings and the running object,
 - :class:`SettingsService` on a :class:`SettingsStore` for versions with
-  author and reason, merge-patch changes, rollback and guard limits,
+  author and reason, merge-patch changes and rollback,
 - :class:`SettingsBound` to keep a running object on the newest version.
 
 The framework classes live here and are reused by the calibration, estimation
@@ -16,7 +16,6 @@ and control packages, so a service above them (REST, MCP) talks to one API.
 
 from .base import (
     STRICT,
-    GuardValue,
     SettingsModel,
     SettingsValidationError,
     argument_descriptions,
@@ -24,7 +23,6 @@ from .base import (
     parameter_model,
     validation_messages,
 )
-from .guards import GuardRule, Guards, GuardViolation, flatten_rules, path_matches
 from .patch import SettingsChange, merge_patch, settings_diff
 from .plant import ChpSettings, DigesterSettings, PlantSettings, SolverSettings, apply_settings, read_settings
 from .service import SettingsBound, SettingsService
@@ -42,10 +40,6 @@ __all__ = [
     "STRICT",
     "ChpSettings",
     "DigesterSettings",
-    "GuardRule",
-    "GuardValue",
-    "GuardViolation",
-    "Guards",
     "InMemorySettingsStore",
     "JsonlSettingsStore",
     "PlantSettings",
@@ -62,10 +56,8 @@ __all__ = [
     "argument_descriptions",
     "check_successor",
     "flatten",
-    "flatten_rules",
     "merge_patch",
     "parameter_model",
-    "path_matches",
     "read_settings",
     "settings_diff",
     "utc_now",

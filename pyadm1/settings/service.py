@@ -3,11 +3,11 @@
 :class:`SettingsService` is the one place where settings change. Every change
 
 1. is a JSON merge patch on the current settings (see :mod:`.patch`),
-2. is validated by the settings model and checked against the guard limits,
+2. is validated by the settings model,
 3. is stored as a new, complete version with author and reason.
 
-The service is the same in every PyADM1ODE package; only the settings model,
-the guards and the ``apply`` function differ. It has no dependency on a web
+The service is the same in every PyADM1ODE package; only the settings model
+and the ``apply`` function differ. It has no dependency on a web
 or MCP framework: a server above only calls these methods.
 
 Example:
@@ -25,7 +25,6 @@ from typing import Any, Generic, TypeVar
 from pydantic import ValidationError
 
 from .base import SettingsModel, SettingsValidationError, validation_messages
-from .guards import Guards
 from .patch import SettingsChange, merge_patch, settings_diff
 from .store import SettingsConflictError, SettingsStore, SettingsVersion
 
@@ -39,26 +38,19 @@ class SettingsService(Generic[TSettings]):
         store: Where the versions are kept; it names the settings model.
         initial: Settings stored as version 1 when the store is empty;
             ``None`` for the model's defaults. Ignored for a store that has versions.
-        guards: Guard rules; ``None`` checks nothing.
         author: Author of the initial version.
-
-    Raises:
-        SettingsValidationError: If the initial settings break a guard.
     """
 
     def __init__(
         self,
         store: SettingsStore[TSettings],
         initial: TSettings | None = None,
-        guards: Guards | None = None,
         author: str = "system",
     ) -> None:
         self.store = store
         self.model: type[TSettings] = store.model
-        self.guards = guards if guards is not None else Guards.none()
         if store.latest() is None:
             settings = initial if initial is not None else self.model()
-            self._check_guards(settings)
             store.append(
                 SettingsVersion[self.model](  # type: ignore[valid-type]
                     version=1, parent=None, author=author, reason="Initial settings", kind="initial", settings=settings
@@ -125,25 +117,18 @@ class SettingsService(Generic[TSettings]):
             The new settings.
 
         Raises:
-            SettingsValidationError: If the result is invalid or breaks a guard.
+            SettingsValidationError: If the result is invalid.
         """
         document = self.model.prepare_patch(self.settings.to_document(), patch)
         try:
             settings = self.model.model_validate(merge_patch(document, patch))
         except ValidationError as exc:
             raise SettingsValidationError(validation_messages(exc)) from None
-        self._check_guards(settings)
         return settings
 
     def changes(self, patch: Mapping[str, Any]) -> list[SettingsChange]:
         """Values a change would alter, checked like :meth:`validate`."""
         return settings_diff(self.settings.to_document(), self.validate(patch).to_document())
-
-    def _check_guards(self, settings: TSettings) -> None:
-        """Raise ``SettingsValidationError`` when ``settings`` violate a guard."""
-        violations = self.guards.check(settings)
-        if violations:
-            raise SettingsValidationError([str(v) for v in violations], violations)
 
     # ------------------------------------------------------------------
     # Changing
@@ -165,7 +150,7 @@ class SettingsService(Generic[TSettings]):
             The new version, or the current one if nothing changes.
 
         Raises:
-            SettingsValidationError: If the change is invalid or breaks a guard.
+            SettingsValidationError: If the change is invalid.
             SettingsConflictError: If ``expected_version`` is not the newest.
         """
         current = self._expect(expected_version)
@@ -189,11 +174,9 @@ class SettingsService(Generic[TSettings]):
             The new version, or the current one if nothing changes.
 
         Raises:
-            SettingsValidationError: If the settings break a guard.
             SettingsConflictError: If ``expected_version`` is not the newest.
         """
         current = self._expect(expected_version)
-        self._check_guards(settings)
         if not settings_diff(current.settings.to_document(), settings.to_document()):
             return current
         return self._store(current, settings, author=author, reason=reason, kind="change")
@@ -202,8 +185,6 @@ class SettingsService(Generic[TSettings]):
         self, version: int, *, author: str, reason: str, expected_version: int | None = None
     ) -> SettingsVersion[TSettings]:
         """Restore the content of an earlier version as a new version.
-
-        The restored settings are checked against today's guards.
 
         Args:
             version: The version to restore.
@@ -216,12 +197,10 @@ class SettingsService(Generic[TSettings]):
 
         Raises:
             KeyError: If there is no such version.
-            SettingsValidationError: If the old settings break a current guard.
             SettingsConflictError: If ``expected_version`` is not the newest.
         """
         current = self._expect(expected_version)
         source = self.get(version)
-        self._check_guards(source.settings)
         return self._store(current, source.settings, author=author, reason=reason, kind="rollback", source_version=version)
 
     def _expect(self, expected_version: int | None) -> SettingsVersion[TSettings]:

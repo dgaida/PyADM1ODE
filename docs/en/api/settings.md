@@ -48,14 +48,6 @@
     options:
       show_root_heading: true
 
-::: pyadm1.settings.guards.Guards
-    options:
-      show_root_heading: true
-
-::: pyadm1.settings.guards.GuardRule
-    options:
-      show_root_heading: true
-
 ::: pyadm1.settings.patch.merge_patch
     options:
       show_root_heading: true

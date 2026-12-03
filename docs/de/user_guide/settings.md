@@ -16,7 +16,7 @@ bietet damit dieselbe API:
 | Wurzelmodell | `PlantSettings` | Prüft Werte, wandelt von und nach JSON, beschreibt sich selbst (`describe()`) |
 | `read_settings(ziel)` | aus einer `BiogasPlant` | Die aktuellen Werte des laufenden Objekts |
 | `apply_settings(ziel, settings)` | in eine `BiogasPlant` | Setzt Einstellungen in das laufende Objekt |
-| `SettingsService` | | Versionen mit Autor und Grund, Änderungen als Merge-Patch, Rollback, Schutzgrenzen |
+| `SettingsService` | | Versionen mit Autor und Grund, Änderungen als Merge-Patch, Rollback |
 | `SettingsBound` | | Hält ein laufendes Objekt auf der neuesten Version |
 
 ```text
@@ -107,35 +107,6 @@ eine neue Version mit altem Inhalt.
 Ein Datenbank-Speicher muss nur `SettingsStore` umsetzen: `versions()`,
 `latest()`, `append(version)` und das Attribut `model`.
 
-## Schutzgrenzen
-
-Schutzgrenzen sind Grenzen, die über die API geänderte Einstellungen einhalten
-müssen. Sie stehen in einer YAML-Datei, verschachtelt wie die Einstellungen,
-mit einer Regel an jedem Blatt:
-
-```yaml
-digesters:
-  "*":                       # jeder Fermenter
-    T_ad: {ge: 293.15, le: 333.15, status: proposed, reason: "Mesophil oder thermophil"}
-    adm1:
-      k_dis_PS: {ge: 0.005, le: 0.5, status: proposed, reason: "Plausibler Bereich"}
-chps:
-  "*":
-    eta_el: {le: 0.5}
-```
-
-```python
-from pyadm1.settings import Guards
-
-service = SettingsService(store, guards=Guards.load("config/guard_limits.yaml"))
-```
-
-Regeln: `ge` (mindestens), `le` (höchstens), `fixed` (genau). `status` ist
-`proposed`, bis eine Regel besprochen ist, danach `agreed`; `reason` ist
-Dokumentation. Der Service prüft jede Version dagegen, auch die erste; die API
-kann die Datei nicht ändern. pyadm1 liefert keine Schutzgrenzen mit; ein
-Dienst ohne Grenzen übergibt `Guards.none()` oder nichts.
-
 ## Anbindung an eine Anlage
 
 ```python
@@ -159,7 +130,7 @@ Erweiterungspakete leiten davon ab, sodass ihr Hauptaufruf (`calibrate`,
 | PyADM1ODE_estimate | `EstimationSettings` | Schätzer |
 | PyADM1ODE_control | `ControlSettings` | NMPC-Regler |
 
-Jedes Paket exportiert Service, Speicher und Schutzgrenzen aus seinem eigenen
+Jedes Paket exportiert Service und Speicher aus seinem eigenen
 `settings`-Modul, ein Client importiert also je Paket aus einer Stelle.
 
 ## Grenzen
