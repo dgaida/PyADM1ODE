@@ -73,6 +73,8 @@ plugins:
             Herkunft der Werte: Origin of the Values
             Anwendungen: Applications
             Fortgeschrittene Funktionen: Advanced Features
+            Einstellungen über eine API: Settings through an API
+            Einstellungen: Settings
             Fehlerbehebung: Troubleshooting
             API für LLM: API for LLM
             ADM1-Implementierung: ADM1 Implementation
@@ -151,6 +153,7 @@ nav:
           - Sensoren: user_guide/components/sensors.md
       - Anwendungen: user_guide/applications.md
       - Fortgeschrittene Funktionen: user_guide/advanced_features.md
+      - Einstellungen über eine API: user_guide/settings.md
       - Fehlerbehebung: user_guide/troubleshooting.md
       - API für LLM: user_guide/llm_api.md
   - Substrate:
@@ -189,6 +192,7 @@ nav:
       - Konfigurator: api/configurator.md
       - Simulation: api/simulation.md
       - Substrate: api/substrates.md
+      - Einstellungen: api/settings.md
   - Changelog: CHANGELOG.md
 
 extra:

@@ -41,6 +41,7 @@ dependencies = [
     "matplotlib",
     "networkx",
     "PyYAML>=6.0",
+    "pydantic>=2",
     "tomli>=2.0; python_version < '3.11'",
 ]
 

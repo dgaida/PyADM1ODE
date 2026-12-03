@@ -9,5 +9,6 @@ dependencies:
   - numpy
   - pandas
   - pyyaml
+  - pydantic>=2
   - scipy
   - pip

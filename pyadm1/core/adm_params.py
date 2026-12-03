@@ -123,6 +123,18 @@ class ADMParams:
             "V_I_x": _F_CH_XB * _V_CH + _F_PR_XB * _V_PR + _F_LI_XB * _V_LI,
         }
 
+    #: Gas parameters a calibration may override besides the kinetic ones.
+    GAS_PARAMETER_NAMES = ("K_H_co2", "K_H_ch4", "K_H_h2", "k_p", "k_L_a")
+
+    @classmethod
+    def calibration_parameter_names(cls) -> list[str]:
+        """Names of the parameters :meth:`ADM1.set_calibration_parameters` acts on.
+
+        Returns:
+            The kinetic parameter names followed by :data:`GAS_PARAMETER_NAMES`.
+        """
+        return list(cls.get_kinetic_params()) + list(cls.GAS_PARAMETER_NAMES)
+
     @staticmethod
     def get_kinetic_params() -> dict:
         """

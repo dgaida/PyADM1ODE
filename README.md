@@ -40,6 +40,7 @@ PyADM1ODE/
 - **Modulare Architektur**: Komponentenbasierter Aufbau von Biogasanlagen (Fermenter, BHKW, Pumpen, Rührwerke, etc.).  
 - **Wissenschaftlich fundiert**: Implementierung des ADM1da-Modells für realistische Simulationen landwirtschaftlicher Anlagen.  
 - **Einfache Konfiguration**: Programmatische Konfiguration oder über JSON-Dateien.  
+- **Einstellungen über eine API**: `pyadm1.settings` hält ADM1-Parameter, Temperaturen, Fütterung, Solver und BHKW-Daten einer laufenden Anlage als geprüfte Pydantic-Modelle mit Versionen, Merge-Patch-Änderungen und Schutzgrenzen; dieselbe API nutzen die Erweiterungen für Kalibrierung, Schätzung und Regelung.  
 - **Gasstrecke in vier Durchläufen**: Speicher, Verbraucher und Fackeln werden in jedem Zeitschritt mit dem Gas berechnet, das tatsächlich ankommt.  
 - **Bilingualität**: Vollständige Dokumentation in Deutsch und Englisch.  
 

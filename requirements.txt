@@ -5,6 +5,7 @@ numpy>=1.20.0
 pandas>=1.3.0
 scipy>=1.7.0
 PyYAML>=6.0
+pydantic>=2
 
 # Differentiable ADM1 backend (pyadm1.core.adm1_torch).
 # Required in CI: without it the torch tests are skipped via importorskip and

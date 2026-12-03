@@ -614,6 +614,27 @@ class ADM1:
         """Return a copy of the current calibration parameters."""
         return self._calibration_params.copy()
 
+    def get_effective_parameters(self) -> dict[str, float]:
+        """The parameter values the ODE currently uses.
+
+        Unlike :meth:`get_calibration_parameters`, which lists only the
+        overrides, this returns every parameter a calibration may set with its
+        current value: the temperature-corrected kinetic parameters, the Henry
+        constants and the gas transfer parameters ``k_p`` and ``k_L_a``.
+
+        Returns:
+            ``{name: value}`` for every name in
+            :meth:`ADMParams.calibration_parameter_names`.
+        """
+        values = {key: float(value) for key, value in self._kinetic.items()}
+        values["K_H_co2"] = float(self._K_H_co2)
+        values["K_H_ch4"] = float(self._K_H_ch4)
+        values["K_H_h2"] = float(self._K_H_h2)
+        for key, default in (("k_p", self._k_p), ("k_L_a", self._k_L_a)):
+            override = self._calibration_params.get(key)
+            values[key] = float(default if override is None else override)
+        return values
+
     # ------------------------------------------------------------------
     # Gas calculation
     # ------------------------------------------------------------------

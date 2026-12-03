@@ -202,6 +202,10 @@ class Digester(Component):
         self._V_liq_max = float(V_liq)
         self._initial_fill_fraction = float(initial_fill_fraction)
         self._tau_out = float(outflow_time_constant)
+        #: ODE solver options of :meth:`step`: ``method``, ``rtol``, ``atol`` and
+        #: ``max_step_fraction``. A key that is missing falls back to the
+        #: ``ADM1_SOLVE_*`` environment variables, then to the defaults.
+        self.solver_options: dict[str, Any] = {}
 
         self.adm1_state: list[float] = []
         self.Q_substrates: list[float] = [0.0] * 10
@@ -757,14 +761,16 @@ class Digester(Component):
         # be loosened via env vars (ADM1_SOLVE_RTOL / _ATOL / _MAXSTEP_FRAC) for a
         # faster, slightly-less-accurate integration — e.g. the expensive UKF
         # sigma-point propagation on stiff trajectories (see run_ukf_references.py).
-        rtol = float(os.environ.get("ADM1_SOLVE_RTOL", "1e-6"))
-        atol = float(os.environ.get("ADM1_SOLVE_ATOL", "1e-8"))
-        max_step_frac = float(os.environ.get("ADM1_SOLVE_MAXSTEP_FRAC", "0.1"))
+        # ``solver_options`` (see ``pyadm1.settings``) takes precedence over both.
+        options = self.solver_options
+        rtol = float(options.get("rtol", os.environ.get("ADM1_SOLVE_RTOL", "1e-6")))
+        atol = float(options.get("atol", os.environ.get("ADM1_SOLVE_ATOL", "1e-8")))
+        max_step_frac = float(options.get("max_step_fraction", os.environ.get("ADM1_SOLVE_MAXSTEP_FRAC", "0.1")))
         result = solve_ivp(
             fun=self.adm1.rhs_callable(),
             t_span=(t, t + dt),
             y0=self.adm1_state,
-            method="BDF",
+            method=str(options.get("method", "BDF")),
             rtol=rtol,
             atol=atol,
             max_step=max(max_step_frac * dt, 1.0e-3),
@@ -890,6 +896,7 @@ class Digester(Component):
             "outflow_time_constant": self._tau_out,
             "adm1_backend": self.adm1.backend,
             "calibration_parameters": self.get_calibration_parameters(),
+            "solver_options": dict(self.solver_options),
             "inputs": self.inputs,
             "outputs": self.outputs,
             "state": self.state,
@@ -919,6 +926,7 @@ class Digester(Component):
         digester.outputs = config.get("outputs", [])
         if config.get("calibration_parameters"):
             digester.apply_calibration_parameters(config["calibration_parameters"])
+        digester.solver_options = dict(config.get("solver_options") or {})
         if "state" in config:
             digester.initialize(config["state"])
             # Restore the live sludge volume after initialize() applied the
