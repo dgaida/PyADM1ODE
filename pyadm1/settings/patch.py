@@ -54,6 +54,7 @@ class SettingsChange:
     new: Any
 
     def __str__(self) -> str:
+        """Return the change as ``path: old -> new``."""
         return f"{self.path}: {self.old!r} -> {self.new!r}"
 
 

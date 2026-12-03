@@ -58,6 +58,7 @@ class GuardRule(BaseModel):
 
     @model_validator(mode="after")
     def _check(self) -> GuardRule:
+        """Require at least one bound and a consistent ``ge``/``le`` pair."""
         if self.ge is None and self.le is None and self.fixed is None:
             raise ValueError("a guard rule needs ge, le or fixed")
         if self.ge is not None and self.le is not None and self.ge > self.le:
@@ -112,10 +113,12 @@ class GuardViolation:
     rule: GuardRule
 
     def __str__(self) -> str:
+        """Return the violation as one readable line with status and reason."""
         return f"{self.path}: {self.message} (guard, {self.rule.status}: {self.rule.reason})"
 
 
 def _is_rule(value: Any) -> bool:
+    """Return whether ``value`` is a guard rule mapping rather than a nested group."""
     return isinstance(value, Mapping) and bool(value) and set(value) <= RULE_KEYS and bool(set(value) & {"ge", "le", "fixed"})
 
 
@@ -164,6 +167,7 @@ class Guards(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def _accept_nested(cls, data: Any) -> Any:
+        """Accept a nested YAML mapping and flatten it to ``rules``."""
         if isinstance(data, Mapping) and set(data) != {"rules"}:
             return {"rules": flatten_rules(data)}
         return data

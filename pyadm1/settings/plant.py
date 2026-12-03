@@ -78,6 +78,7 @@ class DigesterSettings(SettingsModel):
     @field_validator("Q_substrates")
     @classmethod
     def _non_negative_feed(cls, value: list[float] | None) -> list[float] | None:
+        """Reject negative feed rates."""
         if value is not None and any(q < 0 for q in value):
             raise ValueError("feed rates must not be negative")
         return value
@@ -85,6 +86,7 @@ class DigesterSettings(SettingsModel):
     @field_validator("adm1")
     @classmethod
     def _known_parameters(cls, value: dict[str, float]) -> dict[str, float]:
+        """Allow only known ADM1 calibration parameters with positive values."""
         known = ADMParams.calibration_parameter_names()
         unknown = sorted(set(value) - set(known))
         if unknown:
@@ -106,6 +108,7 @@ class ChpSettings(SettingsModel):
 
     @model_validator(mode="after")
     def _total_efficiency(self) -> ChpSettings:
+        """Require the electrical and thermal efficiency to sum to at most 1."""
         if self.eta_el + self.eta_th > 1.0:
             raise ValueError(f"eta_el + eta_th must not exceed 1, got {self.eta_el + self.eta_th:.3f}")
         return self
@@ -140,6 +143,7 @@ class PlantSettings(SettingsModel):
     @field_validator("substrate_costs")
     @classmethod
     def _non_negative_costs(cls, value: dict[str, float]) -> dict[str, float]:
+        """Reject negative substrate costs."""
         bad = sorted(name for name, cost in value.items() if cost < 0)
         if bad:
             raise ValueError(f"substrate cost(s) {bad} must not be negative")
@@ -150,6 +154,7 @@ class PlantSettings(SettingsModel):
 # Reading from and applying to a plant
 # ----------------------------------------------------------------------
 def _components(plant: BiogasPlant, kind: ComponentType) -> dict[str, Any]:
+    """Return the plant components of one type keyed by component id."""
     return {cid: c for cid, c in plant.components.items() if c.component_type is kind}
 
 

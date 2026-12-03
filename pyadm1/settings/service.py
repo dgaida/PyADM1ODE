@@ -140,6 +140,7 @@ class SettingsService(Generic[TSettings]):
         return settings_diff(self.settings.to_document(), self.validate(patch).to_document())
 
     def _check_guards(self, settings: TSettings) -> None:
+        """Raise ``SettingsValidationError`` when ``settings`` violate a guard."""
         violations = self.guards.check(settings)
         if violations:
             raise SettingsValidationError([str(v) for v in violations], violations)
@@ -224,6 +225,7 @@ class SettingsService(Generic[TSettings]):
         return self._store(current, source.settings, author=author, reason=reason, kind="rollback", source_version=version)
 
     def _expect(self, expected_version: int | None) -> SettingsVersion[TSettings]:
+        """Return the current version, or raise when it differs from ``expected_version``."""
         current = self.current()
         if expected_version is not None and expected_version != current.version:
             raise SettingsConflictError(
@@ -232,6 +234,7 @@ class SettingsService(Generic[TSettings]):
         return current
 
     def _store(self, current: SettingsVersion[TSettings], settings: TSettings, **fields: Any) -> SettingsVersion[TSettings]:
+        """Append ``settings`` as the successor of ``current`` and return the new version."""
         version = SettingsVersion[self.model](  # type: ignore[valid-type]
             version=current.version + 1, parent=current.version, settings=settings, **fields
         )
@@ -284,6 +287,7 @@ class SettingsBound(Generic[TSettings]):
         return current.version
 
     def __getattr__(self, name: str) -> Any:
+        """Delegate every other attribute to the bound target."""
         return getattr(self.target, name)
 
 
