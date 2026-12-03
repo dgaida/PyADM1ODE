@@ -6,7 +6,17 @@ All notable changes to this project will be documented in this file.
 
 ### Features
 
+- Add docstrings to enhance clarity in guards, patch, plant, and service modules  
+
+## [0.7.1] - 2026-12-03
+
+### Features
+
 - Shared settings framework and plant settings API  
+
+### Miscellaneous Tasks
+
+- Auto version and badges [skip ci]  
 
 ## [0.7.0] - 2026-11-20
 
