@@ -4,9 +4,19 @@ All notable changes to this project will be documented in this file.
 
 ## [unreleased]
 
+### Refactor
+
+- Remove guard limits functionality and related code  
+
+## [0.7.2] - 2026-12-03
+
 ### Features
 
 - Add docstrings to enhance clarity in guards, patch, plant, and service modules  
+
+### Miscellaneous Tasks
+
+- Auto version and badges [skip ci]  
 
 ## [0.7.1] - 2026-12-03
 
