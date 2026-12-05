@@ -208,13 +208,13 @@ total_simtime : int
 simba_q_convention : bool, default True
     How to interpret ``Q`` in ``get_influent_dataframe(Q=...)``.
 
-    * ``True`` (default, ADM1da convention): each ``Q_i``
+    * ``True`` (default, ADM1da convention): each ``Q_i``  
       [m³/d] is interpreted as a mass-equivalent flow.  Internally
       ``Q_actual_i = Q_input_i · 1000 / ρ_FM_i``.  For liquid
       substrates (TS < 200) this is a no-op (ρ_FM = 1000 by
       convention).  For solid substrates (e.g. maize silage) this
-      produces a slightly smaller actual liquid volume.
-    * ``False``: ``Q`` is taken literally as the actual liquid
+      produces a slightly smaller actual liquid volume.  
+    * ``False``: ``Q`` is taken literally as the actual liquid  
       volume added to the reactor [m³/d].
 
 #### actual_Q
@@ -834,15 +834,15 @@ step(self, dt: 'float') -> 'dict[str, dict[str, Any]]'
 
 Perform one simulation time step for all components.
 
-This uses a multi-pass execution model:
-1. Execute everything that is not part of the gas train (digesters,
-   feed chain, mixers, pumps, separators, sensors, ...).
-2. Execute every gas storage once, with the production of its
+This uses a multi-pass execution model:  
+1. Execute everything that is not part of the gas train (digesters,  
+   feed chain, mixers, pumps, separators, sensors, ...).  
+2. Execute every gas storage once, with the production of its  
    digesters and the demand of all its consumers (CHPs, upgrading
-   units) known up front.
-3. Execute the consumers with the gas they were actually supplied,
-   then the heating systems with the CHP heat now available.
-4. Execute the flares with the gas the storages vented and the
+   units) known up front.  
+3. Execute the consumers with the gas they were actually supplied,  
+   then the heating systems with the CHP heat now available.  
+4. Execute the flares with the gas the storages vented and the  
    upgrading units could not take.
 
 Every component is stepped exactly once per plant step.
@@ -1418,15 +1418,15 @@ Initialize the digester state.
 
 Accepted keys in *initial_state*:
 
-* ``adm1_state`` : list of 41 floats (full ADM1 state vector).
+* ``adm1_state`` : list of 41 floats (full ADM1 state vector).  
   When omitted and ``Q_substrates`` is supplied with a
   :class:`Feedstock`, a pre-inoculated steady-state vector at pH 7
-  is computed automatically from the blended influent.
-* ``Q_substrates`` : list of substrate feed rates [t FM/d].  These are
+  is computed automatically from the blended influent.  
+* ``Q_substrates`` : list of substrate feed rates [t FM/d].  These are  
   the starting rates only: the influent composition is blended from
   the feed rates of each step, so rates passed to :meth:`step` later
-  change both flow and composition.
-* ``HRT`` : filtered hydraulic retention time [d] to continue from.
+  change both flow and composition.  
+* ``HRT`` : filtered hydraulic retention time [d] to continue from.  
 
 #### set_feedstock
 
@@ -1498,11 +1498,11 @@ step(self, t: 'float', dt: 'float', inputs: 'dict[str, Any]') -> 'dict[str, Any]
 
 Integrate the ADM1 ODE by *dt* days and return outputs.
 
-Inputs may include:
-  - ``Q_substrates`` : fresh substrate feed rates [t FM/d]; flow and
-    composition of the influent both follow these rates
-  - ``Q_in``         : effluent flow from an upstream digester [m³/d]
-  - ``state_in``     : 41-element state from upstream digester
+Inputs may include:  
+  - ``Q_substrates`` : fresh substrate feed rates [t FM/d]; flow and  
+    composition of the influent both follow these rates  
+  - ``Q_in``         : effluent flow from an upstream digester [m³/d]  
+  - ``state_in``     : 41-element state from upstream digester  
 
 Returns a dict with ``Q_out``, ``state_out``, ``Q_gas``, ``Q_ch4``,
 ``Q_co2``, ``pH``, ``VFA``, ``TAC``, ``TS``, ``HRT``.
@@ -1610,10 +1610,10 @@ initialize(self, initial_state: 'dict[str, Any] | None' = None) -> 'None'
 Initialize separator state.
 
 Args:
-    initial_state: Optional dict with keys:
-        - 'total_solid_mass': cumulative solid output [kg]
-        - 'total_liquid_vol': cumulative liquid output [m3]
-        - 'energy_consumed':  cumulative energy use [kWh]
+    initial_state: Optional dict with keys:  
+        - 'total_solid_mass': cumulative solid output [kg]  
+        - 'total_liquid_vol': cumulative liquid output [m3]  
+        - 'energy_consumed':  cumulative energy use [kWh]  
 
 #### set_state
 
@@ -1640,32 +1640,32 @@ Perform one simulation time step.
 Args:
     t:   Current simulation time [days].
     dt:  Time step [days].
-    inputs: Dict with keys:
-        - 'Q_in'    [m3/d]    Influent flow (required, or from Q_out
-                               of connected Digester).
-        - 'Q_out'   [m3/d]    Alias for Q_in (Digester output key).
-        - 'TS_in'   [kg/m3]   Total solids concentration in influent.
-                               If omitted, estimated from ADM1 state.
-        - 'VS_in'   [kg/m3]   Volatile solids (optional, default 0.85*TS).
-        - 'TAN_in'  [kg/m3]   Total ammonium nitrogen (optional).
-        - 'TP_in'   [kg/m3]   Total phosphorus (optional).
-        - 'state_out' [list]  ADM1 state vector from upstream Digester.
+    inputs: Dict with keys:  
+        - 'Q_in'    [m3/d]    Influent flow (required, or from Q_out  
+                               of connected Digester).  
+        - 'Q_out'   [m3/d]    Alias for Q_in (Digester output key).  
+        - 'TS_in'   [kg/m3]   Total solids concentration in influent.  
+                               If omitted, estimated from ADM1 state.  
+        - 'VS_in'   [kg/m3]   Volatile solids (optional, default 0.85*TS).  
+        - 'TAN_in'  [kg/m3]   Total ammonium nitrogen (optional).  
+        - 'TP_in'   [kg/m3]   Total phosphorus (optional).  
+        - 'state_out' [list]  ADM1 state vector from upstream Digester.  
                                Used to estimate TS_in if not given.
 
 Returns:
-    Dict with keys:
-        - 'Q_liquid'   [m3/d]  Liquid fraction flow rate.
-        - 'Q_solid'    [m3/d]  Solid fraction flow rate.
-        - 'TS_liquid'  [kg/m3] TS in liquid fraction.
-        - 'TS_solid'   [kg/m3] TS in solid fraction (= ts_solid_target).
-        - 'VS_liquid'  [kg/m3] VS in liquid fraction.
-        - 'VS_solid'   [kg/m3] VS in solid fraction.
-        - 'TAN_liquid' [kg/m3] TAN in liquid fraction.
-        - 'TAN_solid'  [kg/m3] TAN in solid fraction.
-        - 'TP_liquid'  [kg/m3] Total P in liquid fraction.
-        - 'TP_solid'   [kg/m3] Total P in solid fraction.
-        - 'P_consumed' [kW]    Electrical power draw.
-        - 'separation_efficiency' [-] Active efficiency value.
+    Dict with keys:  
+        - 'Q_liquid'   [m3/d]  Liquid fraction flow rate.  
+        - 'Q_solid'    [m3/d]  Solid fraction flow rate.  
+        - 'TS_liquid'  [kg/m3] TS in liquid fraction.  
+        - 'TS_solid'   [kg/m3] TS in solid fraction (= ts_solid_target).  
+        - 'VS_liquid'  [kg/m3] VS in liquid fraction.  
+        - 'VS_solid'   [kg/m3] VS in solid fraction.  
+        - 'TAN_liquid' [kg/m3] TAN in liquid fraction.  
+        - 'TAN_solid'  [kg/m3] TAN in solid fraction.  
+        - 'TP_liquid'  [kg/m3] Total P in liquid fraction.  
+        - 'TP_solid'   [kg/m3] Total P in solid fraction.  
+        - 'P_consumed' [kW]    Electrical power draw.  
+        - 'separation_efficiency' [-] Active efficiency value.  
 
 #### to_dict
 
@@ -1779,8 +1779,8 @@ initialize(self, initial_state: 'dict[str, Any] | None' = None) -> 'None'
 Initialize CHP state.
 
 Args:
-    initial_state (Optional[Dict[str, Any]]): Initial state with keys:
-        - 'load_factor': Initial load factor (0-1)
+    initial_state (Optional[Dict[str, Any]]): Initial state with keys:  
+        - 'load_factor': Initial load factor (0-1)  
         If None, uses default initialization.
 
 #### set_state
@@ -1808,26 +1808,26 @@ Perform one simulation time step.
 Args:
     t (float): Current time in days.
     dt (float): Time step in days.
-    inputs (Dict[str, Any]): Input data with keys:
-        - 'Q_ch4': Methane flow rate [m³/d] (direct input)
-        - 'Q_gas_supplied_m3_per_day': Available biogas from storage [m³/d]
-        - 'Q_ch4_supplied_m3_per_day': Methane within that biogas [m³/d]
-        - 'CH4_fraction': Methane fraction of the supplied biogas [0-1],
-          used when 'Q_ch4_supplied_m3_per_day' is absent
-        - 'Q_gas': Total biogas of the direct digester stream [m³/d],
-          gives the methane fraction of the direct 'Q_ch4' path
-        - 'load_setpoint': Desired load factor [0-1] (optional)
+    inputs (Dict[str, Any]): Input data with keys:  
+        - 'Q_ch4': Methane flow rate [m³/d] (direct input)  
+        - 'Q_gas_supplied_m3_per_day': Available biogas from storage [m³/d]  
+        - 'Q_ch4_supplied_m3_per_day': Methane within that biogas [m³/d]  
+        - 'CH4_fraction': Methane fraction of the supplied biogas [0-1],  
+          used when 'Q_ch4_supplied_m3_per_day' is absent  
+        - 'Q_gas': Total biogas of the direct digester stream [m³/d],  
+          gives the methane fraction of the direct 'Q_ch4' path  
+        - 'load_setpoint': Desired load factor [0-1] (optional)  
 
 Returns:
-    Dict[str, Any]: Output data with keys:
-        - 'P_el': Electrical power [kW]
-        - 'P_th': Thermal power [kW]
-        - 'Q_gas_consumed': Biogas consumption [m³/d]
-        - 'Q_gas_out_m3_per_day': Gas demand for connected storages [m³/d]
-        - 'Q_ch4_remaining': Remaining methane [m³/d]
-        - 'CH4_fraction': Methane fraction the step was computed with
-        - 'P_consumed': Electricity drawn by the unit's auxiliaries [kW]
-        - 'P_el_net': 'P_el' minus 'P_consumed' [kW]
+    Dict[str, Any]: Output data with keys:  
+        - 'P_el': Electrical power [kW]  
+        - 'P_th': Thermal power [kW]  
+        - 'Q_gas_consumed': Biogas consumption [m³/d]  
+        - 'Q_gas_out_m3_per_day': Gas demand for connected storages [m³/d]  
+        - 'Q_ch4_remaining': Remaining methane [m³/d]  
+        - 'CH4_fraction': Methane fraction the step was computed with  
+        - 'P_consumed': Electricity drawn by the unit's auxiliaries [kW]  
+        - 'P_el_net': 'P_el' minus 'P_consumed' [kW]  
 
 #### to_dict
 
@@ -1947,24 +1947,24 @@ One simulation step.
 Args:
     t:
     dt:
-    inputs: Inputs dictionary may contain:
-        - 'Q_gas_in_m3_per_day'   : gas inflow from digesters/other sources (m^3/day)
-        - 'Q_ch4_in_m3_per_day'   : methane within that inflow (m^3/day) (optional)
-        - 'Q_co2_in_m3_per_day'   : CO2 within that inflow (m^3/day) (optional)
-          Inflow without a composition is taken to match the stored gas.
-        - 'Q_gas_out_m3_per_day'  : requested gas outflow (demand) (m^3/day)
-        - 'set_pressure'          : desired pressure setpoint (bar)  (optional)
-        - 'vent_to_flare'         : bool, if True allow venting to flare when overpressure (default True)
+    inputs: Inputs dictionary may contain:  
+        - 'Q_gas_in_m3_per_day'   : gas inflow from digesters/other sources (m^3/day)  
+        - 'Q_ch4_in_m3_per_day'   : methane within that inflow (m^3/day) (optional)  
+        - 'Q_co2_in_m3_per_day'   : CO2 within that inflow (m^3/day) (optional)  
+          Inflow without a composition is taken to match the stored gas.  
+        - 'Q_gas_out_m3_per_day'  : requested gas outflow (demand) (m^3/day)  
+        - 'set_pressure'          : desired pressure setpoint (bar)  (optional)  
+        - 'vent_to_flare'         : bool, if True allow venting to flare when overpressure (default True)  
 
 Returns:
-    object: Returns outputs_data with keys:
-        - 'stored_volume_m3'
-        - 'pressure_bar'
-        - 'utilization' (0-1)
-        - 'vented_volume_m3' (this timestep)
-        - 'Q_gas_supplied_m3_per_day' (actual supply that was delivered)
-        - 'Q_ch4_supplied_m3_per_day' (methane within that supply)
-        - 'CH4_fraction', 'CO2_fraction' (composition of the stored gas)
+    object: Returns outputs_data with keys:  
+        - 'stored_volume_m3'  
+        - 'pressure_bar'  
+        - 'utilization' (0-1)  
+        - 'vented_volume_m3' (this timestep)  
+        - 'Q_gas_supplied_m3_per_day' (actual supply that was delivered)  
+        - 'Q_ch4_supplied_m3_per_day' (methane within that supply)  
+        - 'CH4_fraction', 'CO2_fraction' (composition of the stored gas)  
 
 #### to_dict
 
@@ -2101,17 +2101,17 @@ Process one timestep and combust incoming gas.
 Args:
     t: current simulation time [days]
     dt: timestep length [days]
-    inputs: dictionary that may contain:
-        - 'Q_gas_in_m3_per_day': inflow (m³/day)
-        - 'CH4_fraction': methane fraction in the gas (0..1). Defaults to
+    inputs: dictionary that may contain:  
+        - 'Q_gas_in_m3_per_day': inflow (m³/day)  
+        - 'CH4_fraction': methane fraction in the gas (0..1). Defaults to  
           ``ch4_fraction_default`` when the source reports none.
 
 Returns:
-    outputs_data dict with keys:
-        - 'vented_volume_m3' (this timestep)
-        - 'cumulative_vented_m3'
-        - 'CH4_destroyed_m3' (m³ of CH4 destroyed this step)
-        - 'CH4_slip_m3' (m³ of CH4 passing the flame unburnt this step)
+    outputs_data dict with keys:  
+        - 'vented_volume_m3' (this timestep)  
+        - 'cumulative_vented_m3'  
+        - 'CH4_destroyed_m3' (m³ of CH4 destroyed this step)  
+        - 'CH4_slip_m3' (m³ of CH4 passing the flame unburnt this step)  
 
 #### to_dict
 
@@ -2247,25 +2247,25 @@ Perform one simulation time step.
 Args:
     t: Current time in days.
     dt: Time step in days.
-    inputs: Input data with keys:
-        - 'T_digester': Current digester temperature [K]
-        - 'T_ambient': Ambient temperature [K] (heat losses only)
-        - 'T_ground': Soil temperature [K]; applies to the floor-slab
-          share of a digester-derived heat loss coefficient
-        - 'heat_loss_coefficient_ground': that floor-slab share [kW/K]
-        - 'T_substrate': Substrate inlet temperature [K]; overrides the
-          per-substrate ``Temp`` of the feedstock
-        - 'heat_loss_coefficient': UA of the connected digester [kW/K],
-          used when this heating system has none of its own
-        - 'P_th_available': Available thermal power from CHP [kW]
-        - 'Q_substrates': Substrate feed rates [m³/d]
+    inputs: Input data with keys:  
+        - 'T_digester': Current digester temperature [K]  
+        - 'T_ambient': Ambient temperature [K] (heat losses only)  
+        - 'T_ground': Soil temperature [K]; applies to the floor-slab  
+          share of a digester-derived heat loss coefficient  
+        - 'heat_loss_coefficient_ground': that floor-slab share [kW/K]  
+        - 'T_substrate': Substrate inlet temperature [K]; overrides the  
+          per-substrate ``Temp`` of the feedstock  
+        - 'heat_loss_coefficient': UA of the connected digester [kW/K],  
+          used when this heating system has none of its own  
+        - 'P_th_available': Available thermal power from CHP [kW]  
+        - 'Q_substrates': Substrate feed rates [m³/d]  
           ('Q_substrates_fed' from a connected digester is accepted too)
 
 Returns:
-    Output data with keys:
-        - 'Q_heat_supplied': Heat supplied [kW]
-        - 'P_th_used': Thermal power used from CHP [kW]
-        - 'P_aux_heat': Auxiliary heating needed [kW]
+    Output data with keys:  
+        - 'Q_heat_supplied': Heat supplied [kW]  
+        - 'P_th_used': Thermal power used from CHP [kW]  
+        - 'P_aux_heat': Auxiliary heating needed [kW]  
 
 #### to_dict
 
@@ -2384,11 +2384,11 @@ initialize(self, initial_state: 'dict[str, Any] | None' = None) -> 'None'
 Initialize boiler state.
 
 Args:
-    initial_state: Optional dict with keys:
-        - ``energy_supplied``:    cumulative heat output [kWh]
-        - ``gas_consumed_total``: cumulative biogas consumed [m3]
-        - ``ng_consumed_total``:  cumulative natural gas consumed [m3]
-        - ``operating_hours``:    cumulative run time [h]
+    initial_state: Optional dict with keys:  
+        - ``energy_supplied``:    cumulative heat output [kWh]  
+        - ``gas_consumed_total``: cumulative biogas consumed [m3]  
+        - ``ng_consumed_total``:  cumulative natural gas consumed [m3]  
+        - ``operating_hours``:    cumulative run time [h]  
 
 #### set_state
 
@@ -2419,33 +2419,33 @@ then from the natural gas grid if the fuel mode allows it.
 Args:
     t:  Current simulation time [days].
     dt: Time step [days].
-    inputs: Dict with optional keys:
-        - ``P_th_demand`` [kW]:
+    inputs: Dict with optional keys:  
+        - ``P_th_demand`` [kW]:  
             Heat demand to be covered.  Accepts ``P_aux_heat``
-            (the key emitted by :class:`HeatingSystem`) as alias.
-        - ``Q_gas_available_m3_per_day`` [m3/d]:
+            (the key emitted by :class:`HeatingSystem`) as alias.  
+        - ``Q_gas_available_m3_per_day`` [m3/d]:  
             Biogas available from gas storage.  Only relevant for
-            ``fuel_type`` ``"biogas"`` or ``"dual"``.
-        - ``enable`` [bool]:
+            ``fuel_type`` ``"biogas"`` or ``"dual"``.  
+        - ``enable`` [bool]:  
             If *False*, boiler is forced off.  Default *True*.
 
 Returns:
-    Dict with keys:
-        - ``P_th_supplied`` [kW]:
-            Actual thermal output delivered.
-        - ``P_th_available`` [kW]:
-            Alias for ``P_th_supplied`` (for HeatingSystem input).
-        - ``Q_gas_consumed_m3_per_day`` [m3/d]:
-            Biogas consumption rate.
-        - ``Q_natural_gas_m3_per_day`` [m3/d]:
-            Natural gas consumption rate.
-        - ``is_running`` [bool]:
-            Whether the boiler is currently firing.
-        - ``load_fraction`` [float]:
-            Current output as fraction of nominal (0-1).
-        - ``efficiency_actual`` [float]:
-            Effective efficiency at this load point.
-        - ``P_th_unmet`` [kW]:
+    Dict with keys:  
+        - ``P_th_supplied`` [kW]:  
+            Actual thermal output delivered.  
+        - ``P_th_available`` [kW]:  
+            Alias for ``P_th_supplied`` (for HeatingSystem input).  
+        - ``Q_gas_consumed_m3_per_day`` [m3/d]:  
+            Biogas consumption rate.  
+        - ``Q_natural_gas_m3_per_day`` [m3/d]:  
+            Natural gas consumption rate.  
+        - ``is_running`` [bool]:  
+            Whether the boiler is currently firing.  
+        - ``load_fraction`` [float]:  
+            Current output as fraction of nominal (0-1).  
+        - ``efficiency_actual`` [float]:  
+            Effective efficiency at this load point.  
+        - ``P_th_unmet`` [kW]:  
             Demand the boiler could not cover (above nominal output
             or above the available biogas).
 
@@ -2700,12 +2700,12 @@ initialize(self, initial_state: 'dict[str, Any] | None' = None) -> 'None'
 Initialize pump state.
 
 Args:
-    initial_state: Optional initial state dictionary with keys:
-        - 'is_running': Initial pump state
-        - 'current_flow': Initial flow rate [m³/d]
-        - 'operating_hours': Cumulative operating hours
-        - 'energy_consumed': Cumulative energy [kWh]
-        - 'total_volume_pumped': Cumulative volume [m³]
+    initial_state: Optional initial state dictionary with keys:  
+        - 'is_running': Initial pump state  
+        - 'current_flow': Initial flow rate [m³/d]  
+        - 'operating_hours': Cumulative operating hours  
+        - 'energy_consumed': Cumulative energy [kWh]  
+        - 'total_volume_pumped': Cumulative volume [m³]  
 
 #### set_state
 
@@ -2732,28 +2732,28 @@ Perform one simulation time step.
 Args:
     t: Current time [days]
     dt: Time step [days]
-    inputs: Input data with optional keys:
-        - 'Q_setpoint': Desired flow rate [m³/d]
-        - 'Q_actual': Actual flow from connected upstream component [m³/d].
+    inputs: Input data with optional keys:  
+        - 'Q_setpoint': Desired flow rate [m³/d]  
+        - 'Q_actual': Actual flow from connected upstream component [m³/d].  
           If provided, overrides setpoint-based calculation and is used
-          directly for power consumption.
-        - 'Q_out': Actual effluent flow from an upstream digester [m³/d].
-        - 'Q_in': Flow handed over by the plant on a liquid connection [m³/d].
-        - 'state_in': ADM1 state of that stream; passed on as 'state_out'.
-          Used when the pump is connected between digesters.
-        - 'enable_pump': Enable/disable pump
-        - 'fluid_density': Fluid density [kg/m³]
-        - 'fluid_viscosity': Fluid viscosity [Pa·s]
-        - 'pressure_head': Required pressure head [m]
+          directly for power consumption.  
+        - 'Q_out': Actual effluent flow from an upstream digester [m³/d].  
+        - 'Q_in': Flow handed over by the plant on a liquid connection [m³/d].  
+        - 'state_in': ADM1 state of that stream; passed on as 'state_out'.  
+          Used when the pump is connected between digesters.  
+        - 'enable_pump': Enable/disable pump  
+        - 'fluid_density': Fluid density [kg/m³]  
+        - 'fluid_viscosity': Fluid viscosity [Pa·s]  
+        - 'pressure_head': Required pressure head [m]  
 
 Returns:
-    Dict with keys:
-        - 'P_consumed': Power consumption [kW]
-        - 'Q_actual': Actual flow rate [m³/d]
-        - 'is_running': Current running state
-        - 'efficiency': Current operating efficiency
-        - 'pressure_actual': Actual pressure head [m]
-        - 'speed_fraction': Speed as fraction of nominal
+    Dict with keys:  
+        - 'P_consumed': Power consumption [kW]  
+        - 'Q_actual': Actual flow rate [m³/d]  
+        - 'is_running': Current running state  
+        - 'efficiency': Current operating efficiency  
+        - 'pressure_actual': Actual pressure head [m]  
+        - 'speed_fraction': Speed as fraction of nominal  
 
 #### to_dict
 
@@ -2884,11 +2884,11 @@ initialize(self, initial_state: 'dict[str, Any] | None' = None) -> 'None'
 Initialize mixer state.
 
 Args:
-    initial_state: Optional initial state dictionary with keys:
-        - 'is_running': Mixer running state
-        - 'current_speed_fraction': Speed fraction (0-1)
-        - 'operating_hours': Cumulative operating hours
-        - 'energy_consumed': Cumulative energy [kWh]
+    initial_state: Optional initial state dictionary with keys:  
+        - 'is_running': Mixer running state  
+        - 'current_speed_fraction': Speed fraction (0-1)  
+        - 'operating_hours': Cumulative operating hours  
+        - 'energy_consumed': Cumulative energy [kWh]  
 
 #### set_state
 
@@ -2915,26 +2915,26 @@ Perform one simulation time step.
 Args:
     t: Current time [days]
     dt: Time step [days]
-    inputs: Input data with optional keys:
-        - 'speed_setpoint': Desired speed fraction (0-1)
-        - 'enable_mixing': Enable/disable mixer
-        - 'fluid_viscosity': Fluid viscosity [Pa·s]; overrides the
-          temperature / TS model for this step
-        - 'temperature' or 'T_digester': Fluid temperature [K]
-        - 'TS': Total solids of the tank content [% FM], as reported by
+    inputs: Input data with optional keys:  
+        - 'speed_setpoint': Desired speed fraction (0-1)  
+        - 'enable_mixing': Enable/disable mixer  
+        - 'fluid_viscosity': Fluid viscosity [Pa·s]; overrides the  
+          temperature / TS model for this step  
+        - 'temperature' or 'T_digester': Fluid temperature [K]  
+        - 'TS': Total solids of the tank content [% FM], as reported by  
           a connected digester
 
 Returns:
-    Dict with keys:
-        - 'P_consumed': Power consumption, mean over this step [kW]
-        - 'P_running': Power while the mixer runs [kW]
-        - 'P_average': Long-run average power [kW]
-        - 'is_running': True when the mixer ran during this step
-        - 'mixing_quality': Mixing quality index (0-1)
-        - 'reynolds_number': Reynolds number
-        - 'power_number': Power number
-        - 'mixing_time': Mixing time [min]
-        - 'shear_rate': Average shear rate [1/s]
+    Dict with keys:  
+        - 'P_consumed': Power consumption, mean over this step [kW]  
+        - 'P_running': Power while the mixer runs [kW]  
+        - 'P_average': Long-run average power [kW]  
+        - 'is_running': True when the mixer ran during this step  
+        - 'mixing_quality': Mixing quality index (0-1)  
+        - 'reynolds_number': Reynolds number  
+        - 'power_number': Power number  
+        - 'mixing_time': Mixing time [min]  
+        - 'shear_rate': Average shear rate [1/s]  
 
 #### to_dict
 
@@ -3052,11 +3052,11 @@ initialize(self, initial_state: 'dict[str, Any] | None' = None) -> 'None'
 Initialize storage state.
 
 Args:
-    initial_state: Optional initial state with keys:
-        - 'current_level': Inventory level [t or m³]
-        - 'quality_factor': Quality factor (0-1)
-        - 'storage_time': Time stored [days]
-        - 'cumulative_losses': Total losses [t or m³]
+    initial_state: Optional initial state with keys:  
+        - 'current_level': Inventory level [t or m³]  
+        - 'quality_factor': Quality factor (0-1)  
+        - 'storage_time': Time stored [days]  
+        - 'cumulative_losses': Total losses [t or m³]  
 
 #### set_state
 
@@ -3083,23 +3083,23 @@ Perform one simulation time step.
 Args:
     t: Current time [days]
     dt: Time step [days]
-    inputs: Input data with optional keys:
-        - 'withdrawal_rate': Withdrawal rate [t/d or m³/d]
-        - 'refill_amount': Amount to add [t or m³]
-        - 'refill_quality': Quality of refill (0-1)
-        - 'temperature': Ambient/storage temperature [K]
+    inputs: Input data with optional keys:  
+        - 'withdrawal_rate': Withdrawal rate [t/d or m³/d]  
+        - 'refill_amount': Amount to add [t or m³]  
+        - 'refill_quality': Quality of refill (0-1)  
+        - 'temperature': Ambient/storage temperature [K]  
 
 Returns:
-    Dict with keys:
-        - 'current_level': Current inventory [t or m³]
-        - 'utilization': Fill level (0-1)
-        - 'quality_factor': Current quality (0-1)
-        - 'available_mass': Usable inventory [t or m³]
-        - 'degradation_rate': Current degradation rate [1/d]
-        - 'losses_this_step': Mass lost this timestep [t or m³]
-        - 'withdrawn_this_step': Mass withdrawn [t or m³]
-        - 'is_empty': Storage empty flag
-        - 'is_full': Storage full flag
+    Dict with keys:  
+        - 'current_level': Current inventory [t or m³]  
+        - 'utilization': Fill level (0-1)  
+        - 'quality_factor': Current quality (0-1)  
+        - 'available_mass': Usable inventory [t or m³]  
+        - 'degradation_rate': Current degradation rate [1/d]  
+        - 'losses_this_step': Mass lost this timestep [t or m³]  
+        - 'withdrawn_this_step': Mass withdrawn [t or m³]  
+        - 'is_empty': Storage empty flag  
+        - 'is_full': Storage full flag  
 
 #### to_dict
 
@@ -3241,13 +3241,13 @@ initialize(self, initial_state: 'dict[str, Any] | None' = None) -> 'None'
 Initialize feeder state.
 
 Args:
-    initial_state: Optional initial state with keys:
-        - 'is_running': Initial operating state
-        - 'current_flow': Initial flow rate [m³/d or t/d]
-        - 'operating_hours': Cumulative operating hours
-        - 'energy_consumed': Cumulative energy [kWh]
-        - 'total_mass_fed': Cumulative mass [t or m³]
-        - 'n_starts', 'n_blockages': Event counters
+    initial_state: Optional initial state with keys:  
+        - 'is_running': Initial operating state  
+        - 'current_flow': Initial flow rate [m³/d or t/d]  
+        - 'operating_hours': Cumulative operating hours  
+        - 'energy_consumed': Cumulative energy [kWh]  
+        - 'total_mass_fed': Cumulative mass [t or m³]  
+        - 'n_starts', 'n_blockages': Event counters  
 
 #### set_state
 
@@ -3274,22 +3274,22 @@ Perform one simulation time step.
 Args:
     t: Current time [days]
     dt: Time step [days]
-    inputs: Input data with optional keys:
-        - 'Q_setpoint': Desired flow rate [m³/d or t/d]; falls back to
-          the ``Q_setpoint`` given to the constructor
-        - 'enable_feeding': Enable/disable feeder
-        - 'substrate_available': Amount available in storage [t or m³]
-        - 'speed_setpoint': Desired speed fraction (0-1)
+    inputs: Input data with optional keys:  
+        - 'Q_setpoint': Desired flow rate [m³/d or t/d]; falls back to  
+          the ``Q_setpoint`` given to the constructor  
+        - 'enable_feeding': Enable/disable feeder  
+        - 'substrate_available': Amount available in storage [t or m³]  
+        - 'speed_setpoint': Desired speed fraction (0-1)  
 
 Returns:
-    Dict with keys:
-        - 'Q_actual': Actual flow rate [m³/d or t/d]
-        - 'is_running': Current operating state
-        - 'load_factor': Operating load (0-1)
-        - 'P_consumed': Power consumption [kW]
-        - 'blockage_detected': Blockage alarm
-        - 'dosing_error': Deviation from setpoint [%]
-        - 'speed_fraction': Current speed fraction
+    Dict with keys:  
+        - 'Q_actual': Actual flow rate [m³/d or t/d]  
+        - 'is_running': Current operating state  
+        - 'load_factor': Operating load (0-1)  
+        - 'P_consumed': Power consumption [kW]  
+        - 'blockage_detected': Blockage alarm  
+        - 'dosing_error': Deviation from setpoint [%]  
+        - 'speed_fraction': Current speed fraction  
 
 #### to_dict
 
