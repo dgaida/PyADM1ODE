@@ -64,13 +64,33 @@ def test_generate_skill_md_contains_all_documented_classes(tmp_path):
     content = out_path.read_text(encoding="utf-8")
 
     expected_classes = [
+        "SubstrateParams",
+        "SubstrateRegistry",
         "Feedstock",
+        "Connection",
+        "ConnectionManager",
         "BiogasPlant",
         "PlantConfigurator",
+        "Digester",
+        "Separator",
+        "CHP",
+        "GasStorage",
+        "Flare",
+        "HeatingSystem",
+        "Boiler",
+        "BiogasUpgrading",
         "Pump",
         "Mixer",
         "SubstrateStorage",
         "Feeder",
+        "PhysicalSensor",
+        "ChemicalSensor",
+        "GasSensor",
+        "Simulator",
+        "ParallelSimulator",
+        "ScenarioResult",
+        "ParameterSweepConfig",
+        "MonteCarloConfig",
     ]
     for cls_name in expected_classes:
         assert f"## {cls_name}" in content, f"missing class section for {cls_name}"

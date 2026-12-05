@@ -1,13 +1,27 @@
 import inspect
 import os
 
+from pyadm1.components.biological.digester import Digester
+from pyadm1.components.biological.separator import Separator
+from pyadm1.components.energy.biogas_upgrading import BiogasUpgrading
+from pyadm1.components.energy.boiler import Boiler
+from pyadm1.components.energy.chp import CHP
+from pyadm1.components.energy.flare import Flare
+from pyadm1.components.energy.gas_storage import GasStorage
+from pyadm1.components.energy.heating import HeatingSystem
 from pyadm1.components.feeding.feeder import Feeder
 from pyadm1.components.feeding.substrate_storage import SubstrateStorage
 from pyadm1.components.mechanical.mixer import Mixer
 from pyadm1.components.mechanical.pump import Pump
+from pyadm1.components.sensors.chemical import ChemicalSensor
+from pyadm1.components.sensors.gas import GasSensor
+from pyadm1.components.sensors.physical import PhysicalSensor
+from pyadm1.configurator.connection_manager import Connection, ConnectionManager
 from pyadm1.configurator.plant_builder import BiogasPlant
 from pyadm1.configurator.plant_configurator import PlantConfigurator
-from pyadm1.substrates.feedstock import Feedstock
+from pyadm1.simulation.parallel import MonteCarloConfig, ParallelSimulator, ParameterSweepConfig, ScenarioResult
+from pyadm1.simulation.simulator import Simulator
+from pyadm1.substrates.feedstock import Feedstock, SubstrateParams, SubstrateRegistry
 
 
 def get_full_doc(obj):
@@ -18,10 +32,45 @@ def get_full_doc(obj):
 
 
 def generate_skill_md(output_path):
-    classes_to_document = [Feedstock, BiogasPlant, PlantConfigurator, Pump, Mixer, SubstrateStorage, Feeder]
+    classes_to_document = [
+        # Substrate and influent toolbox
+        SubstrateParams,
+        SubstrateRegistry,
+        Feedstock,
+        # Plant assembly toolbox
+        Connection,
+        ConnectionManager,
+        BiogasPlant,
+        PlantConfigurator,
+        # Biological components
+        Digester,
+        Separator,
+        # Energy components
+        CHP,
+        GasStorage,
+        Flare,
+        HeatingSystem,
+        Boiler,
+        BiogasUpgrading,
+        # Mechanical and feeding components
+        Pump,
+        Mixer,
+        SubstrateStorage,
+        Feeder,
+        # Sensor components
+        PhysicalSensor,
+        ChemicalSensor,
+        GasSensor,
+        # Simulation helpers
+        Simulator,
+        ParallelSimulator,
+        ScenarioResult,
+        ParameterSweepConfig,
+        MonteCarloConfig,
+    ]
 
     content = "# PyADM1ODE Simulation Model Creation Skill\n\n"
-    content += "This document provides the full API documentation for the classes and methods required to build a PyADM1ODE biogas plant simulation model.\n\n"
+    content += "This document provides the full API documentation for the public classes and methods used to create, connect, simulate, and analyze PyADM1ODE biogas plant models.\n\n"
 
     for cls in classes_to_document:
         content += f"## {cls.__name__}\n\n"
