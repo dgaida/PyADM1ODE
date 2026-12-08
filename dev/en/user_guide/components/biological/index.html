@@ -3203,6 +3203,100 @@ then comes from that DataFrame and <code>Q_substrates</code> only sets the flow,
 <a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>    <span class="s1">'pressure_bar'</span><span class="p">:</span> <span class="mf">1.02</span>       <span class="c1"># Headspace pressure [bar]</span>
 <a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="p">}</span>
 </code></pre></div>
+<p>The step also returns the indicators an operator reads from laboratory
+reports and the control system:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Unit</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FOS_TAC</code></td>
+<td>–</td>
+<td><code>VFA / TAC</code>, the titrated FOS/TAC ratio; NaN whenever <code>TAC</code> is</td>
+</tr>
+<tr>
+<td><code>acetic_acid</code>, <code>propionic_acid</code>, <code>butyric_acid</code>, <code>valeric_acid</code></td>
+<td>g/L</td>
+<td>Single acids as acid mass</td>
+</tr>
+<tr>
+<td><code>acetic_propionic_ratio</code></td>
+<td>mol/mol</td>
+<td>Acetic over propionic acid; NaN without propionic acid</td>
+</tr>
+<tr>
+<td><code>NH4_N</code>, <code>NH3_N</code></td>
+<td>mg N/L</td>
+<td>Ammonium and free ammonia; together they are <code>TAN</code></td>
+</tr>
+<tr>
+<td><code>OLR</code></td>
+<td>kg VS/(m³·d)</td>
+<td>Organic loading rate: VS of the fresh substrate over <code>V_liq</code></td>
+</tr>
+<tr>
+<td><code>CH4_yield</code></td>
+<td>Nm³ CH₄/t VS</td>
+<td>Methane per VS fed; NaN without feed</td>
+</tr>
+<tr>
+<td><code>CH4_productivity</code></td>
+<td>Nm³ CH₄/(m³·d)</td>
+<td>Methane per liquid volume</td>
+</tr>
+<tr>
+<td><code>X_acidogens</code>, <code>X_acetogens</code>, <code>X_methanogens</code></td>
+<td>kg COD/m³</td>
+<td>Biomass groups (sugar, amino-acid and fatty-acid degraders; C4 and propionate degraders; acetate and hydrogen users)</td>
+</tr>
+<tr>
+<td><code>inhibition</code></td>
+<td>–</td>
+<td>Dict of the inhibition factors, 1 = no inhibition</td>
+</tr>
+<tr>
+<td><code>P_reaction_heat</code></td>
+<td>kW</td>
+<td>Heat released by the conversion, see <a href="../energy/#heating-system">Heating System</a></td>
+</tr>
+<tr>
+<td><code>Q_liquid_in</code></td>
+<td>m³/d</td>
+<td>Liquid received from other tanks: effluent of an upstream digester and recirculate</td>
+</tr>
+<tr>
+<td><code>Q_recirculation</code></td>
+<td>m³/d</td>
+<td>Recirculated share of <code>Q_liquid_in</code></td>
+</tr>
+<tr>
+<td><code>recirculation_ratio</code></td>
+<td>–</td>
+<td><code>Q_recirculation</code> over the volume of fresh substrate; NaN without feed</td>
+</tr>
+<tr>
+<td><code>T_liquid_in</code>, <code>TS_liquid_in</code></td>
+<td>K, % FM</td>
+<td>Temperature and total solids of <code>Q_liquid_in</code>; NaN when unknown</td>
+</tr>
+</tbody>
+</table>
+<p><code>OLR</code> and <code>CH4_yield</code> refer to the fresh substrate fed to this digester.
+Liquid arriving from an upstream digester is not counted, so a post-digester
+without its own feed reports <code>OLR = 0</code> and no yield. Both are NaN when an
+influent table replaces the substrate composition.</p>
+<p>The <code>inhibition</code> dict holds the product each uptake rate is multiplied with
+(<code>I_su</code>, <code>I_aa</code>, <code>I_fa</code>, <code>I_c4</code>, <code>I_pro</code>, <code>I_ac</code>, <code>I_h2</code>) and its single
+terms: pH (<code>I_pH_aa</code>, <code>I_pH_ac</code>, <code>I_pH_h2</code>), nitrogen limitation (<code>I_IN</code>),
+hydrogen (<code>I_h2_fa</code>, <code>I_h2_c4</code>, <code>I_h2_pro</code>), free ammonia (<code>I_nh3</code>,
+<code>I_nh3_pro</code>), undissociated acids (<code>I_HAc</code>, <code>I_HPr</code>) and CO₂ limitation of
+the hydrogen users (<code>I_co2_h2</code>). The same values, together with the 24
+process rates, come from <code>digester.adm1.process_diagnostics(state)</code>.</p>
 <h3 id="advanced-usage">Advanced Usage<a class="headerlink" href="#advanced-usage" title="Permanent link">&para;</a></h3>
 <p><strong>Multiple digesters in series:</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Hydrolysis + methanogenesis</span>
@@ -3212,127 +3306,149 @@ then comes from that DataFrame and <code>Q_substrates</code> only sets the flow,
 <a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>                         <span class="n">Q_substrates</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
 <a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="n">configurator</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"hydro"</span><span class="p">,</span> <span class="s2">"main"</span><span class="p">,</span> <span class="s2">"liquid"</span><span class="p">)</span>
 </code></pre></div>
-<p><strong>Custom initial state:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyadm1.core.adm1</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_state_zero_from_csv</span>
+<p><strong>Recirculation:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">configurator</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"fermenter"</span><span class="p">,</span> <span class="s2">"post_digester"</span><span class="p">,</span> <span class="s2">"liquid"</span><span class="p">)</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># 41 values: the 37 liquid-phase states and the four gas-phase pressures</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="n">state</span> <span class="o">=</span> <span class="n">get_state_zero_from_csv</span><span class="p">(</span><span class="s2">"data/initial_states/digester_initial8.csv"</span><span class="p">)</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># Return 10 m³/d from the post-digester to the fermenter</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="n">configurator</span><span class="o">.</span><span class="n">add_recirculation</span><span class="p">(</span><span class="s2">"post_digester"</span><span class="p">,</span> <span class="s2">"fermenter"</span><span class="p">,</span> <span class="n">flow_rate</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span>
 <a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="n">configurator</span><span class="o">.</span><span class="n">add_digester</span><span class="p">(</span><span class="s2">"dig1"</span><span class="p">,</span> <span class="n">V_liq</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">adm1_state</span><span class="o">=</span><span class="n">state</span><span class="p">)</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="c1"># Or a share of the effluent, with a pump whose electricity is counted</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="n">configurator</span><span class="o">.</span><span class="n">add_recirculation</span><span class="p">(</span><span class="s2">"post_digester"</span><span class="p">,</span> <span class="s2">"fermenter"</span><span class="p">,</span> <span class="n">fraction</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>                               <span class="n">pump_id</span><span class="o">=</span><span class="s2">"recirculation_pump"</span><span class="p">,</span> <span class="n">pressure_head</span><span class="o">=</span><span class="mf">20.0</span><span class="p">)</span>
+</code></pre></div>
+<p>The recirculate is not a substrate with assumed properties. It is the
+liquid of the tank it comes from, with all 37 concentrations of the ADM1
+state: biomass, undegraded solids, acids, ammonium and buffer. The receiving
+digester mixes it into its feed in proportion to the flows.</p>
+<ul>
+<li><strong>Flow split:</strong> the recirculation is taken off the effluent first; the other liquid connections of the source share what is left. A pump cannot draw more than the source delivers.  </li>
+<li><strong>Loop order:</strong> the plant steps the loop in forward order and hands the recirculate over one simulation step later. With hourly steps the delay is one hour.  </li>
+<li><strong>Throughput:</strong> <code>Q_out</code> and <code>HRT</code> of the receiving digester include the recirculate. <code>HRT</code> is therefore the time per pass, not the time the substrate spends in the plant. <code>OLR</code> and <code>CH4_yield</code> still refer to the fresh substrate.  </li>
+<li><strong>Heat:</strong> recirculate from a colder tank has to be warmed, see <code>Q_heat_inflow</code> of the <a href="../energy/#heating-system">Heating System</a>.  </li>
+<li><strong>Changing it at run time:</strong> <code>flow_rate</code> and <code>split_fraction</code> of the returned <code>Connection</code> may be reassigned between steps.  </li>
+</ul>
+<p>Unthickened recirculate does not hold biomass back: it carries the biomass
+concentration of the tank it comes from, and it shortens the time per pass.
+Use a <a href="#separator">Separator</a> in the return line to recirculate press water
+only.</p>
+<p><strong>Custom initial state:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyadm1.core.adm1</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_state_zero_from_csv</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="c1"># 41 values: the 37 liquid-phase states and the four gas-phase pressures</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="n">state</span> <span class="o">=</span> <span class="n">get_state_zero_from_csv</span><span class="p">(</span><span class="s2">"data/initial_states/digester_initial8.csv"</span><span class="p">)</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="n">configurator</span><span class="o">.</span><span class="n">add_digester</span><span class="p">(</span><span class="s2">"dig1"</span><span class="p">,</span> <span class="n">V_liq</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">adm1_state</span><span class="o">=</span><span class="n">state</span><span class="p">)</span>
 </code></pre></div>
 <h3 id="calibration-parameters">Calibration Parameters<a class="headerlink" href="#calibration-parameters" title="Permanent link">&para;</a></h3>
 <p>The digester supports applying calibration parameters for model fitting:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyadm1.components.biological</span><span class="w"> </span><span class="kn">import</span> <span class="n">Digester</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="n">digester</span> <span class="o">=</span> <span class="n">Digester</span><span class="p">(</span><span class="s2">"dig1"</span><span class="p">,</span> <span class="n">feedstock</span><span class="p">,</span> <span class="n">V_liq</span><span class="o">=</span><span class="mi">2000</span><span class="p">)</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="c1"># Apply calibration parameters</span>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="n">digester</span><span class="o">.</span><span class="n">apply_calibration_parameters</span><span class="p">({</span>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>    <span class="s1">'k_dis'</span><span class="p">:</span> <span class="mf">0.55</span><span class="p">,</span>      <span class="c1"># Disintegration rate</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>    <span class="s1">'Y_su'</span><span class="p">:</span> <span class="mf">0.105</span><span class="p">,</span>      <span class="c1"># Yield coefficient for sugars</span>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>    <span class="s1">'k_hyd_ch'</span><span class="p">:</span> <span class="mf">11.0</span>    <span class="c1"># Hydrolysis rate for carbohydrates</span>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="p">})</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="c1"># Retrieve current parameters</span>
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="n">params</span> <span class="o">=</span> <span class="n">digester</span><span class="o">.</span><span class="n">get_calibration_parameters</span><span class="p">()</span>
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a><span class="nb">print</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>
-<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a><span class="c1"># Clear parameters (back to defaults)</span>
-<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a><span class="n">digester</span><span class="o">.</span><span class="n">clear_calibration_parameters</span><span class="p">()</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyadm1.components.biological</span><span class="w"> </span><span class="kn">import</span> <span class="n">Digester</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="n">digester</span> <span class="o">=</span> <span class="n">Digester</span><span class="p">(</span><span class="s2">"dig1"</span><span class="p">,</span> <span class="n">feedstock</span><span class="p">,</span> <span class="n">V_liq</span><span class="o">=</span><span class="mi">2000</span><span class="p">)</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="c1"># Apply calibration parameters</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="n">digester</span><span class="o">.</span><span class="n">apply_calibration_parameters</span><span class="p">({</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>    <span class="s1">'k_dis'</span><span class="p">:</span> <span class="mf">0.55</span><span class="p">,</span>      <span class="c1"># Disintegration rate</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>    <span class="s1">'Y_su'</span><span class="p">:</span> <span class="mf">0.105</span><span class="p">,</span>      <span class="c1"># Yield coefficient for sugars</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>    <span class="s1">'k_hyd_ch'</span><span class="p">:</span> <span class="mf">11.0</span>    <span class="c1"># Hydrolysis rate for carbohydrates</span>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="p">})</span>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="c1"># Retrieve current parameters</span>
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="n">params</span> <span class="o">=</span> <span class="n">digester</span><span class="o">.</span><span class="n">get_calibration_parameters</span><span class="p">()</span>
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="nb">print</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a><span class="c1"># Clear parameters (back to defaults)</span>
+<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a><span class="n">digester</span><span class="o">.</span><span class="n">clear_calibration_parameters</span><span class="p">()</span>
 </code></pre></div>
 <h2 id="separator">Separator<a class="headerlink" href="#separator" title="Permanent link">&para;</a></h2>
 <p>Solid–liquid separation for digestate processing (stub for future implementation).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyadm1.components.biological</span><span class="w"> </span><span class="kn">import</span> <span class="n">Separator</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="n">separator</span> <span class="o">=</span> <span class="n">Separator</span><span class="p">(</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>    <span class="n">component_id</span><span class="o">=</span><span class="s2">"sep1"</span><span class="p">,</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>    <span class="n">separation_efficiency</span><span class="o">=</span><span class="mf">0.95</span>  <span class="c1"># 95% solids separation</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyadm1.components.biological</span><span class="w"> </span><span class="kn">import</span> <span class="n">Separator</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="n">separator</span> <span class="o">=</span> <span class="n">Separator</span><span class="p">(</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>    <span class="n">component_id</span><span class="o">=</span><span class="s2">"sep1"</span><span class="p">,</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>    <span class="n">separation_efficiency</span><span class="o">=</span><span class="mf">0.95</span>  <span class="c1"># 95% solids separation</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="p">)</span>
 </code></pre></div>
 <p><strong>Use case:</strong> Models mechanical (screw press, centrifuge) or gravity separation with configurable separation efficiency.</p>
 <h2 id="example-two-stage-digestion-system">Example: Two-Stage Digestion System<a class="headerlink" href="#example-two-stage-digestion-system" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyadm1.configurator</span><span class="w"> </span><span class="kn">import</span> <span class="n">BiogasPlant</span><span class="p">,</span> <span class="n">PlantConfigurator</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyadm1.substrates</span><span class="w"> </span><span class="kn">import</span> <span class="n">Feedstock</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1"># Setup</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="n">feedstock</span> <span class="o">=</span> <span class="n">Feedstock</span><span class="p">(</span><span class="n">feeding_freq</span><span class="o">=</span><span class="mi">48</span><span class="p">)</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="n">plant</span> <span class="o">=</span> <span class="n">BiogasPlant</span><span class="p">(</span><span class="s2">"Two-Stage Plant"</span><span class="p">)</span>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="n">config</span> <span class="o">=</span> <span class="n">PlantConfigurator</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="n">feedstock</span><span class="p">)</span>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="c1"># Stage 1: Thermophilic hydrolysis</span>
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="n">hydro</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">add_digester</span><span class="p">(</span>
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>    <span class="s2">"hydrolysis"</span><span class="p">,</span>
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>    <span class="n">V_liq</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span>
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>    <span class="n">V_gas</span><span class="o">=</span><span class="mi">75</span><span class="p">,</span>
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>    <span class="n">T_ad</span><span class="o">=</span><span class="mf">328.15</span><span class="p">,</span>  <span class="c1"># 55 °C</span>
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>    <span class="n">Q_substrates</span><span class="o">=</span><span class="p">[</span><span class="mi">15</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a><span class="p">)</span>
-<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a>
-<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a><span class="c1"># Stage 2: Mesophilic methanogenesis</span>
-<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a><span class="n">main</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">add_digester</span><span class="p">(</span>
-<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a>    <span class="s2">"methanogenesis"</span><span class="p">,</span>
-<a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a>    <span class="n">V_liq</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span>
-<a id="__codelineno-15-22" name="__codelineno-15-22" href="#__codelineno-15-22"></a>    <span class="n">V_gas</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span>
-<a id="__codelineno-15-23" name="__codelineno-15-23" href="#__codelineno-15-23"></a>    <span class="n">T_ad</span><span class="o">=</span><span class="mf">308.15</span><span class="p">,</span>  <span class="c1"># 35 °C</span>
-<a id="__codelineno-15-24" name="__codelineno-15-24" href="#__codelineno-15-24"></a>    <span class="n">Q_substrates</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># Input only from stage 1</span>
-<a id="__codelineno-15-25" name="__codelineno-15-25" href="#__codelineno-15-25"></a><span class="p">)</span>
-<a id="__codelineno-15-26" name="__codelineno-15-26" href="#__codelineno-15-26"></a>
-<a id="__codelineno-15-27" name="__codelineno-15-27" href="#__codelineno-15-27"></a><span class="c1"># Connect digesters</span>
-<a id="__codelineno-15-28" name="__codelineno-15-28" href="#__codelineno-15-28"></a><span class="n">config</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"hydrolysis"</span><span class="p">,</span> <span class="s2">"methanogenesis"</span><span class="p">,</span> <span class="s2">"liquid"</span><span class="p">)</span>
-<a id="__codelineno-15-29" name="__codelineno-15-29" href="#__codelineno-15-29"></a>
-<a id="__codelineno-15-30" name="__codelineno-15-30" href="#__codelineno-15-30"></a><span class="c1"># Energy system</span>
-<a id="__codelineno-15-31" name="__codelineno-15-31" href="#__codelineno-15-31"></a><span class="n">config</span><span class="o">.</span><span class="n">add_chp</span><span class="p">(</span><span class="s2">"chp1"</span><span class="p">,</span> <span class="n">P_el_nom</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span>
-<a id="__codelineno-15-32" name="__codelineno-15-32" href="#__codelineno-15-32"></a><span class="n">config</span><span class="o">.</span><span class="n">add_heating</span><span class="p">(</span><span class="s2">"heat_hydro"</span><span class="p">,</span> <span class="n">target_temperature</span><span class="o">=</span><span class="mf">328.15</span><span class="p">,</span> <span class="n">heat_loss_coefficient</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
-<a id="__codelineno-15-33" name="__codelineno-15-33" href="#__codelineno-15-33"></a><span class="n">config</span><span class="o">.</span><span class="n">add_heating</span><span class="p">(</span><span class="s2">"heat_main"</span><span class="p">,</span> <span class="n">target_temperature</span><span class="o">=</span><span class="mf">308.15</span><span class="p">,</span> <span class="n">heat_loss_coefficient</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
-<a id="__codelineno-15-34" name="__codelineno-15-34" href="#__codelineno-15-34"></a>
-<a id="__codelineno-15-35" name="__codelineno-15-35" href="#__codelineno-15-35"></a><span class="c1"># Auto-connections</span>
-<a id="__codelineno-15-36" name="__codelineno-15-36" href="#__codelineno-15-36"></a><span class="n">config</span><span class="o">.</span><span class="n">auto_connect_digester_to_chp</span><span class="p">(</span><span class="s2">"hydrolysis"</span><span class="p">,</span> <span class="s2">"chp1"</span><span class="p">)</span>
-<a id="__codelineno-15-37" name="__codelineno-15-37" href="#__codelineno-15-37"></a><span class="n">config</span><span class="o">.</span><span class="n">auto_connect_digester_to_chp</span><span class="p">(</span><span class="s2">"methanogenesis"</span><span class="p">,</span> <span class="s2">"chp1"</span><span class="p">)</span>
-<a id="__codelineno-15-38" name="__codelineno-15-38" href="#__codelineno-15-38"></a><span class="n">config</span><span class="o">.</span><span class="n">auto_connect_chp_to_heating</span><span class="p">(</span><span class="s2">"chp1"</span><span class="p">,</span> <span class="s2">"heat_hydro"</span><span class="p">)</span>
-<a id="__codelineno-15-39" name="__codelineno-15-39" href="#__codelineno-15-39"></a><span class="n">config</span><span class="o">.</span><span class="n">auto_connect_chp_to_heating</span><span class="p">(</span><span class="s2">"chp1"</span><span class="p">,</span> <span class="s2">"heat_main"</span><span class="p">)</span>
-<a id="__codelineno-15-40" name="__codelineno-15-40" href="#__codelineno-15-40"></a>
-<a id="__codelineno-15-41" name="__codelineno-15-41" href="#__codelineno-15-41"></a><span class="c1"># Simulate</span>
-<a id="__codelineno-15-42" name="__codelineno-15-42" href="#__codelineno-15-42"></a><span class="n">plant</span><span class="o">.</span><span class="n">initialize</span><span class="p">()</span>
-<a id="__codelineno-15-43" name="__codelineno-15-43" href="#__codelineno-15-43"></a><span class="n">results</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="mi">1</span><span class="o">/</span><span class="mi">24</span><span class="p">,</span> <span class="n">save_interval</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
-<a id="__codelineno-15-44" name="__codelineno-15-44" href="#__codelineno-15-44"></a>
-<a id="__codelineno-15-45" name="__codelineno-15-45" href="#__codelineno-15-45"></a><span class="c1"># Analyze results</span>
-<a id="__codelineno-15-46" name="__codelineno-15-46" href="#__codelineno-15-46"></a><span class="n">final</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-<a id="__codelineno-15-47" name="__codelineno-15-47" href="#__codelineno-15-47"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Hydrolysis biogas: </span><span class="si">{</span><span class="n">final</span><span class="p">[</span><span class="s1">'components'</span><span class="p">][</span><span class="s1">'hydrolysis'</span><span class="p">][</span><span class="s1">'Q_gas'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> m³/d"</span><span class="p">)</span>
-<a id="__codelineno-15-48" name="__codelineno-15-48" href="#__codelineno-15-48"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Main biogas: </span><span class="si">{</span><span class="n">final</span><span class="p">[</span><span class="s1">'components'</span><span class="p">][</span><span class="s1">'methanogenesis'</span><span class="p">][</span><span class="s1">'Q_gas'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> m³/d"</span><span class="p">)</span>
-<a id="__codelineno-15-49" name="__codelineno-15-49" href="#__codelineno-15-49"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Total methane: </span><span class="si">{</span><span class="n">final</span><span class="p">[</span><span class="s1">'components'</span><span class="p">][</span><span class="s1">'hydrolysis'</span><span class="p">][</span><span class="s1">'Q_ch4'</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">final</span><span class="p">[</span><span class="s1">'components'</span><span class="p">][</span><span class="s1">'methanogenesis'</span><span class="p">][</span><span class="s1">'Q_ch4'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> m³/d"</span><span class="p">)</span>
-<a id="__codelineno-15-50" name="__codelineno-15-50" href="#__codelineno-15-50"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"pH hydrolysis: </span><span class="si">{</span><span class="n">final</span><span class="p">[</span><span class="s1">'components'</span><span class="p">][</span><span class="s1">'hydrolysis'</span><span class="p">][</span><span class="s1">'pH'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-15-51" name="__codelineno-15-51" href="#__codelineno-15-51"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"pH main: </span><span class="si">{</span><span class="n">final</span><span class="p">[</span><span class="s1">'components'</span><span class="p">][</span><span class="s1">'methanogenesis'</span><span class="p">][</span><span class="s1">'pH'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyadm1.configurator</span><span class="w"> </span><span class="kn">import</span> <span class="n">BiogasPlant</span><span class="p">,</span> <span class="n">PlantConfigurator</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyadm1.substrates</span><span class="w"> </span><span class="kn">import</span> <span class="n">Feedstock</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="c1"># Setup</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="n">feedstock</span> <span class="o">=</span> <span class="n">Feedstock</span><span class="p">(</span><span class="n">feeding_freq</span><span class="o">=</span><span class="mi">48</span><span class="p">)</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="n">plant</span> <span class="o">=</span> <span class="n">BiogasPlant</span><span class="p">(</span><span class="s2">"Two-Stage Plant"</span><span class="p">)</span>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="n">config</span> <span class="o">=</span> <span class="n">PlantConfigurator</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="n">feedstock</span><span class="p">)</span>
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="c1"># Stage 1: Thermophilic hydrolysis</span>
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="n">hydro</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">add_digester</span><span class="p">(</span>
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>    <span class="s2">"hydrolysis"</span><span class="p">,</span>
+<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>    <span class="n">V_liq</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span>
+<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a>    <span class="n">V_gas</span><span class="o">=</span><span class="mi">75</span><span class="p">,</span>
+<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>    <span class="n">T_ad</span><span class="o">=</span><span class="mf">328.15</span><span class="p">,</span>  <span class="c1"># 55 °C</span>
+<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a>    <span class="n">Q_substrates</span><span class="o">=</span><span class="p">[</span><span class="mi">15</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a><span class="p">)</span>
+<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a>
+<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a><span class="c1"># Stage 2: Mesophilic methanogenesis</span>
+<a id="__codelineno-16-19" name="__codelineno-16-19" href="#__codelineno-16-19"></a><span class="n">main</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">add_digester</span><span class="p">(</span>
+<a id="__codelineno-16-20" name="__codelineno-16-20" href="#__codelineno-16-20"></a>    <span class="s2">"methanogenesis"</span><span class="p">,</span>
+<a id="__codelineno-16-21" name="__codelineno-16-21" href="#__codelineno-16-21"></a>    <span class="n">V_liq</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span>
+<a id="__codelineno-16-22" name="__codelineno-16-22" href="#__codelineno-16-22"></a>    <span class="n">V_gas</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span>
+<a id="__codelineno-16-23" name="__codelineno-16-23" href="#__codelineno-16-23"></a>    <span class="n">T_ad</span><span class="o">=</span><span class="mf">308.15</span><span class="p">,</span>  <span class="c1"># 35 °C</span>
+<a id="__codelineno-16-24" name="__codelineno-16-24" href="#__codelineno-16-24"></a>    <span class="n">Q_substrates</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># Input only from stage 1</span>
+<a id="__codelineno-16-25" name="__codelineno-16-25" href="#__codelineno-16-25"></a><span class="p">)</span>
+<a id="__codelineno-16-26" name="__codelineno-16-26" href="#__codelineno-16-26"></a>
+<a id="__codelineno-16-27" name="__codelineno-16-27" href="#__codelineno-16-27"></a><span class="c1"># Connect digesters</span>
+<a id="__codelineno-16-28" name="__codelineno-16-28" href="#__codelineno-16-28"></a><span class="n">config</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"hydrolysis"</span><span class="p">,</span> <span class="s2">"methanogenesis"</span><span class="p">,</span> <span class="s2">"liquid"</span><span class="p">)</span>
+<a id="__codelineno-16-29" name="__codelineno-16-29" href="#__codelineno-16-29"></a>
+<a id="__codelineno-16-30" name="__codelineno-16-30" href="#__codelineno-16-30"></a><span class="c1"># Energy system</span>
+<a id="__codelineno-16-31" name="__codelineno-16-31" href="#__codelineno-16-31"></a><span class="n">config</span><span class="o">.</span><span class="n">add_chp</span><span class="p">(</span><span class="s2">"chp1"</span><span class="p">,</span> <span class="n">P_el_nom</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span>
+<a id="__codelineno-16-32" name="__codelineno-16-32" href="#__codelineno-16-32"></a><span class="n">config</span><span class="o">.</span><span class="n">add_heating</span><span class="p">(</span><span class="s2">"heat_hydro"</span><span class="p">,</span> <span class="n">target_temperature</span><span class="o">=</span><span class="mf">328.15</span><span class="p">,</span> <span class="n">heat_loss_coefficient</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+<a id="__codelineno-16-33" name="__codelineno-16-33" href="#__codelineno-16-33"></a><span class="n">config</span><span class="o">.</span><span class="n">add_heating</span><span class="p">(</span><span class="s2">"heat_main"</span><span class="p">,</span> <span class="n">target_temperature</span><span class="o">=</span><span class="mf">308.15</span><span class="p">,</span> <span class="n">heat_loss_coefficient</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<a id="__codelineno-16-34" name="__codelineno-16-34" href="#__codelineno-16-34"></a>
+<a id="__codelineno-16-35" name="__codelineno-16-35" href="#__codelineno-16-35"></a><span class="c1"># Auto-connections</span>
+<a id="__codelineno-16-36" name="__codelineno-16-36" href="#__codelineno-16-36"></a><span class="n">config</span><span class="o">.</span><span class="n">auto_connect_digester_to_chp</span><span class="p">(</span><span class="s2">"hydrolysis"</span><span class="p">,</span> <span class="s2">"chp1"</span><span class="p">)</span>
+<a id="__codelineno-16-37" name="__codelineno-16-37" href="#__codelineno-16-37"></a><span class="n">config</span><span class="o">.</span><span class="n">auto_connect_digester_to_chp</span><span class="p">(</span><span class="s2">"methanogenesis"</span><span class="p">,</span> <span class="s2">"chp1"</span><span class="p">)</span>
+<a id="__codelineno-16-38" name="__codelineno-16-38" href="#__codelineno-16-38"></a><span class="n">config</span><span class="o">.</span><span class="n">auto_connect_chp_to_heating</span><span class="p">(</span><span class="s2">"chp1"</span><span class="p">,</span> <span class="s2">"heat_hydro"</span><span class="p">)</span>
+<a id="__codelineno-16-39" name="__codelineno-16-39" href="#__codelineno-16-39"></a><span class="n">config</span><span class="o">.</span><span class="n">auto_connect_chp_to_heating</span><span class="p">(</span><span class="s2">"chp1"</span><span class="p">,</span> <span class="s2">"heat_main"</span><span class="p">)</span>
+<a id="__codelineno-16-40" name="__codelineno-16-40" href="#__codelineno-16-40"></a>
+<a id="__codelineno-16-41" name="__codelineno-16-41" href="#__codelineno-16-41"></a><span class="c1"># Simulate</span>
+<a id="__codelineno-16-42" name="__codelineno-16-42" href="#__codelineno-16-42"></a><span class="n">plant</span><span class="o">.</span><span class="n">initialize</span><span class="p">()</span>
+<a id="__codelineno-16-43" name="__codelineno-16-43" href="#__codelineno-16-43"></a><span class="n">results</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="mi">1</span><span class="o">/</span><span class="mi">24</span><span class="p">,</span> <span class="n">save_interval</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<a id="__codelineno-16-44" name="__codelineno-16-44" href="#__codelineno-16-44"></a>
+<a id="__codelineno-16-45" name="__codelineno-16-45" href="#__codelineno-16-45"></a><span class="c1"># Analyze results</span>
+<a id="__codelineno-16-46" name="__codelineno-16-46" href="#__codelineno-16-46"></a><span class="n">final</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<a id="__codelineno-16-47" name="__codelineno-16-47" href="#__codelineno-16-47"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Hydrolysis biogas: </span><span class="si">{</span><span class="n">final</span><span class="p">[</span><span class="s1">'components'</span><span class="p">][</span><span class="s1">'hydrolysis'</span><span class="p">][</span><span class="s1">'Q_gas'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> m³/d"</span><span class="p">)</span>
+<a id="__codelineno-16-48" name="__codelineno-16-48" href="#__codelineno-16-48"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Main biogas: </span><span class="si">{</span><span class="n">final</span><span class="p">[</span><span class="s1">'components'</span><span class="p">][</span><span class="s1">'methanogenesis'</span><span class="p">][</span><span class="s1">'Q_gas'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> m³/d"</span><span class="p">)</span>
+<a id="__codelineno-16-49" name="__codelineno-16-49" href="#__codelineno-16-49"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Total methane: </span><span class="si">{</span><span class="n">final</span><span class="p">[</span><span class="s1">'components'</span><span class="p">][</span><span class="s1">'hydrolysis'</span><span class="p">][</span><span class="s1">'Q_ch4'</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">final</span><span class="p">[</span><span class="s1">'components'</span><span class="p">][</span><span class="s1">'methanogenesis'</span><span class="p">][</span><span class="s1">'Q_ch4'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> m³/d"</span><span class="p">)</span>
+<a id="__codelineno-16-50" name="__codelineno-16-50" href="#__codelineno-16-50"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"pH hydrolysis: </span><span class="si">{</span><span class="n">final</span><span class="p">[</span><span class="s1">'components'</span><span class="p">][</span><span class="s1">'hydrolysis'</span><span class="p">][</span><span class="s1">'pH'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-16-51" name="__codelineno-16-51" href="#__codelineno-16-51"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"pH main: </span><span class="si">{</span><span class="n">final</span><span class="p">[</span><span class="s1">'components'</span><span class="p">][</span><span class="s1">'methanogenesis'</span><span class="p">][</span><span class="s1">'pH'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="process-monitoring">Process Monitoring<a class="headerlink" href="#process-monitoring" title="Permanent link">&para;</a></h2>
 <h3 id="key-process-indicators">Key Process Indicators<a class="headerlink" href="#key-process-indicators" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">monitor_digester_health</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">digester_id</span><span class="p">):</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="w">    </span><span class="sd">"""Monitor digester health via process indicators."""</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>    <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">results</span><span class="p">:</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>        <span class="n">digester_data</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s1">'components'</span><span class="p">][</span><span class="n">digester_id</span><span class="p">]</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>        <span class="c1"># Check pH</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>        <span class="n">pH</span> <span class="o">=</span> <span class="n">digester_data</span><span class="p">[</span><span class="s1">'pH'</span><span class="p">]</span>
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>        <span class="k">if</span> <span class="n">pH</span> <span class="o">&lt;</span> <span class="mf">6.8</span><span class="p">:</span>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Warning: Low pH (</span><span class="si">{</span><span class="n">pH</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">) - acidification risk"</span><span class="p">)</span>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>        <span class="k">elif</span> <span class="n">pH</span> <span class="o">&gt;</span> <span class="mf">8.0</span><span class="p">:</span>
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Warning: High pH (</span><span class="si">{</span><span class="n">pH</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">) - possible ammonia inhibition"</span><span class="p">)</span>
-<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a>
-<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>        <span class="c1"># VFA/TAC ratio</span>
-<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a>        <span class="n">VFA</span> <span class="o">=</span> <span class="n">digester_data</span><span class="p">[</span><span class="s1">'VFA'</span><span class="p">]</span>  <span class="c1"># g HAc-eq/L</span>
-<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a>        <span class="n">TAC</span> <span class="o">=</span> <span class="n">digester_data</span><span class="p">[</span><span class="s1">'TAC'</span><span class="p">]</span>  <span class="c1"># g CaCO3-eq/L</span>
-<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a>
-<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a>        <span class="n">VFA_TAC</span> <span class="o">=</span> <span class="n">VFA</span> <span class="o">/</span> <span class="n">TAC</span> <span class="k">if</span> <span class="n">TAC</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
-<a id="__codelineno-16-19" name="__codelineno-16-19" href="#__codelineno-16-19"></a>
-<a id="__codelineno-16-20" name="__codelineno-16-20" href="#__codelineno-16-20"></a>        <span class="k">if</span> <span class="n">VFA_TAC</span> <span class="o">&gt;</span> <span class="mf">0.4</span><span class="p">:</span>
-<a id="__codelineno-16-21" name="__codelineno-16-21" href="#__codelineno-16-21"></a>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Warning: High VFA/TAC ratio (</span><span class="si">{</span><span class="n">VFA_TAC</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">) - process instability"</span><span class="p">)</span>
-<a id="__codelineno-16-22" name="__codelineno-16-22" href="#__codelineno-16-22"></a>
-<a id="__codelineno-16-23" name="__codelineno-16-23" href="#__codelineno-16-23"></a>        <span class="c1"># Gas production</span>
-<a id="__codelineno-16-24" name="__codelineno-16-24" href="#__codelineno-16-24"></a>        <span class="n">Q_gas</span> <span class="o">=</span> <span class="n">digester_data</span><span class="p">[</span><span class="s1">'Q_gas'</span><span class="p">]</span>
-<a id="__codelineno-16-25" name="__codelineno-16-25" href="#__codelineno-16-25"></a>        <span class="k">if</span> <span class="n">Q_gas</span> <span class="o">&lt;</span> <span class="mi">500</span><span class="p">:</span>  <span class="c1"># example threshold</span>
-<a id="__codelineno-16-26" name="__codelineno-16-26" href="#__codelineno-16-26"></a>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Warning: Low gas production (</span><span class="si">{</span><span class="n">Q_gas</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> m³/d)"</span><span class="p">)</span>
-<a id="__codelineno-16-27" name="__codelineno-16-27" href="#__codelineno-16-27"></a>
-<a id="__codelineno-16-28" name="__codelineno-16-28" href="#__codelineno-16-28"></a><span class="n">monitor_digester_health</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="s2">"methanogenesis"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">monitor_digester_health</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">digester_id</span><span class="p">):</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">    </span><span class="sd">"""Monitor digester health via process indicators."""</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>    <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">results</span><span class="p">:</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>        <span class="n">digester_data</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s1">'components'</span><span class="p">][</span><span class="n">digester_id</span><span class="p">]</span>
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>        <span class="c1"># Check pH</span>
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>        <span class="n">pH</span> <span class="o">=</span> <span class="n">digester_data</span><span class="p">[</span><span class="s1">'pH'</span><span class="p">]</span>
+<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>        <span class="k">if</span> <span class="n">pH</span> <span class="o">&lt;</span> <span class="mf">6.8</span><span class="p">:</span>
+<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Warning: Low pH (</span><span class="si">{</span><span class="n">pH</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">) - acidification risk"</span><span class="p">)</span>
+<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>        <span class="k">elif</span> <span class="n">pH</span> <span class="o">&gt;</span> <span class="mf">8.0</span><span class="p">:</span>
+<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Warning: High pH (</span><span class="si">{</span><span class="n">pH</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">) - possible ammonia inhibition"</span><span class="p">)</span>
+<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>
+<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>        <span class="c1"># VFA/TAC ratio (NaN when TAC is not defined)</span>
+<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a>        <span class="n">VFA_TAC</span> <span class="o">=</span> <span class="n">digester_data</span><span class="p">[</span><span class="s1">'FOS_TAC'</span><span class="p">]</span>
+<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a>
+<a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a>        <span class="k">if</span> <span class="n">VFA_TAC</span> <span class="o">&gt;</span> <span class="mf">0.4</span><span class="p">:</span>
+<a id="__codelineno-17-18" name="__codelineno-17-18" href="#__codelineno-17-18"></a>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Warning: High VFA/TAC ratio (</span><span class="si">{</span><span class="n">VFA_TAC</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">) - process instability"</span><span class="p">)</span>
+<a id="__codelineno-17-19" name="__codelineno-17-19" href="#__codelineno-17-19"></a>
+<a id="__codelineno-17-20" name="__codelineno-17-20" href="#__codelineno-17-20"></a>        <span class="c1"># Gas production</span>
+<a id="__codelineno-17-21" name="__codelineno-17-21" href="#__codelineno-17-21"></a>        <span class="n">Q_gas</span> <span class="o">=</span> <span class="n">digester_data</span><span class="p">[</span><span class="s1">'Q_gas'</span><span class="p">]</span>
+<a id="__codelineno-17-22" name="__codelineno-17-22" href="#__codelineno-17-22"></a>        <span class="k">if</span> <span class="n">Q_gas</span> <span class="o">&lt;</span> <span class="mi">500</span><span class="p">:</span>  <span class="c1"># example threshold</span>
+<a id="__codelineno-17-23" name="__codelineno-17-23" href="#__codelineno-17-23"></a>            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Warning: Low gas production (</span><span class="si">{</span><span class="n">Q_gas</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> m³/d)"</span><span class="p">)</span>
+<a id="__codelineno-17-24" name="__codelineno-17-24" href="#__codelineno-17-24"></a>
+<a id="__codelineno-17-25" name="__codelineno-17-25" href="#__codelineno-17-25"></a><span class="n">monitor_digester_health</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="s2">"methanogenesis"</span><span class="p">)</span>
 </code></pre></div>
 <h3 id="optimal-operating-ranges">Optimal Operating Ranges<a class="headerlink" href="#optimal-operating-ranges" title="Permanent link">&para;</a></h3>
 <table>
@@ -3390,11 +3506,11 @@ then comes from that DataFrame and <code>Q_substrates</code> only sets the flow,
 - Insufficient buffer capacity<br />
 - Sudden substrate change  </p>
 <p><strong>Solutions:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Reduce organic loading</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="n">Q</span> <span class="o">=</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># reduced from [15, 10, ...]</span>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="c1"># Or add lime buffer</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="n">Q</span> <span class="o">=</span> <span class="p">[</span><span class="mi">15</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># 1 m³/d lime</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Reduce organic loading</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="n">Q</span> <span class="o">=</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># reduced from [15, 10, ...]</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># Or add lime buffer</span>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="n">Q</span> <span class="o">=</span> <span class="p">[</span><span class="mi">15</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># 1 m³/d lime</span>
 </code></pre></div>
 <h3 id="foaming">Foaming<a class="headerlink" href="#foaming" title="Permanent link">&para;</a></h3>
 <p><strong>Causes:</strong><br />
@@ -3412,28 +3528,28 @@ then comes from that DataFrame and <code>Q_substrates</code> only sets the flow,
 - Inhibition (NH3, H2S, heavy metals)<br />
 - Hydraulic retention time too short  </p>
 <p><strong>Diagnosis:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">diagnose_low_gas_production</span><span class="p">(</span><span class="n">digester_outputs</span><span class="p">):</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="w">    </span><span class="sd">"""Diagnose causes of low gas production."""</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>    <span class="n">Q_gas</span> <span class="o">=</span> <span class="n">digester_outputs</span><span class="p">[</span><span class="s1">'Q_gas'</span><span class="p">]</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>    <span class="n">Q_in</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">Q_substrates</span><span class="p">)</span>  <span class="c1"># total input</span>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>    <span class="c1"># Specific gas yield</span>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>    <span class="n">specific_gas</span> <span class="o">=</span> <span class="n">Q_gas</span> <span class="o">/</span> <span class="n">Q_in</span> <span class="k">if</span> <span class="n">Q_in</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>    <span class="k">if</span> <span class="n">specific_gas</span> <span class="o">&lt;</span> <span class="mf">0.5</span><span class="p">:</span>  <span class="c1"># m³ biogas / m³ input</span>
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"Low specific gas yield - possible causes:"</span><span class="p">)</span>
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"- Poor substrate quality"</span><span class="p">)</span>
-<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"- Inhibition"</span><span class="p">)</span>
-<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"- Process instability"</span><span class="p">)</span>
-<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>
-<a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a>    <span class="c1"># Check methane content</span>
-<a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a>    <span class="n">CH4_content</span> <span class="o">=</span> <span class="n">digester_outputs</span><span class="p">[</span><span class="s1">'Q_ch4'</span><span class="p">]</span> <span class="o">/</span> <span class="n">Q_gas</span> <span class="k">if</span> <span class="n">Q_gas</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
-<a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a>
-<a id="__codelineno-18-19" name="__codelineno-18-19" href="#__codelineno-18-19"></a>    <span class="k">if</span> <span class="n">CH4_content</span> <span class="o">&lt;</span> <span class="mf">0.55</span><span class="p">:</span>
-<a id="__codelineno-18-20" name="__codelineno-18-20" href="#__codelineno-18-20"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Low methane content (</span><span class="si">{</span><span class="n">CH4_content</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">) - possible air ingress or CO2 stripping"</span><span class="p">)</span>
-<a id="__codelineno-18-21" name="__codelineno-18-21" href="#__codelineno-18-21"></a>
-<a id="__codelineno-18-22" name="__codelineno-18-22" href="#__codelineno-18-22"></a><span class="n">diagnose_low_gas_production</span><span class="p">(</span><span class="n">digester</span><span class="o">.</span><span class="n">outputs_data</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">diagnose_low_gas_production</span><span class="p">(</span><span class="n">digester_outputs</span><span class="p">):</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="w">    </span><span class="sd">"""Diagnose causes of low gas production."""</span>
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>    <span class="n">Q_gas</span> <span class="o">=</span> <span class="n">digester_outputs</span><span class="p">[</span><span class="s1">'Q_gas'</span><span class="p">]</span>
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>    <span class="n">Q_in</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">Q_substrates</span><span class="p">)</span>  <span class="c1"># total input</span>
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>    <span class="c1"># Specific gas yield</span>
+<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>    <span class="n">specific_gas</span> <span class="o">=</span> <span class="n">Q_gas</span> <span class="o">/</span> <span class="n">Q_in</span> <span class="k">if</span> <span class="n">Q_in</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
+<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>
+<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>    <span class="k">if</span> <span class="n">specific_gas</span> <span class="o">&lt;</span> <span class="mf">0.5</span><span class="p">:</span>  <span class="c1"># m³ biogas / m³ input</span>
+<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"Low specific gas yield - possible causes:"</span><span class="p">)</span>
+<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"- Poor substrate quality"</span><span class="p">)</span>
+<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"- Inhibition"</span><span class="p">)</span>
+<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"- Process instability"</span><span class="p">)</span>
+<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a>
+<a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a>    <span class="c1"># Check methane content</span>
+<a id="__codelineno-19-17" name="__codelineno-19-17" href="#__codelineno-19-17"></a>    <span class="n">CH4_content</span> <span class="o">=</span> <span class="n">digester_outputs</span><span class="p">[</span><span class="s1">'Q_ch4'</span><span class="p">]</span> <span class="o">/</span> <span class="n">Q_gas</span> <span class="k">if</span> <span class="n">Q_gas</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
+<a id="__codelineno-19-18" name="__codelineno-19-18" href="#__codelineno-19-18"></a>
+<a id="__codelineno-19-19" name="__codelineno-19-19" href="#__codelineno-19-19"></a>    <span class="k">if</span> <span class="n">CH4_content</span> <span class="o">&lt;</span> <span class="mf">0.55</span><span class="p">:</span>
+<a id="__codelineno-19-20" name="__codelineno-19-20" href="#__codelineno-19-20"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Low methane content (</span><span class="si">{</span><span class="n">CH4_content</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">) - possible air ingress or CO2 stripping"</span><span class="p">)</span>
+<a id="__codelineno-19-21" name="__codelineno-19-21" href="#__codelineno-19-21"></a>
+<a id="__codelineno-19-22" name="__codelineno-19-22" href="#__codelineno-19-22"></a><span class="n">diagnose_low_gas_production</span><span class="p">(</span><span class="n">digester</span><span class="o">.</span><span class="n">outputs_data</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
 <ol>

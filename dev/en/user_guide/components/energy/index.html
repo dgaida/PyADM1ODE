@@ -1049,6 +1049,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#internal-heat-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Internal Heat Sources
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#ambient-temperature" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3089,6 +3100,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#internal-heat-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Internal Heat Sources
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#ambient-temperature" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3467,9 +3489,13 @@
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">P_el_nom</span><span class="o">=</span><span class="mf">500.0</span><span class="p">,</span>        <span class="c1"># Nominal electrical power [kW]</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">eta_el</span><span class="o">=</span><span class="mf">0.40</span><span class="p">,</span>           <span class="c1"># Electrical efficiency (40%)</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">eta_th</span><span class="o">=</span><span class="mf">0.45</span><span class="p">,</span>           <span class="c1"># Thermal efficiency (45%)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"Main CHP"</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">)</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"Main CHP"</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">P_th_nom</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>         <span class="c1"># Nominal thermal power [kW]; None = no cap</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span>
 </code></pre></div>
+<p>Without <code>P_th_nom</code> the heat follows the electricity by <code>eta_th / eta_el</code>. With
+it, <code>P_th</code> is capped at that rating, as the heat exchangers of a real unit
+are; the electricity is not affected.</p>
 <h3 id="typical-chp-specifications">Typical CHP Specifications<a class="headerlink" href="#typical-chp-specifications" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -3547,8 +3573,8 @@
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># Electrical power</span>
 <a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">P_el</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">P_el_nom</span><span class="p">,</span> <span class="n">P_available</span> <span class="o">*</span> <span class="n">eta_el</span><span class="p">)</span>
 <a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Thermal power</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="n">P_th</span> <span class="o">=</span> <span class="n">P_el</span> <span class="o">*</span> <span class="n">eta_th</span> <span class="o">/</span> <span class="n">eta_el</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="c1"># Thermal power, capped at the thermal rating when one is given</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="n">P_th</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">P_el</span> <span class="o">*</span> <span class="n">eta_th</span> <span class="o">/</span> <span class="n">eta_el</span><span class="p">,</span> <span class="n">P_th_nom</span><span class="p">)</span>
 <a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>
 <a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="c1"># Gas consumption</span>
 <a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="n">Q_ch4_consumed</span> <span class="o">=</span> <span class="n">P_el</span> <span class="o">/</span> <span class="n">eta_el</span> <span class="o">*</span> <span class="mf">24.0</span> <span class="o">/</span> <span class="n">E_ch4</span>  <span class="c1"># m³/d</span>
@@ -3588,7 +3614,9 @@ fraction that storage currently holds. The fraction used is reported as
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="n">heat_loss_coefficient</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>     <span class="c1"># UA [kW/K]; None = from the digester, else 0.5</span>
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"Main Digester Heating"</span><span class="p">,</span>
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="n">digester_id</span><span class="o">=</span><span class="s2">"main_digester"</span><span class="p">,</span>    <span class="c1"># Digester this system heats (optional)</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="p">)</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="n">efficiency</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>                 <span class="c1"># Share of the source heat reaching the digester</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    <span class="n">internal_heat</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>             <span class="c1"># Count reaction heat and stirrer dissipation</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="p">)</span>
 </code></pre></div>
 <p><code>digester_id</code> connects the digester to the heating system. Only then does the
 heating receive the digester temperature, the substrate feed (needed for the
@@ -3629,23 +3657,134 @@ is resolved in this order:</p>
 </table>
 <h3 id="outputs_1">Outputs<a class="headerlink" href="#outputs_1" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">{</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="s1">'Q_heat_supplied'</span><span class="p">:</span> <span class="mf">125.5</span><span class="p">,</span>    <span class="c1"># Total heat supplied [kW]</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="s1">'P_th_used'</span><span class="p">:</span> <span class="mf">110.0</span><span class="p">,</span>          <span class="c1"># CHP heat used [kW]</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="s1">'P_aux_heat'</span><span class="p">:</span> <span class="mf">15.5</span>           <span class="c1"># Auxiliary heating required [kW]</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="p">}</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="s1">'Q_heat_demand'</span><span class="p">:</span> <span class="mf">22.5</span><span class="p">,</span>       <span class="c1"># Heat the digester needs [kW]</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="s1">'Q_heat_supplied'</span><span class="p">:</span> <span class="mf">22.5</span><span class="p">,</span>     <span class="c1"># Heat reaching the digester [kW]</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="s1">'P_th_used'</span><span class="p">:</span> <span class="mf">22.5</span><span class="p">,</span>           <span class="c1"># Heat drawn from the CHP [kW]</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="s1">'P_aux_heat'</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>           <span class="c1"># Auxiliary heating drawn [kW]</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="s1">'Q_heat_loss'</span><span class="p">:</span> <span class="mf">14.4</span><span class="p">,</span>         <span class="c1"># Loss through wall, roof and floor [kW]</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    <span class="s1">'Q_heat_feed'</span><span class="p">:</span> <span class="mf">23.1</span><span class="p">,</span>         <span class="c1"># Heat to warm the feed [kW]</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    <span class="s1">'Q_heat_inflow'</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>        <span class="c1"># Heat to warm liquid from other tanks [kW]</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="s1">'Q_heat_reaction'</span><span class="p">:</span> <span class="mf">13.7</span><span class="p">,</span>     <span class="c1"># Reaction heat counted against the demand [kW]</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="s1">'Q_heat_mixing'</span><span class="p">:</span> <span class="mf">1.4</span><span class="p">,</span>        <span class="c1"># Stirrer dissipation counted against the demand [kW]</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>    <span class="s1">'Q_heat_surplus'</span><span class="p">:</span> <span class="mf">0.0</span>        <span class="c1"># Internal heat beyond loss and feed [kW]</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="p">}</span>
 </code></pre></div>
 <h3 id="heat-demand-calculation">Heat-Demand Calculation<a class="headerlink" href="#heat-demand-calculation" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Heat demand = heat loss + process heat</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">Q_loss</span> <span class="o">=</span> <span class="n">UA</span> <span class="o">*</span> <span class="p">(</span><span class="n">T_digester</span> <span class="o">-</span> <span class="n">T_ambient</span><span class="p">)</span>                          <span class="c1"># [kW]</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">Q_process</span> <span class="o">=</span> <span class="n">Σ_i</span> <span class="n">Q_i</span> <span class="o">*</span> <span class="n">ρ_i</span> <span class="o">*</span> <span class="n">c_p</span><span class="p">,</span><span class="n">i</span> <span class="o">*</span> <span class="p">(</span><span class="n">T_target</span> <span class="o">-</span> <span class="n">T_substrate</span><span class="p">,</span><span class="n">i</span><span class="p">)</span>  <span class="c1"># [kW]</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">Q_total</span> <span class="o">=</span> <span class="n">Q_loss</span> <span class="o">+</span> <span class="n">Q_process</span>                                    <span class="c1"># [kW]</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c1"># Use CHP heat first, then auxiliary</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="k">if</span> <span class="n">Q_total</span> <span class="o">&lt;=</span> <span class="n">P_th_available</span><span class="p">:</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="n">P_aux</span> <span class="o">=</span> <span class="mi">0</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="k">else</span><span class="p">:</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    <span class="n">P_aux</span> <span class="o">=</span> <span class="n">Q_total</span> <span class="o">-</span> <span class="n">P_th_available</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Heat demand = heat loss + feed warming + liquid from other tanks</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1">#               - heat released inside the tank</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">Q_loss</span> <span class="o">=</span> <span class="n">UA</span> <span class="o">*</span> <span class="p">(</span><span class="n">T_digester</span> <span class="o">-</span> <span class="n">T_ambient</span><span class="p">)</span>                          <span class="c1"># [kW]</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">Q_feed</span> <span class="o">=</span> <span class="n">Σ_i</span> <span class="n">Q_i</span> <span class="o">*</span> <span class="n">ρ_i</span> <span class="o">*</span> <span class="n">c_p</span><span class="p">,</span><span class="n">i</span> <span class="o">*</span> <span class="p">(</span><span class="n">T_target</span> <span class="o">-</span> <span class="n">T_substrate</span><span class="p">,</span><span class="n">i</span><span class="p">)</span>     <span class="c1"># [kW]</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="n">Q_inflow</span> <span class="o">=</span> <span class="n">Q_liquid_in</span> <span class="o">*</span> <span class="n">ρ</span> <span class="o">*</span> <span class="n">c_p</span> <span class="o">*</span> <span class="p">(</span><span class="n">T_digester</span> <span class="o">-</span> <span class="n">T_liquid_in</span><span class="p">)</span>   <span class="c1"># [kW]</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="n">Q_internal</span> <span class="o">=</span> <span class="n">Q_reaction</span> <span class="o">+</span> <span class="n">Q_mixing</span>                              <span class="c1"># [kW]</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="n">Q_demand</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">Q_loss</span> <span class="o">+</span> <span class="n">Q_feed</span> <span class="o">+</span> <span class="n">Q_inflow</span> <span class="o">-</span> <span class="n">Q_internal</span><span class="p">)</span>      <span class="c1"># [kW]</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c1"># The sources deliver more when part of the heat is lost on the way</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="n">Q_source</span> <span class="o">=</span> <span class="n">Q_demand</span> <span class="o">/</span> <span class="n">efficiency</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="c1"># Use CHP heat first, then auxiliary</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="n">P_th_used</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">P_th_available</span><span class="p">,</span> <span class="n">Q_source</span><span class="p">)</span>
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="n">P_aux</span> <span class="o">=</span> <span class="n">Q_source</span> <span class="o">-</span> <span class="n">P_th_used</span>
 </code></pre></div>
+<p><code>Q_inflow</code> covers the effluent of an upstream digester and recirculate
+(<code>Q_liquid_in</code> of the digester). The liquid arrives at the temperature of the
+tank it comes from. A colder tank raises the demand; a warmer one, such as a
+thermophilic stage ahead of a mesophilic one, lowers it, and <code>Q_heat_inflow</code>
+is then negative. The density is 1000 kg/m³, and the specific heat is that
+of water with the dry matter counted as carbohydrate (Choi and Okos, 1986):
+3.9 to 4.1 kJ/(kg·K) at 5 to 10 % total solids. Example: 10 m³/d from a
+post-digester at 30 °C into a fermenter at 42 °C take 5.5 kW.</p>
+<h3 id="internal-heat-sources">Internal Heat Sources<a class="headerlink" href="#internal-heat-sources" title="Permanent link">&para;</a></h3>
+<p>Two heat flows arise inside the tank and lower the demand:</p>
+<ul>
+<li><strong>Reaction heat</strong> (<code>Q_reaction</code>): the enthalpy the anaerobic conversion releases. The digester reports it as <code>P_reaction_heat</code>.  </li>
+<li><strong>Stirrer dissipation</strong> (<code>Q_mixing</code>): the shaft power of the mixers connected to the digester (<code>P_dissipated</code>). It ends as heat in the liquid; the motor losses are not counted.  </li>
+</ul>
+<p>The reaction heat follows the reaction <strong>enthalpy</strong> ΔH of each uptake process,
+taken from Table 3 of Lübken et al. (2007):</p>
+<table>
+<thead>
+<tr>
+<th>Process</th>
+<th>Reaction</th>
+<th>ΔH [kJ/mol]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sugar uptake</td>
+<td>glucose → 2 acetate + 2 CO₂ + 4 H₂</td>
+<td>+89.5</td>
+</tr>
+<tr>
+<td>Amino-acid uptake</td>
+<td>alanine + 2 glycine → 3 acetate + CO₂ + 3 NH₄⁺</td>
+<td>−4.0</td>
+</tr>
+<tr>
+<td>LCFA uptake</td>
+<td>palmitate → 8 acetate + 14 H₂</td>
+<td>+966.2</td>
+</tr>
+<tr>
+<td>Valerate uptake</td>
+<td>valerate → propionate + acetate + 2 H₂</td>
+<td>+136.2</td>
+</tr>
+<tr>
+<td>Butyrate uptake</td>
+<td>butyrate → 2 acetate + 2 H₂</td>
+<td>+137.0</td>
+</tr>
+<tr>
+<td>Propionate uptake</td>
+<td>propionate → acetate + CO₂ + 3 H₂</td>
+<td>+204.7</td>
+</tr>
+<tr>
+<td>Acetate uptake</td>
+<td>acetate + H⁺ → CH₄ + CO₂</td>
+<td>+16.2</td>
+</tr>
+<tr>
+<td>Hydrogen uptake</td>
+<td>4 H₂ + CO₂ → CH₄ + 2 H₂O (per mol H₂)</td>
+<td>−63.2</td>
+</tr>
+</tbody>
+</table>
+<p>Most steps take up heat; the hydrogen users release it. Summed over the
+complete conversion, glucose gives −130.9 kJ/mol, about 4.7 % of its heat of
+combustion. Standard enthalpies of formation from the NIST Chemistry WebBook
+give −133.2 kJ/mol for the same conversion. The model turns the table into
+one enthalpy level per compound and applies it with its own product split,
+so the total for a substrate does not depend on the route
+(<code>pyadm1.core.reaction_heat</code>).</p>
+<p>The paper's heat term itself uses another column of that table, a Gibbs
+energy corrected for ATP formation (ΔE). Heat release follows the enthalpy,
+so the ΔH column is used here.</p>
+<p>Limits of the term:</p>
+<ul>
+<li>The share of the substrate built into biomass releases no heat.  </li>
+<li>Disintegration, hydrolysis and decay are treated as thermally neutral.  </li>
+<li>CO₂ is counted as gas; CO₂ that stays dissolved releases additional heat that is not included.  </li>
+</ul>
+<p>For the example plant (1200 m³, 11.4 t/d maize silage and 6.1 t/d cattle
+manure, 42 °C, 10 °C outside) the balance is 14.4 kW loss and 23.1 kW feed
+warming against 13.7 kW reaction heat and 1.4 kW stirrer dissipation: the
+demand falls from 37.5 to 22.5 kW. When the internal sources exceed loss and
+feed warming, the demand is zero and the excess is reported as
+<code>Q_heat_surplus</code>. The digester temperature is a fixed operating point of the
+model, so the tank does not warm up; self-heating of that kind is observed
+in practice with carbohydrate-rich feed (Lindorfer et al. 2006).</p>
+<p><code>internal_heat=False</code> gives the demand from heat loss and feed warming alone,
+as up to version 0.7.4.</p>
+<p>References:</p>
+<ul>
+<li>Lübken, M., Wichern, M., Schlattmann, M., Gronauer, A., Horn, H. (2007): Modelling the energy balance of an anaerobic digester fed with cattle manure and renewable energy crops. <em>Water Research</em> 41(18), 4085–4096. <a href="https://doi.org/10.1016/j.watres.2007.05.061">doi:10.1016/j.watres.2007.05.061</a>  </li>
+<li>Liu, J.-S., Marison, I. W., von Stockar, U. (2001): Microbial growth by a net heat up-take: a calorimetric and thermodynamic study on acetotrophic methanogenesis by <em>Methanosarcina barkeri</em>. <em>Biotechnology and Bioengineering</em> 75(2), 170–180. <a href="https://doi.org/10.1002/bit.1176">doi:10.1002/bit.1176</a>  </li>
+<li>Lindorfer, H., Braun, R., Kirchmayr, R. (2006): Self-heating of anaerobic digesters using energy crops. <em>Water Science &amp; Technology</em> 53(8), 159–166. <a href="https://doi.org/10.2166/wst.2006.246">doi:10.2166/wst.2006.246</a>  </li>
+<li>NIST Chemistry WebBook, SRD 69: enthalpies of formation of <a href="https://webbook.nist.gov/cgi/cbook.cgi?ID=C74828&amp;Mask=1">methane</a>, <a href="https://webbook.nist.gov/cgi/cbook.cgi?ID=C124389&amp;Mask=1">carbon dioxide</a> and <a href="https://webbook.nist.gov/cgi/cbook.cgi?ID=C492626&amp;Mask=2">α-D-glucose</a>.  </li>
+</ul>
 <h3 id="ambient-temperature">Ambient Temperature<a class="headerlink" href="#ambient-temperature" title="Permanent link">&para;</a></h3>
 <p><code>T_ambient</code> is a plant-level setting. <code>BiogasPlant</code> hands it to every heating
 system on each step. It enters the heat-loss term only.</p>

@@ -1698,7 +1698,7 @@ weggelassen.</p>
 </ul>
 <h3 id="3-bhkw-fackel-und-heizung">3. BHKW, Fackel und Heizung<a class="headerlink" href="#3-bhkw-fackel-und-heizung" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code><a href="#__codelineno-2-1" id="__codelineno-2-1" name="__codelineno-2-1"></a><span class="c1"># CHP + heating. digester_id ties each heating system to its digester, so</span>
-<a href="#__codelineno-2-2" id="__codelineno-2-2" name="__codelineno-2-2"></a><span class="c1"># its heat demand covers the heat loss of the tank and warming the feed.</span>
+<a href="#__codelineno-2-2" id="__codelineno-2-2" name="__codelineno-2-2"></a><span class="c1"># its heat demand follows the heat balance of that tank.</span>
 <a href="#__codelineno-2-3" id="__codelineno-2-3" name="__codelineno-2-3"></a><span class="n">cfg</span><span class="o">.</span><span class="n">add_chp</span><span class="p">(</span><span class="n">chp_id</span><span class="o">=</span><span class="s2">"chp_1"</span><span class="p">,</span> <span class="n">P_el_nom</span><span class="o">=</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">eta_el</span><span class="o">=</span><span class="mf">0.40</span><span class="p">,</span> <span class="n">eta_th</span><span class="o">=</span><span class="mf">0.45</span><span class="p">)</span>
 <a href="#__codelineno-2-4" id="__codelineno-2-4" name="__codelineno-2-4"></a><span class="n">cfg</span><span class="o">.</span><span class="n">add_heating</span><span class="p">(</span>
 <a href="#__codelineno-2-5" id="__codelineno-2-5" name="__codelineno-2-5"></a>    <span class="n">heating_id</span><span class="o">=</span><span class="s2">"heating_hydro"</span><span class="p">,</span>
@@ -1715,7 +1715,7 @@ weggelassen.</p>
 </code></pre></div>
 <ul>
 <li><code>add_chp</code> legt außerdem die Fackel <code>chp_1_flare</code> an und schließt sie hinter dem BHKW an.  </li>
-<li><code>digester_id</code> legt eine <code>control</code>-Verbindung vom Fermenter zum Heizsystem an. Das Heizsystem erhält dann Temperatur und Substratzufuhr des Fermenters, und sein Wärmebedarf ist der Wärmeverlust plus die Wärme zum Aufheizen der Zufuhr.  </li>
+<li><code>digester_id</code> legt eine <code>control</code>-Verbindung vom Fermenter zum Heizsystem an. Das Heizsystem erhält dann Temperatur und Substratzufuhr des Fermenters, und sein Wärmebedarf ist der Wärmeverlust plus die Wärme zum Aufheizen der Zufuhr und der Flüssigkeit aus dem vorgeschalteten Behälter, abzüglich der im Behälter frei werdenden Wärme. Der Hauptfermenter erhält Flüssigkeit, die 10 K wärmer ist als er selbst; das senkt seinen Bedarf.  </li>
 <li>Die Fermenter definieren keine k-Werte, deshalb gilt für den Wärmeverlust der Standardkoeffizient: 0,5 kW/K × (Fermentertemperatur − Außentemperatur).  </li>
 <li><code>target_temperature</code> eines Heizsystems ist nicht mit <code>T_ad</code> des Fermenters gekoppelt; das Skript setzt beide auf denselben Wert.  </li>
 </ul>

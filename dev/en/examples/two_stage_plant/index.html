@@ -1695,7 +1695,7 @@ and the gas that leaves it goes into the separate <code>GasStorage</code> compon
 </ul>
 <h3 id="3-chp-flare-and-heating">3. CHP, Flare and Heating<a class="headerlink" href="#3-chp-flare-and-heating" title="Permanent link">¶</a></h3>
 <div class="highlight"><pre><span></span><code><a href="#__codelineno-2-1" id="__codelineno-2-1" name="__codelineno-2-1"></a><span class="c1"># CHP + heating. digester_id ties each heating system to its digester, so</span>
-<a href="#__codelineno-2-2" id="__codelineno-2-2" name="__codelineno-2-2"></a><span class="c1"># its heat demand covers the heat loss of the tank and warming the feed.</span>
+<a href="#__codelineno-2-2" id="__codelineno-2-2" name="__codelineno-2-2"></a><span class="c1"># its heat demand follows the heat balance of that tank.</span>
 <a href="#__codelineno-2-3" id="__codelineno-2-3" name="__codelineno-2-3"></a><span class="n">cfg</span><span class="o">.</span><span class="n">add_chp</span><span class="p">(</span><span class="n">chp_id</span><span class="o">=</span><span class="s2">"chp_1"</span><span class="p">,</span> <span class="n">P_el_nom</span><span class="o">=</span><span class="mf">500.0</span><span class="p">,</span> <span class="n">eta_el</span><span class="o">=</span><span class="mf">0.40</span><span class="p">,</span> <span class="n">eta_th</span><span class="o">=</span><span class="mf">0.45</span><span class="p">)</span>
 <a href="#__codelineno-2-4" id="__codelineno-2-4" name="__codelineno-2-4"></a><span class="n">cfg</span><span class="o">.</span><span class="n">add_heating</span><span class="p">(</span>
 <a href="#__codelineno-2-5" id="__codelineno-2-5" name="__codelineno-2-5"></a>    <span class="n">heating_id</span><span class="o">=</span><span class="s2">"heating_hydro"</span><span class="p">,</span>
@@ -1712,7 +1712,7 @@ and the gas that leaves it goes into the separate <code>GasStorage</code> compon
 </code></pre></div>
 <ul>
 <li><code>add_chp</code> also creates the flare <code>chp_1_flare</code> and connects it behind the CHP.  </li>
-<li><code>digester_id</code> adds a <code>control</code> connection from the digester to the heating system. The heating system then receives the temperature and the substrate feed of the digester, and its heat demand is the heat loss plus the heat for warming the feed.  </li>
+<li><code>digester_id</code> adds a <code>control</code> connection from the digester to the heating system. The heating system then receives the temperature and the substrate feed of the digester, and its heat demand is the heat loss plus the heat for warming the feed and the liquid from the upstream tank, less the heat released inside the tank. The main fermenter receives liquid that is 10 K warmer than itself, which lowers its demand.  </li>
 <li>The digesters define no k-values, so the heat loss uses the default coefficient: 0.5 kW/K × (digester temperature − ambient temperature).  </li>
 <li><code>target_temperature</code> of a heating system is not linked to <code>T_ad</code> of the digester; the script sets both to the same value.  </li>
 </ul>

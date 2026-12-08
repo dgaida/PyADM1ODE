@@ -1047,6 +1047,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#innere-warmequellen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Innere Wärmequellen
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#auentemperatur" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3087,6 +3098,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#innere-warmequellen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Innere Wärmequellen
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#auentemperatur" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3465,9 +3487,13 @@
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">P_el_nom</span><span class="o">=</span><span class="mf">500.0</span><span class="p">,</span>        <span class="c1"># Elektrische Nennleistung [kW]</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">eta_el</span><span class="o">=</span><span class="mf">0.40</span><span class="p">,</span>           <span class="c1"># Elektrischer Wirkungsgrad (40%)</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">eta_th</span><span class="o">=</span><span class="mf">0.45</span><span class="p">,</span>           <span class="c1"># Thermischer Wirkungsgrad (45%)</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"Haupt-BHKW"</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">)</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"Haupt-BHKW"</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">P_th_nom</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>         <span class="c1"># Thermische Nennleistung [kW]; None = kein Deckel</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span>
 </code></pre></div>
+<p>Ohne <code>P_th_nom</code> folgt die Wärme dem Strom über <code>eta_th / eta_el</code>. Mit dem
+Parameter ist <code>P_th</code> auf diese Nennleistung begrenzt, wie es die
+Wärmetauscher eines realen Aggregats sind; der Strom bleibt unberührt.</p>
 <h3 id="typische-bhkw-spezifikationen">Typische BHKW-Spezifikationen<a class="headerlink" href="#typische-bhkw-spezifikationen" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -3587,7 +3613,9 @@ als <code>CH4_fraction</code> in den BHKW-Ausgaben.</p>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="n">heat_loss_coefficient</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>     <span class="c1"># UA [kW/K]; None = vom Fermenter, sonst 0.5</span>
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"Hauptfermenter-Heizung"</span><span class="p">,</span>
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="n">digester_id</span><span class="o">=</span><span class="s2">"main_digester"</span><span class="p">,</span>    <span class="c1"># Fermenter, den dieses System beheizt (optional)</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="p">)</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="n">efficiency</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>                 <span class="c1"># Anteil der Quellenwärme, der im Fermenter ankommt</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    <span class="n">internal_heat</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>             <span class="c1"># Reaktionswärme und Rührwerksdissipation anrechnen</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="p">)</span>
 </code></pre></div>
 <p><code>digester_id</code> verbindet den Fermenter mit dem Heizsystem. Erst dann erhält die
 Heizung die Fermentertemperatur, die Substratzufuhr (nötig für den
@@ -3628,23 +3656,136 @@ Wärmeverlustkoeffizient wird in dieser Reihenfolge bestimmt:</p>
 </table>
 <h3 id="ausgaben_1">Ausgaben<a class="headerlink" href="#ausgaben_1" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">{</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="s1">'Q_heat_supplied'</span><span class="p">:</span> <span class="mf">125.5</span><span class="p">,</span>    <span class="c1"># Gesamt bereitgestellte Wärme [kW]</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="s1">'P_th_used'</span><span class="p">:</span> <span class="mf">110.0</span><span class="p">,</span>          <span class="c1"># Genutzte BHKW-Wärme [kW]</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="s1">'P_aux_heat'</span><span class="p">:</span> <span class="mf">15.5</span>           <span class="c1"># Benötigte Zusatzheizung [kW]</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="p">}</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    <span class="s1">'Q_heat_demand'</span><span class="p">:</span> <span class="mf">22.5</span><span class="p">,</span>       <span class="c1"># Wärmebedarf des Fermenters [kW]</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="s1">'Q_heat_supplied'</span><span class="p">:</span> <span class="mf">22.5</span><span class="p">,</span>     <span class="c1"># Im Fermenter ankommende Wärme [kW]</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="s1">'P_th_used'</span><span class="p">:</span> <span class="mf">22.5</span><span class="p">,</span>           <span class="c1"># Dem BHKW entnommene Wärme [kW]</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    <span class="s1">'P_aux_heat'</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>           <span class="c1"># Entnommene Zusatzheizung [kW]</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="s1">'Q_heat_loss'</span><span class="p">:</span> <span class="mf">14.4</span><span class="p">,</span>         <span class="c1"># Verlust über Wand, Dach und Boden [kW]</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    <span class="s1">'Q_heat_feed'</span><span class="p">:</span> <span class="mf">23.1</span><span class="p">,</span>         <span class="c1"># Wärme zum Aufheizen des Substrats [kW]</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    <span class="s1">'Q_heat_inflow'</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>        <span class="c1"># Wärme zum Aufheizen von Flüssigkeit aus anderen Behältern [kW]</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="s1">'Q_heat_reaction'</span><span class="p">:</span> <span class="mf">13.7</span><span class="p">,</span>     <span class="c1"># Angerechnete Reaktionswärme [kW]</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="s1">'Q_heat_mixing'</span><span class="p">:</span> <span class="mf">1.4</span><span class="p">,</span>        <span class="c1"># Angerechnete Rührwerksdissipation [kW]</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>    <span class="s1">'Q_heat_surplus'</span><span class="p">:</span> <span class="mf">0.0</span>        <span class="c1"># Innere Wärme über Verlust und Aufheizung hinaus [kW]</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="p">}</span>
 </code></pre></div>
 <h3 id="warmebedarfsberechnung">Wärmebedarfsberechnung<a class="headerlink" href="#warmebedarfsberechnung" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Wärmebedarf = Wärmeverlust + Prozesswärme</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">Q_loss</span> <span class="o">=</span> <span class="n">UA</span> <span class="o">*</span> <span class="p">(</span><span class="n">T_digester</span> <span class="o">-</span> <span class="n">T_ambient</span><span class="p">)</span>                          <span class="c1"># [kW]</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">Q_process</span> <span class="o">=</span> <span class="n">Σ_i</span> <span class="n">Q_i</span> <span class="o">*</span> <span class="n">ρ_i</span> <span class="o">*</span> <span class="n">c_p</span><span class="p">,</span><span class="n">i</span> <span class="o">*</span> <span class="p">(</span><span class="n">T_target</span> <span class="o">-</span> <span class="n">T_substrate</span><span class="p">,</span><span class="n">i</span><span class="p">)</span>  <span class="c1"># [kW]</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">Q_total</span> <span class="o">=</span> <span class="n">Q_loss</span> <span class="o">+</span> <span class="n">Q_process</span>                                    <span class="c1"># [kW]</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="c1"># Nutze zuerst BHKW-Wärme, dann Zusatzheizung</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="k">if</span> <span class="n">Q_total</span> <span class="o">&lt;=</span> <span class="n">P_th_available</span><span class="p">:</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="n">P_aux</span> <span class="o">=</span> <span class="mi">0</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="k">else</span><span class="p">:</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    <span class="n">P_aux</span> <span class="o">=</span> <span class="n">Q_total</span> <span class="o">-</span> <span class="n">P_th_available</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Wärmebedarf = Wärmeverlust + Substraterwärmung + Flüssigkeit aus anderen Behältern</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="c1">#               - im Behälter frei werdende Wärme</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">Q_loss</span> <span class="o">=</span> <span class="n">UA</span> <span class="o">*</span> <span class="p">(</span><span class="n">T_digester</span> <span class="o">-</span> <span class="n">T_ambient</span><span class="p">)</span>                          <span class="c1"># [kW]</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">Q_feed</span> <span class="o">=</span> <span class="n">Σ_i</span> <span class="n">Q_i</span> <span class="o">*</span> <span class="n">ρ_i</span> <span class="o">*</span> <span class="n">c_p</span><span class="p">,</span><span class="n">i</span> <span class="o">*</span> <span class="p">(</span><span class="n">T_target</span> <span class="o">-</span> <span class="n">T_substrate</span><span class="p">,</span><span class="n">i</span><span class="p">)</span>     <span class="c1"># [kW]</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="n">Q_inflow</span> <span class="o">=</span> <span class="n">Q_liquid_in</span> <span class="o">*</span> <span class="n">ρ</span> <span class="o">*</span> <span class="n">c_p</span> <span class="o">*</span> <span class="p">(</span><span class="n">T_digester</span> <span class="o">-</span> <span class="n">T_liquid_in</span><span class="p">)</span>   <span class="c1"># [kW]</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="n">Q_internal</span> <span class="o">=</span> <span class="n">Q_reaction</span> <span class="o">+</span> <span class="n">Q_mixing</span>                              <span class="c1"># [kW]</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="n">Q_demand</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">Q_loss</span> <span class="o">+</span> <span class="n">Q_feed</span> <span class="o">+</span> <span class="n">Q_inflow</span> <span class="o">-</span> <span class="n">Q_internal</span><span class="p">)</span>      <span class="c1"># [kW]</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="c1"># Die Quellen liefern mehr, wenn ein Teil der Wärme unterwegs verloren geht</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="n">Q_source</span> <span class="o">=</span> <span class="n">Q_demand</span> <span class="o">/</span> <span class="n">efficiency</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="c1"># Nutze zuerst BHKW-Wärme, dann Zusatzheizung</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="n">P_th_used</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">P_th_available</span><span class="p">,</span> <span class="n">Q_source</span><span class="p">)</span>
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="n">P_aux</span> <span class="o">=</span> <span class="n">Q_source</span> <span class="o">-</span> <span class="n">P_th_used</span>
 </code></pre></div>
+<p><code>Q_inflow</code> erfasst den Ablauf eines vorgeschalteten Fermenters und das
+Rezirkulat (<code>Q_liquid_in</code> des Fermenters). Die Flüssigkeit kommt mit der
+Temperatur des Behälters an, aus dem sie stammt. Ein kälterer Behälter erhöht
+den Bedarf; ein wärmerer, etwa eine thermophile Stufe vor einer mesophilen,
+senkt ihn, und <code>Q_heat_inflow</code> ist dann negativ. Die Dichte beträgt
+1000 kg/m³, die Wärmekapazität ist die von Wasser, wobei die Trockensubstanz
+als Kohlenhydrat zählt (Choi und Okos, 1986): 3,9 bis 4,1 kJ/(kg·K) bei 5 bis
+10 % Trockensubstanz. Beispiel: 10 m³/d aus einem Nachgärer mit 30 °C in
+einen Fermenter mit 42 °C benötigen 5,5 kW.</p>
+<h3 id="innere-warmequellen">Innere Wärmequellen<a class="headerlink" href="#innere-warmequellen" title="Permanent link">&para;</a></h3>
+<p>Zwei Wärmeströme entstehen im Behälter selbst und senken den Bedarf:</p>
+<ul>
+<li><strong>Reaktionswärme</strong> (<code>Q_reaction</code>): die Enthalpie, die bei der anaeroben Umsetzung frei wird. Der Fermenter meldet sie als <code>P_reaction_heat</code>.  </li>
+<li><strong>Rührwerksdissipation</strong> (<code>Q_mixing</code>): die Wellenleistung der Rührwerke am Fermenter (<code>P_dissipated</code>). Sie endet als Wärme in der Flüssigkeit; die Motorverluste zählen nicht mit.  </li>
+</ul>
+<p>Die Reaktionswärme folgt der Reaktions<strong>enthalpie</strong> ΔH jedes
+Aufnahmeprozesses, entnommen aus Tabelle 3 von Lübken et al. (2007):</p>
+<table>
+<thead>
+<tr>
+<th>Prozess</th>
+<th>Reaktion</th>
+<th>ΔH [kJ/mol]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zuckeraufnahme</td>
+<td>Glucose → 2 Acetat + 2 CO₂ + 4 H₂</td>
+<td>+89,5</td>
+</tr>
+<tr>
+<td>Aminosäureaufnahme</td>
+<td>Alanin + 2 Glycin → 3 Acetat + CO₂ + 3 NH₄⁺</td>
+<td>−4,0</td>
+</tr>
+<tr>
+<td>LCFA-Aufnahme</td>
+<td>Palmitat → 8 Acetat + 14 H₂</td>
+<td>+966,2</td>
+</tr>
+<tr>
+<td>Valerataufnahme</td>
+<td>Valerat → Propionat + Acetat + 2 H₂</td>
+<td>+136,2</td>
+</tr>
+<tr>
+<td>Butyrataufnahme</td>
+<td>Butyrat → 2 Acetat + 2 H₂</td>
+<td>+137,0</td>
+</tr>
+<tr>
+<td>Propionataufnahme</td>
+<td>Propionat → Acetat + CO₂ + 3 H₂</td>
+<td>+204,7</td>
+</tr>
+<tr>
+<td>Acetataufnahme</td>
+<td>Acetat + H⁺ → CH₄ + CO₂</td>
+<td>+16,2</td>
+</tr>
+<tr>
+<td>Wasserstoffaufnahme</td>
+<td>4 H₂ + CO₂ → CH₄ + 2 H₂O (je mol H₂)</td>
+<td>−63,2</td>
+</tr>
+</tbody>
+</table>
+<p>Die meisten Schritte nehmen Wärme auf; die Wasserstoffverwerter geben sie ab.
+Über die vollständige Umsetzung summiert ergibt Glucose −130,9 kJ/mol, etwa
+4,7 % ihres Brennwerts. Standardbildungsenthalpien aus dem NIST Chemistry
+WebBook ergeben für dieselbe Umsetzung −133,2 kJ/mol. Das Modell macht aus
+der Tabelle ein Enthalpieniveau je Stoff und wendet es mit seiner eigenen
+Produktaufteilung an; die Summe für ein Substrat hängt deshalb nicht vom
+Abbauweg ab (<code>pyadm1.core.reaction_heat</code>).</p>
+<p>Der Wärmeterm der Veröffentlichung selbst verwendet eine andere Spalte dieser
+Tabelle, eine um die ATP-Bildung korrigierte Gibbs-Energie (ΔE). Die
+Wärmefreisetzung folgt der Enthalpie, deshalb wird hier die Spalte ΔH benutzt.</p>
+<p>Grenzen des Terms:</p>
+<ul>
+<li>Der in Biomasse eingebaute Substratanteil setzt keine Wärme frei.  </li>
+<li>Desintegration, Hydrolyse und Zerfall gelten als wärmeneutral.  </li>
+<li>CO₂ zählt als Gas; gelöst bleibendes CO₂ setzt zusätzliche Wärme frei, die nicht enthalten ist.  </li>
+</ul>
+<p>Für die Beispielanlage (1200 m³, 11,4 t/d Maissilage und 6,1 t/d Rindergülle,
+42 °C, 10 °C außen) stehen 14,4 kW Verlust und 23,1 kW Substraterwärmung
+13,7 kW Reaktionswärme und 1,4 kW Rührwerksdissipation gegenüber: Der Bedarf
+sinkt von 37,5 auf 22,5 kW. Übersteigen die inneren Quellen Verlust und
+Substraterwärmung, ist der Bedarf null, und der Überschuss wird als
+<code>Q_heat_surplus</code> gemeldet. Die Fermentertemperatur ist im Modell ein fester
+Betriebspunkt, der Behälter erwärmt sich also nicht; eine solche
+Selbsterwärmung wird in der Praxis bei kohlenhydratreicher Fütterung
+beobachtet (Lindorfer et al. 2006).</p>
+<p><code>internal_heat=False</code> liefert den Bedarf allein aus Wärmeverlust und
+Substraterwärmung, wie bis Version 0.7.4.</p>
+<p>Quellen:</p>
+<ul>
+<li>Lübken, M., Wichern, M., Schlattmann, M., Gronauer, A., Horn, H. (2007): Modelling the energy balance of an anaerobic digester fed with cattle manure and renewable energy crops. <em>Water Research</em> 41(18), 4085–4096. <a href="https://doi.org/10.1016/j.watres.2007.05.061">doi:10.1016/j.watres.2007.05.061</a>  </li>
+<li>Liu, J.-S., Marison, I. W., von Stockar, U. (2001): Microbial growth by a net heat up-take: a calorimetric and thermodynamic study on acetotrophic methanogenesis by <em>Methanosarcina barkeri</em>. <em>Biotechnology and Bioengineering</em> 75(2), 170–180. <a href="https://doi.org/10.1002/bit.1176">doi:10.1002/bit.1176</a>  </li>
+<li>Lindorfer, H., Braun, R., Kirchmayr, R. (2006): Self-heating of anaerobic digesters using energy crops. <em>Water Science &amp; Technology</em> 53(8), 159–166. <a href="https://doi.org/10.2166/wst.2006.246">doi:10.2166/wst.2006.246</a>  </li>
+<li>NIST Chemistry WebBook, SRD 69: enthalpies of formation of <a href="https://webbook.nist.gov/cgi/cbook.cgi?ID=C74828&amp;Mask=1">methane</a>, <a href="https://webbook.nist.gov/cgi/cbook.cgi?ID=C124389&amp;Mask=1">carbon dioxide</a> and <a href="https://webbook.nist.gov/cgi/cbook.cgi?ID=C492626&amp;Mask=2">α-D-glucose</a>.  </li>
+</ul>
 <h3 id="auentemperatur">Außentemperatur<a class="headerlink" href="#auentemperatur" title="Permanent link">&para;</a></h3>
 <p><code>T_ambient</code> ist eine Einstellung auf Anlagenebene. <code>BiogasPlant</code> übergibt den
 Wert in jedem Schritt an alle Heizsysteme. Er geht nur in den Wärmeverlustterm
