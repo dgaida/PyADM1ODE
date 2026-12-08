@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [unreleased]
+
+### Features
+
+- Recirculation, internal heat sources and plant indicators  
+
+## [0.7.4] - 2026-12-05
+
+### Miscellaneous Tasks
+
+- Auto version and badges [skip ci]  
+
 ## [0.7.3] - 2026-12-03
 
 ### Miscellaneous Tasks

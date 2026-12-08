@@ -266,11 +266,11 @@ liquid of the tank it comes from, with all 37 concentrations of the ADM1
 state: biomass, undegraded solids, acids, ammonium and buffer. The receiving
 digester mixes it into its feed in proportion to the flows.
 
-- **Flow split:** the recirculation is taken off the effluent first; the other liquid connections of the source share what is left. A pump cannot draw more than the source delivers.
-- **Loop order:** the plant steps the loop in forward order and hands the recirculate over one simulation step later. With hourly steps the delay is one hour.
-- **Throughput:** `Q_out` and `HRT` of the receiving digester include the recirculate. `HRT` is therefore the time per pass, not the time the substrate spends in the plant. `OLR` and `CH4_yield` still refer to the fresh substrate.
-- **Heat:** recirculate from a colder tank has to be warmed, see `Q_heat_inflow` of the [Heating System](energy.md#heating-system).
-- **Changing it at run time:** `flow_rate` and `split_fraction` of the returned `Connection` may be reassigned between steps.
+- **Flow split:** the recirculation is taken off the effluent first; the other liquid connections of the source share what is left. A pump cannot draw more than the source delivers.  
+- **Loop order:** the plant steps the loop in forward order and hands the recirculate over one simulation step later. With hourly steps the delay is one hour.  
+- **Throughput:** `Q_out` and `HRT` of the receiving digester include the recirculate. `HRT` is therefore the time per pass, not the time the substrate spends in the plant. `OLR` and `CH4_yield` still refer to the fresh substrate.  
+- **Heat:** recirculate from a colder tank has to be warmed, see `Q_heat_inflow` of the [Heating System](energy.md#heating-system).  
+- **Changing it at run time:** `flow_rate` and `split_fraction` of the returned `Connection` may be reassigned between steps.  
 
 Unthickened recirculate does not hold biomass back: it carries the biomass
 concentration of the tank it comes from, and it shortens the time per pass.

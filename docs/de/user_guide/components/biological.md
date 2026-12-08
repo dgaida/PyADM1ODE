@@ -273,11 +273,11 @@ des ADM1-Zustands: Biomasse, nicht abgebaute Feststoffe, Säuren, Ammonium
 und Puffer. Der aufnehmende Fermenter mischt es im Verhältnis der Ströme in
 seinen Zulauf.
 
-- **Aufteilung:** Die Rezirkulation wird dem Ablauf zuerst entnommen; die übrigen Flüssigverbindungen der Quelle teilen sich den Rest. Eine Pumpe kann nicht mehr fördern, als die Quelle liefert.
-- **Reihenfolge im Kreis:** Die Anlage rechnet den Kreis in Fließrichtung und übergibt das Rezirkulat einen Simulationsschritt später. Bei Stundenschritten beträgt die Verzögerung eine Stunde.
-- **Durchsatz:** `Q_out` und `HRT` des aufnehmenden Fermenters enthalten das Rezirkulat. `HRT` ist damit die Zeit je Durchgang, nicht die Zeit des Substrats in der Anlage. `OLR` und `CH4_yield` beziehen sich weiter auf das frische Substrat.
-- **Wärme:** Rezirkulat aus einem kälteren Behälter muss aufgeheizt werden, siehe `Q_heat_inflow` im [Heizsystem](energy.md#heizsystem).
-- **Änderung im Lauf:** `flow_rate` und `split_fraction` der zurückgegebenen `Connection` dürfen zwischen den Schritten neu gesetzt werden.
+- **Aufteilung:** Die Rezirkulation wird dem Ablauf zuerst entnommen; die übrigen Flüssigverbindungen der Quelle teilen sich den Rest. Eine Pumpe kann nicht mehr fördern, als die Quelle liefert.  
+- **Reihenfolge im Kreis:** Die Anlage rechnet den Kreis in Fließrichtung und übergibt das Rezirkulat einen Simulationsschritt später. Bei Stundenschritten beträgt die Verzögerung eine Stunde.  
+- **Durchsatz:** `Q_out` und `HRT` des aufnehmenden Fermenters enthalten das Rezirkulat. `HRT` ist damit die Zeit je Durchgang, nicht die Zeit des Substrats in der Anlage. `OLR` und `CH4_yield` beziehen sich weiter auf das frische Substrat.  
+- **Wärme:** Rezirkulat aus einem kälteren Behälter muss aufgeheizt werden, siehe `Q_heat_inflow` im [Heizsystem](energy.md#heizsystem).  
+- **Änderung im Lauf:** `flow_rate` und `split_fraction` der zurückgegebenen `Connection` dürfen zwischen den Schritten neu gesetzt werden.  
 
 Nicht eingedicktes Rezirkulat hält keine Biomasse zurück: Es bringt die
 Biomassekonzentration des Behälters mit, aus dem es stammt, und verkürzt die
