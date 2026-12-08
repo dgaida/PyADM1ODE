@@ -130,18 +130,25 @@ sensor_value(t) = true_value * (1 - exp(-t/τ))
 
 ### Calibration and Maintenance
 
-Sensors require regular calibration:
+A sensor drifts until it is calibrated again. `calibration_interval` sets the
+days between two calibrations; each one resets the accumulated drift to zero:
 
 ```python
-# Calibration drift model
 drift(t) = drift_rate * (t - last_calibration)
-
-if (t - last_calibration) > calibration_interval:
-    # Calibration required
-    perform_calibration()
-    last_calibration = t
-    accumulated_drift = 0
 ```
+
+```python
+ph_sensor = PhysicalSensor(
+    "ph_1",
+    sensor_type="pH",
+    drift_rate=0.01,            # pH units per day
+    calibration_interval=14.0,  # calibrated every two weeks
+)
+```
+
+With the default `calibration_interval=0` the sensor is never calibrated and
+the drift grows over the whole simulation. The fixed offset set by `accuracy`
+is not removed by a calibration.
 
 ## Sensor Placement
 

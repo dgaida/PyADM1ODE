@@ -202,6 +202,39 @@ outputs = digester.step(t, dt, inputs)
 }
 ```
 
+The step also returns the indicators an operator reads from laboratory
+reports and the control system:
+
+| Key | Unit | Meaning |
+|-----|------|---------|
+| `FOS_TAC` | – | `VFA / TAC`, the titrated FOS/TAC ratio; NaN whenever `TAC` is |
+| `acetic_acid`, `propionic_acid`, `butyric_acid`, `valeric_acid` | g/L | Single acids as acid mass |
+| `acetic_propionic_ratio` | mol/mol | Acetic over propionic acid; NaN without propionic acid |
+| `NH4_N`, `NH3_N` | mg N/L | Ammonium and free ammonia; together they are `TAN` |
+| `OLR` | kg VS/(m³·d) | Organic loading rate: VS of the fresh substrate over `V_liq` |
+| `CH4_yield` | Nm³ CH₄/t VS | Methane per VS fed; NaN without feed |
+| `CH4_productivity` | Nm³ CH₄/(m³·d) | Methane per liquid volume |
+| `X_acidogens`, `X_acetogens`, `X_methanogens` | kg COD/m³ | Biomass groups (sugar, amino-acid and fatty-acid degraders; C4 and propionate degraders; acetate and hydrogen users) |
+| `inhibition` | – | Dict of the inhibition factors, 1 = no inhibition |
+| `P_reaction_heat` | kW | Heat released by the conversion, see [Heating System](energy.md#heating-system) |
+| `Q_liquid_in` | m³/d | Liquid received from other tanks: effluent of an upstream digester and recirculate |
+| `Q_recirculation` | m³/d | Recirculated share of `Q_liquid_in` |
+| `recirculation_ratio` | – | `Q_recirculation` over the volume of fresh substrate; NaN without feed |
+| `T_liquid_in`, `TS_liquid_in` | K, % FM | Temperature and total solids of `Q_liquid_in`; NaN when unknown |
+
+`OLR` and `CH4_yield` refer to the fresh substrate fed to this digester.
+Liquid arriving from an upstream digester is not counted, so a post-digester
+without its own feed reports `OLR = 0` and no yield. Both are NaN when an
+influent table replaces the substrate composition.
+
+The `inhibition` dict holds the product each uptake rate is multiplied with
+(`I_su`, `I_aa`, `I_fa`, `I_c4`, `I_pro`, `I_ac`, `I_h2`) and its single
+terms: pH (`I_pH_aa`, `I_pH_ac`, `I_pH_h2`), nitrogen limitation (`I_IN`),
+hydrogen (`I_h2_fa`, `I_h2_c4`, `I_h2_pro`), free ammonia (`I_nh3`,
+`I_nh3_pro`), undissociated acids (`I_HAc`, `I_HPr`) and CO₂ limitation of
+the hydrogen users (`I_co2_h2`). The same values, together with the 24
+process rates, come from `digester.adm1.process_diagnostics(state)`.
+
 ### Advanced Usage
 
 **Multiple digesters in series:**
@@ -214,6 +247,35 @@ configurator.add_digester("main", V_liq=2000, T_ad=308.15,
                          Q_substrates=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 configurator.connect("hydro", "main", "liquid")
 ```
+
+**Recirculation:**
+
+```python
+configurator.connect("fermenter", "post_digester", "liquid")
+
+# Return 10 m³/d from the post-digester to the fermenter
+configurator.add_recirculation("post_digester", "fermenter", flow_rate=10.0)
+
+# Or a share of the effluent, with a pump whose electricity is counted
+configurator.add_recirculation("post_digester", "fermenter", fraction=0.3,
+                               pump_id="recirculation_pump", pressure_head=20.0)
+```
+
+The recirculate is not a substrate with assumed properties. It is the
+liquid of the tank it comes from, with all 37 concentrations of the ADM1
+state: biomass, undegraded solids, acids, ammonium and buffer. The receiving
+digester mixes it into its feed in proportion to the flows.
+
+- **Flow split:** the recirculation is taken off the effluent first; the other liquid connections of the source share what is left. A pump cannot draw more than the source delivers.
+- **Loop order:** the plant steps the loop in forward order and hands the recirculate over one simulation step later. With hourly steps the delay is one hour.
+- **Throughput:** `Q_out` and `HRT` of the receiving digester include the recirculate. `HRT` is therefore the time per pass, not the time the substrate spends in the plant. `OLR` and `CH4_yield` still refer to the fresh substrate.
+- **Heat:** recirculate from a colder tank has to be warmed, see `Q_heat_inflow` of the [Heating System](energy.md#heating-system).
+- **Changing it at run time:** `flow_rate` and `split_fraction` of the returned `Connection` may be reassigned between steps.
+
+Unthickened recirculate does not hold biomass back: it carries the biomass
+concentration of the tank it comes from, and it shortens the time per pass.
+Use a [Separator](#separator) in the return line to recirculate press water
+only.
 
 **Custom initial state:**
 
@@ -339,11 +401,8 @@ def monitor_digester_health(results, digester_id):
         elif pH > 8.0:
             print(f"Warning: High pH ({pH:.2f}) - possible ammonia inhibition")
 
-        # VFA/TAC ratio
-        VFA = digester_data['VFA']  # g HAc-eq/L
-        TAC = digester_data['TAC']  # g CaCO3-eq/L
-
-        VFA_TAC = VFA / TAC if TAC > 0 else 0
+        # VFA/TAC ratio (NaN when TAC is not defined)
+        VFA_TAC = digester_data['FOS_TAC']
 
         if VFA_TAC > 0.4:
             print(f"Warning: High VFA/TAC ratio ({VFA_TAC:.2f}) - process instability")

@@ -14,9 +14,14 @@ configurator.add_chp(
     P_el_nom=500.0,        # Nominal electrical power [kW]
     eta_el=0.40,           # Electrical efficiency (40%)
     eta_th=0.45,           # Thermal efficiency (45%)
-    name="Main CHP"
+    name="Main CHP",
+    P_th_nom=None,         # Nominal thermal power [kW]; None = no cap
 )
 ```
+
+Without `P_th_nom` the heat follows the electricity by `eta_th / eta_el`. With
+it, `P_th` is capped at that rating, as the heat exchangers of a real unit
+are; the electricity is not affected.
 
 ### Typical CHP Specifications
 
@@ -80,8 +85,8 @@ P_available = Q_ch4_available / 24.0 * E_ch4  # kW
 # Electrical power
 P_el = min(P_el_nom, P_available * eta_el)
 
-# Thermal power
-P_th = P_el * eta_th / eta_el
+# Thermal power, capped at the thermal rating when one is given
+P_th = min(P_el * eta_th / eta_el, P_th_nom)
 
 # Gas consumption
 Q_ch4_consumed = P_el / eta_el * 24.0 / E_ch4  # m³/d
@@ -129,6 +134,8 @@ configurator.add_heating(
     heat_loss_coefficient=None,     # UA [kW/K]; None = from the digester, else 0.5
     name="Main Digester Heating",
     digester_id="main_digester",    # Digester this system heats (optional)
+    efficiency=1.0,                 # Share of the source heat reaching the digester
+    internal_heat=True,             # Count reaction heat and stirrer dissipation
 )
 ```
 
@@ -154,26 +161,104 @@ is resolved in this order:
 
 ```python
 {
-    'Q_heat_supplied': 125.5,    # Total heat supplied [kW]
-    'P_th_used': 110.0,          # CHP heat used [kW]
-    'P_aux_heat': 15.5           # Auxiliary heating required [kW]
+    'Q_heat_demand': 22.5,       # Heat the digester needs [kW]
+    'Q_heat_supplied': 22.5,     # Heat reaching the digester [kW]
+    'P_th_used': 22.5,           # Heat drawn from the CHP [kW]
+    'P_aux_heat': 0.0,           # Auxiliary heating drawn [kW]
+    'Q_heat_loss': 14.4,         # Loss through wall, roof and floor [kW]
+    'Q_heat_feed': 23.1,         # Heat to warm the feed [kW]
+    'Q_heat_inflow': 0.0,        # Heat to warm liquid from other tanks [kW]
+    'Q_heat_reaction': 13.7,     # Reaction heat counted against the demand [kW]
+    'Q_heat_mixing': 1.4,        # Stirrer dissipation counted against the demand [kW]
+    'Q_heat_surplus': 0.0        # Internal heat beyond loss and feed [kW]
 }
 ```
 
 ### Heat-Demand Calculation
 
 ```python
-# Heat demand = heat loss + process heat
+# Heat demand = heat loss + feed warming + liquid from other tanks
+#               - heat released inside the tank
 Q_loss = UA * (T_digester - T_ambient)                          # [kW]
-Q_process = Σ_i Q_i * ρ_i * c_p,i * (T_target - T_substrate,i)  # [kW]
-Q_total = Q_loss + Q_process                                    # [kW]
+Q_feed = Σ_i Q_i * ρ_i * c_p,i * (T_target - T_substrate,i)     # [kW]
+Q_inflow = Q_liquid_in * ρ * c_p * (T_digester - T_liquid_in)   # [kW]
+Q_internal = Q_reaction + Q_mixing                              # [kW]
+Q_demand = max(0, Q_loss + Q_feed + Q_inflow - Q_internal)      # [kW]
+
+# The sources deliver more when part of the heat is lost on the way
+Q_source = Q_demand / efficiency
 
 # Use CHP heat first, then auxiliary
-if Q_total <= P_th_available:
-    P_aux = 0
-else:
-    P_aux = Q_total - P_th_available
+P_th_used = min(P_th_available, Q_source)
+P_aux = Q_source - P_th_used
 ```
+
+`Q_inflow` covers the effluent of an upstream digester and recirculate
+(`Q_liquid_in` of the digester). The liquid arrives at the temperature of the
+tank it comes from. A colder tank raises the demand; a warmer one, such as a
+thermophilic stage ahead of a mesophilic one, lowers it, and `Q_heat_inflow`
+is then negative. The density is 1000 kg/m³, and the specific heat is that
+of water with the dry matter counted as carbohydrate (Choi and Okos, 1986):
+3.9 to 4.1 kJ/(kg·K) at 5 to 10 % total solids. Example: 10 m³/d from a
+post-digester at 30 °C into a fermenter at 42 °C take 5.5 kW.
+
+### Internal Heat Sources
+
+Two heat flows arise inside the tank and lower the demand:
+
+- **Reaction heat** (`Q_reaction`): the enthalpy the anaerobic conversion releases. The digester reports it as `P_reaction_heat`.  
+- **Stirrer dissipation** (`Q_mixing`): the shaft power of the mixers connected to the digester (`P_dissipated`). It ends as heat in the liquid; the motor losses are not counted.  
+
+The reaction heat follows the reaction **enthalpy** ΔH of each uptake process,
+taken from Table 3 of Lübken et al. (2007):
+
+| Process | Reaction | ΔH [kJ/mol] |
+|---------|----------|-------------|
+| Sugar uptake | glucose → 2 acetate + 2 CO₂ + 4 H₂ | +89.5 |
+| Amino-acid uptake | alanine + 2 glycine → 3 acetate + CO₂ + 3 NH₄⁺ | −4.0 |
+| LCFA uptake | palmitate → 8 acetate + 14 H₂ | +966.2 |
+| Valerate uptake | valerate → propionate + acetate + 2 H₂ | +136.2 |
+| Butyrate uptake | butyrate → 2 acetate + 2 H₂ | +137.0 |
+| Propionate uptake | propionate → acetate + CO₂ + 3 H₂ | +204.7 |
+| Acetate uptake | acetate + H⁺ → CH₄ + CO₂ | +16.2 |
+| Hydrogen uptake | 4 H₂ + CO₂ → CH₄ + 2 H₂O (per mol H₂) | −63.2 |
+
+Most steps take up heat; the hydrogen users release it. Summed over the
+complete conversion, glucose gives −130.9 kJ/mol, about 4.7 % of its heat of
+combustion. Standard enthalpies of formation from the NIST Chemistry WebBook
+give −133.2 kJ/mol for the same conversion. The model turns the table into
+one enthalpy level per compound and applies it with its own product split,
+so the total for a substrate does not depend on the route
+(`pyadm1.core.reaction_heat`).
+
+The paper's heat term itself uses another column of that table, a Gibbs
+energy corrected for ATP formation (ΔE). Heat release follows the enthalpy,
+so the ΔH column is used here.
+
+Limits of the term:
+
+- The share of the substrate built into biomass releases no heat.  
+- Disintegration, hydrolysis and decay are treated as thermally neutral.  
+- CO₂ is counted as gas; CO₂ that stays dissolved releases additional heat that is not included.  
+
+For the example plant (1200 m³, 11.4 t/d maize silage and 6.1 t/d cattle
+manure, 42 °C, 10 °C outside) the balance is 14.4 kW loss and 23.1 kW feed
+warming against 13.7 kW reaction heat and 1.4 kW stirrer dissipation: the
+demand falls from 37.5 to 22.5 kW. When the internal sources exceed loss and
+feed warming, the demand is zero and the excess is reported as
+`Q_heat_surplus`. The digester temperature is a fixed operating point of the
+model, so the tank does not warm up; self-heating of that kind is observed
+in practice with carbohydrate-rich feed (Lindorfer et al. 2006).
+
+`internal_heat=False` gives the demand from heat loss and feed warming alone,
+as up to version 0.7.4.
+
+References:
+
+- Lübken, M., Wichern, M., Schlattmann, M., Gronauer, A., Horn, H. (2007): Modelling the energy balance of an anaerobic digester fed with cattle manure and renewable energy crops. *Water Research* 41(18), 4085–4096. [doi:10.1016/j.watres.2007.05.061](https://doi.org/10.1016/j.watres.2007.05.061)  
+- Liu, J.-S., Marison, I. W., von Stockar, U. (2001): Microbial growth by a net heat up-take: a calorimetric and thermodynamic study on acetotrophic methanogenesis by *Methanosarcina barkeri*. *Biotechnology and Bioengineering* 75(2), 170–180. [doi:10.1002/bit.1176](https://doi.org/10.1002/bit.1176)  
+- Lindorfer, H., Braun, R., Kirchmayr, R. (2006): Self-heating of anaerobic digesters using energy crops. *Water Science & Technology* 53(8), 159–166. [doi:10.2166/wst.2006.246](https://doi.org/10.2166/wst.2006.246)  
+- NIST Chemistry WebBook, SRD 69: enthalpies of formation of [methane](https://webbook.nist.gov/cgi/cbook.cgi?ID=C74828&Mask=1), [carbon dioxide](https://webbook.nist.gov/cgi/cbook.cgi?ID=C124389&Mask=1) and [α-D-glucose](https://webbook.nist.gov/cgi/cbook.cgi?ID=C492626&Mask=2).  
 
 ### Ambient Temperature
 

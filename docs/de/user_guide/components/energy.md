@@ -14,9 +14,14 @@ configurator.add_chp(
     P_el_nom=500.0,        # Elektrische Nennleistung [kW]
     eta_el=0.40,           # Elektrischer Wirkungsgrad (40%)
     eta_th=0.45,           # Thermischer Wirkungsgrad (45%)
-    name="Haupt-BHKW"
+    name="Haupt-BHKW",
+    P_th_nom=None,         # Thermische Nennleistung [kW]; None = kein Deckel
 )
 ```
+
+Ohne `P_th_nom` folgt die Wärme dem Strom über `eta_th / eta_el`. Mit dem
+Parameter ist `P_th` auf diese Nennleistung begrenzt, wie es die
+Wärmetauscher eines realen Aggregats sind; der Strom bleibt unberührt.
 
 ### Typische BHKW-Spezifikationen
 
@@ -130,6 +135,8 @@ configurator.add_heating(
     heat_loss_coefficient=None,     # UA [kW/K]; None = vom Fermenter, sonst 0.5
     name="Hauptfermenter-Heizung",
     digester_id="main_digester",    # Fermenter, den dieses System beheizt (optional)
+    efficiency=1.0,                 # Anteil der Quellenwärme, der im Fermenter ankommt
+    internal_heat=True,             # Reaktionswärme und Rührwerksdissipation anrechnen
 )
 ```
 
@@ -155,26 +162,106 @@ Wärmeverlustkoeffizient wird in dieser Reihenfolge bestimmt:
 
 ```python
 {
-    'Q_heat_supplied': 125.5,    # Gesamt bereitgestellte Wärme [kW]
-    'P_th_used': 110.0,          # Genutzte BHKW-Wärme [kW]
-    'P_aux_heat': 15.5           # Benötigte Zusatzheizung [kW]
+    'Q_heat_demand': 22.5,       # Wärmebedarf des Fermenters [kW]
+    'Q_heat_supplied': 22.5,     # Im Fermenter ankommende Wärme [kW]
+    'P_th_used': 22.5,           # Dem BHKW entnommene Wärme [kW]
+    'P_aux_heat': 0.0,           # Entnommene Zusatzheizung [kW]
+    'Q_heat_loss': 14.4,         # Verlust über Wand, Dach und Boden [kW]
+    'Q_heat_feed': 23.1,         # Wärme zum Aufheizen des Substrats [kW]
+    'Q_heat_inflow': 0.0,        # Wärme zum Aufheizen von Flüssigkeit aus anderen Behältern [kW]
+    'Q_heat_reaction': 13.7,     # Angerechnete Reaktionswärme [kW]
+    'Q_heat_mixing': 1.4,        # Angerechnete Rührwerksdissipation [kW]
+    'Q_heat_surplus': 0.0        # Innere Wärme über Verlust und Aufheizung hinaus [kW]
 }
 ```
 
 ### Wärmebedarfsberechnung
 
 ```python
-# Wärmebedarf = Wärmeverlust + Prozesswärme
+# Wärmebedarf = Wärmeverlust + Substraterwärmung + Flüssigkeit aus anderen Behältern
+#               - im Behälter frei werdende Wärme
 Q_loss = UA * (T_digester - T_ambient)                          # [kW]
-Q_process = Σ_i Q_i * ρ_i * c_p,i * (T_target - T_substrate,i)  # [kW]
-Q_total = Q_loss + Q_process                                    # [kW]
+Q_feed = Σ_i Q_i * ρ_i * c_p,i * (T_target - T_substrate,i)     # [kW]
+Q_inflow = Q_liquid_in * ρ * c_p * (T_digester - T_liquid_in)   # [kW]
+Q_internal = Q_reaction + Q_mixing                              # [kW]
+Q_demand = max(0, Q_loss + Q_feed + Q_inflow - Q_internal)      # [kW]
+
+# Die Quellen liefern mehr, wenn ein Teil der Wärme unterwegs verloren geht
+Q_source = Q_demand / efficiency
 
 # Nutze zuerst BHKW-Wärme, dann Zusatzheizung
-if Q_total <= P_th_available:
-    P_aux = 0
-else:
-    P_aux = Q_total - P_th_available
+P_th_used = min(P_th_available, Q_source)
+P_aux = Q_source - P_th_used
 ```
+
+`Q_inflow` erfasst den Ablauf eines vorgeschalteten Fermenters und das
+Rezirkulat (`Q_liquid_in` des Fermenters). Die Flüssigkeit kommt mit der
+Temperatur des Behälters an, aus dem sie stammt. Ein kälterer Behälter erhöht
+den Bedarf; ein wärmerer, etwa eine thermophile Stufe vor einer mesophilen,
+senkt ihn, und `Q_heat_inflow` ist dann negativ. Die Dichte beträgt
+1000 kg/m³, die Wärmekapazität ist die von Wasser, wobei die Trockensubstanz
+als Kohlenhydrat zählt (Choi und Okos, 1986): 3,9 bis 4,1 kJ/(kg·K) bei 5 bis
+10 % Trockensubstanz. Beispiel: 10 m³/d aus einem Nachgärer mit 30 °C in
+einen Fermenter mit 42 °C benötigen 5,5 kW.
+
+### Innere Wärmequellen
+
+Zwei Wärmeströme entstehen im Behälter selbst und senken den Bedarf:
+
+- **Reaktionswärme** (`Q_reaction`): die Enthalpie, die bei der anaeroben Umsetzung frei wird. Der Fermenter meldet sie als `P_reaction_heat`.  
+- **Rührwerksdissipation** (`Q_mixing`): die Wellenleistung der Rührwerke am Fermenter (`P_dissipated`). Sie endet als Wärme in der Flüssigkeit; die Motorverluste zählen nicht mit.  
+
+Die Reaktionswärme folgt der Reaktions**enthalpie** ΔH jedes
+Aufnahmeprozesses, entnommen aus Tabelle 3 von Lübken et al. (2007):
+
+| Prozess | Reaktion | ΔH [kJ/mol] |
+|---------|----------|-------------|
+| Zuckeraufnahme | Glucose → 2 Acetat + 2 CO₂ + 4 H₂ | +89,5 |
+| Aminosäureaufnahme | Alanin + 2 Glycin → 3 Acetat + CO₂ + 3 NH₄⁺ | −4,0 |
+| LCFA-Aufnahme | Palmitat → 8 Acetat + 14 H₂ | +966,2 |
+| Valerataufnahme | Valerat → Propionat + Acetat + 2 H₂ | +136,2 |
+| Butyrataufnahme | Butyrat → 2 Acetat + 2 H₂ | +137,0 |
+| Propionataufnahme | Propionat → Acetat + CO₂ + 3 H₂ | +204,7 |
+| Acetataufnahme | Acetat + H⁺ → CH₄ + CO₂ | +16,2 |
+| Wasserstoffaufnahme | 4 H₂ + CO₂ → CH₄ + 2 H₂O (je mol H₂) | −63,2 |
+
+Die meisten Schritte nehmen Wärme auf; die Wasserstoffverwerter geben sie ab.
+Über die vollständige Umsetzung summiert ergibt Glucose −130,9 kJ/mol, etwa
+4,7 % ihres Brennwerts. Standardbildungsenthalpien aus dem NIST Chemistry
+WebBook ergeben für dieselbe Umsetzung −133,2 kJ/mol. Das Modell macht aus
+der Tabelle ein Enthalpieniveau je Stoff und wendet es mit seiner eigenen
+Produktaufteilung an; die Summe für ein Substrat hängt deshalb nicht vom
+Abbauweg ab (`pyadm1.core.reaction_heat`).
+
+Der Wärmeterm der Veröffentlichung selbst verwendet eine andere Spalte dieser
+Tabelle, eine um die ATP-Bildung korrigierte Gibbs-Energie (ΔE). Die
+Wärmefreisetzung folgt der Enthalpie, deshalb wird hier die Spalte ΔH benutzt.
+
+Grenzen des Terms:
+
+- Der in Biomasse eingebaute Substratanteil setzt keine Wärme frei.  
+- Desintegration, Hydrolyse und Zerfall gelten als wärmeneutral.  
+- CO₂ zählt als Gas; gelöst bleibendes CO₂ setzt zusätzliche Wärme frei, die nicht enthalten ist.  
+
+Für die Beispielanlage (1200 m³, 11,4 t/d Maissilage und 6,1 t/d Rindergülle,
+42 °C, 10 °C außen) stehen 14,4 kW Verlust und 23,1 kW Substraterwärmung
+13,7 kW Reaktionswärme und 1,4 kW Rührwerksdissipation gegenüber: Der Bedarf
+sinkt von 37,5 auf 22,5 kW. Übersteigen die inneren Quellen Verlust und
+Substraterwärmung, ist der Bedarf null, und der Überschuss wird als
+`Q_heat_surplus` gemeldet. Die Fermentertemperatur ist im Modell ein fester
+Betriebspunkt, der Behälter erwärmt sich also nicht; eine solche
+Selbsterwärmung wird in der Praxis bei kohlenhydratreicher Fütterung
+beobachtet (Lindorfer et al. 2006).
+
+`internal_heat=False` liefert den Bedarf allein aus Wärmeverlust und
+Substraterwärmung, wie bis Version 0.7.4.
+
+Quellen:
+
+- Lübken, M., Wichern, M., Schlattmann, M., Gronauer, A., Horn, H. (2007): Modelling the energy balance of an anaerobic digester fed with cattle manure and renewable energy crops. *Water Research* 41(18), 4085–4096. [doi:10.1016/j.watres.2007.05.061](https://doi.org/10.1016/j.watres.2007.05.061)  
+- Liu, J.-S., Marison, I. W., von Stockar, U. (2001): Microbial growth by a net heat up-take: a calorimetric and thermodynamic study on acetotrophic methanogenesis by *Methanosarcina barkeri*. *Biotechnology and Bioengineering* 75(2), 170–180. [doi:10.1002/bit.1176](https://doi.org/10.1002/bit.1176)  
+- Lindorfer, H., Braun, R., Kirchmayr, R. (2006): Self-heating of anaerobic digesters using energy crops. *Water Science & Technology* 53(8), 159–166. [doi:10.2166/wst.2006.246](https://doi.org/10.2166/wst.2006.246)  
+- NIST Chemistry WebBook, SRD 69: enthalpies of formation of [methane](https://webbook.nist.gov/cgi/cbook.cgi?ID=C74828&Mask=1), [carbon dioxide](https://webbook.nist.gov/cgi/cbook.cgi?ID=C124389&Mask=1) and [α-D-glucose](https://webbook.nist.gov/cgi/cbook.cgi?ID=C492626&Mask=2).  
 
 ### Außentemperatur
 

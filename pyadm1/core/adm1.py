@@ -73,6 +73,7 @@ DataFrame with columns:
 from __future__ import annotations
 
 import logging
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -182,6 +183,58 @@ STATE_SIZE = 41
 _CODVS_CH, _CODVS_PR, _CODVS_LI, _CODVS_BIO = 1.03, 1.5, 2.9, 1.42
 _VS_TS_RATIO = 0.80  # oTS/TS (adds ~20 % mineral/ash)
 _TS_PCT_PER_GL = 0.1  # g/L -> % TS at ~ water density
+
+
+#: Order of the process rates returned by :meth:`ADM1._process_rates` [kg COD/(m³·d)].
+PROCESS_RATE_NAMES: tuple[str, ...] = (
+    "dis_PS_ch",
+    "dis_PS_pr",
+    "dis_PS_li",
+    "dis_PF_ch",
+    "dis_PF_pr",
+    "dis_PF_li",
+    "hyd_ch",
+    "hyd_pr",
+    "hyd_li",
+    "su",
+    "aa",
+    "fa",
+    "c4_va",
+    "c4_bu",
+    "pro",
+    "ac",
+    "h2",
+    "dec_su",
+    "dec_aa",
+    "dec_fa",
+    "dec_c4",
+    "dec_pro",
+    "dec_ac",
+    "dec_h2",
+)
+
+#: Order of the inhibition factors returned by :meth:`ADM1._process_rates`.
+INHIBITION_NAMES: tuple[str, ...] = (
+    "I_IN",
+    "I_pH_aa",
+    "I_pH_ac",
+    "I_pH_h2",
+    "I_h2_fa",
+    "I_h2_c4",
+    "I_h2_pro",
+    "I_nh3",
+    "I_nh3_pro",
+    "I_co2_h2",
+    "I_HPr",
+    "I_HAc",
+    "I_su",
+    "I_aa",
+    "I_fa",
+    "I_c4",
+    "I_pro",
+    "I_ac",
+    "I_h2",
+)
 
 
 def calc_total_solids(state) -> float:
@@ -808,14 +861,22 @@ class ADM1:
             return make_scipy_rhs(self)
         raise ValueError(f"Unknown ADM1 backend: {self.backend!r} (expected 'numpy' or 'torch').")
 
-    def ADM_ODE(self, t: float, state: list[float]) -> tuple[float, ...]:
-        """
-        Compute dy/dt for the 41-element ADM1 state vector.
+    def _process_rates(self, state, q_ad: float):
+        """Hydrogen-ion concentration, inhibition factors and process rates of a state.
 
-        The system is autonomous; *t* is present only to satisfy the scipy
-        solver interface.
+        Shared by :meth:`ADM_ODE` and :meth:`process_diagnostics`, so that the
+        reported rates are the ones the model integrates.
+
+        Args:
+            state: 41-element ADM1da state vector.
+            q_ad: Influent volume flow [m³/d], handed to ``rate_hook``.
+
+        Returns:
+            Tuple ``(S_H, S_co2_free, rates, inhibition)``: hydrogen-ion
+            concentration [kmol/m³], dissolved CO2 [kmol C/m³], the 24 process
+            rates [kg COD/(m³·d)] in the order of ``PROCESS_RATE_NAMES`` and the
+            inhibition factors in the order of ``INHIBITION_NAMES``.
         """
-        # ---- Unpack state ------------------------------------------------
         S_su = state[_IDX_S_SU]
         S_aa = state[_IDX_S_AA]
         S_fa = state[_IDX_S_FA]
@@ -824,11 +885,8 @@ class ADM1:
         S_pro = state[_IDX_S_PRO]
         S_ac = state[_IDX_S_AC]
         S_h2 = state[_IDX_S_H2]
-        S_ch4 = state[_IDX_S_CH4]
         S_co2 = state[_IDX_S_CO2]
         S_nh4 = state[_IDX_S_NH4]
-        S_I = state[_IDX_S_I]
-
         X_PS_ch = state[_IDX_X_PS_CH]
         X_PS_pr = state[_IDX_X_PS_PR]
         X_PS_li = state[_IDX_X_PS_LI]
@@ -838,8 +896,6 @@ class ADM1:
         X_S_ch = state[_IDX_X_S_CH]
         X_S_pr = state[_IDX_X_S_PR]
         X_S_li = state[_IDX_X_S_LI]
-        X_I = state[_IDX_X_I]
-
         X_su = state[_IDX_X_SU]
         X_aa = state[_IDX_X_AA]
         X_fa = state[_IDX_X_FA]
@@ -847,7 +903,6 @@ class ADM1:
         X_pro = state[_IDX_X_PRO]
         X_ac = state[_IDX_X_AC]
         X_h2 = state[_IDX_X_H2]
-
         S_cation = state[_IDX_S_CATION]
         S_anion = state[_IDX_S_ANION]
         S_va_ion = state[_IDX_S_VA_ION]
@@ -856,38 +911,8 @@ class ADM1:
         S_ac_ion = state[_IDX_S_AC_ION]
         S_hco3 = state[_IDX_S_HCO3]
         S_nh3 = state[_IDX_S_NH3]
-
-        p_gas_h2 = state[_IDX_P_H2]
-        p_gas_ch4 = state[_IDX_P_CH4]
-        p_gas_co2 = state[_IDX_P_CO2]
-        pTOTAL = state[_IDX_P_TOTAL]
-
-        # ---- Influent and hydraulic flow ---------------------------------
-        q_ad = float(np.sum(self._Q)) if self._Q is not None else 0.0
-        s_in = self._state_input if self._state_input is not None else [0.0] * 37
-
-        # ---- Parameters --------------------------------------------------
         k = self._kinetic
-        st = self._stoich
-        fr = self._fractions
         ip = self._inhib_params
-
-        f_fa_li = st["f_fa_li"]
-        f_ch_bac = st["f_ch_bac"]
-        f_pr_bac = st["f_pr_bac"]
-        f_li_bac = st["f_li_bac"]
-        f_p_bac = st["f_p_bac"]
-        fXI_PS = st["fXI_PS"]
-        fXI_PF = st["fXI_PF"]
-        fSI = st["fSI_hyd"]
-
-        Y_su = k["Y_su"]
-        Y_aa = k["Y_aa"]
-        Y_fa = k["Y_fa"]
-        Y_c4 = k["Y_c4"]
-        Y_pro = k["Y_pro"]
-        Y_ac = k["Y_ac"]
-        Y_h2 = k["Y_h2"]
 
         # ---- pH (Newton–Raphson charge balance) --------------------------
         S_H = self._calc_ph(
@@ -1005,6 +1030,185 @@ class ADM1:
                 Rho_dec_ac * rf[12],
                 Rho_dec_h2 * rf[12],
             )
+
+        rates = (
+            Rho_dis_PS_ch,
+            Rho_dis_PS_pr,
+            Rho_dis_PS_li,
+            Rho_dis_PF_ch,
+            Rho_dis_PF_pr,
+            Rho_dis_PF_li,
+            Rho_hyd_ch,
+            Rho_hyd_pr,
+            Rho_hyd_li,
+            Rho_su,
+            Rho_aa,
+            Rho_fa,
+            Rho_c4_va,
+            Rho_c4_bu,
+            Rho_pro,
+            Rho_ac,
+            Rho_h2,
+            Rho_dec_su,
+            Rho_dec_aa,
+            Rho_dec_fa,
+            Rho_dec_c4,
+            Rho_dec_pro,
+            Rho_dec_ac,
+            Rho_dec_h2,
+        )
+        inhibition = (
+            I_IN,
+            I_pH_aa,
+            I_pH_ac,
+            I_pH_h2,
+            I_h2_fa,
+            I_h2_c4,
+            I_h2_pro,
+            I_nh3,
+            I_nh3_pro,
+            I_co2_h2,
+            I_HPr,
+            I_HAc,
+            I_su,
+            I_aa,
+            I_fa,
+            I_c4,
+            I_pro,
+            I_ac,
+            I_h2,
+        )
+        return S_H, S_co2_free, rates, inhibition
+
+    def process_diagnostics(self, state) -> dict[str, Any]:
+        """Inhibition factors and process rates of a state, by name.
+
+        Args:
+            state: 41-element ADM1da state vector.
+
+        Returns:
+            Dict with ``pH``, ``inhibition`` (factor name -> value between 0 and
+            1, where 1 means no inhibition) and ``rates`` (process name -> rate
+            in kg COD/(m³·d)). ``I_su`` ... ``I_h2`` are the products the uptake
+            rates are multiplied with, the other factors their single terms.
+        """
+        q_ad = float(np.sum(self._Q)) if self._Q is not None else 0.0
+        S_H, _, rates, inhibition = self._process_rates(state, q_ad)
+        return {
+            "pH": float(-np.log10(max(float(S_H), 1.0e-14))),
+            "inhibition": {name: float(v) for name, v in zip(INHIBITION_NAMES, inhibition)},
+            "rates": {name: float(v) for name, v in zip(PROCESS_RATE_NAMES, rates)},
+        }
+
+    def ADM_ODE(self, t: float, state: list[float]) -> tuple[float, ...]:
+        """
+        Compute dy/dt for the 41-element ADM1 state vector.
+
+        The system is autonomous; *t* is present only to satisfy the scipy
+        solver interface.
+        """
+        # ---- Unpack state ------------------------------------------------
+        S_su = state[_IDX_S_SU]
+        S_aa = state[_IDX_S_AA]
+        S_fa = state[_IDX_S_FA]
+        S_va = state[_IDX_S_VA]
+        S_bu = state[_IDX_S_BU]
+        S_pro = state[_IDX_S_PRO]
+        S_ac = state[_IDX_S_AC]
+        S_h2 = state[_IDX_S_H2]
+        S_ch4 = state[_IDX_S_CH4]
+        S_co2 = state[_IDX_S_CO2]
+        S_nh4 = state[_IDX_S_NH4]
+        S_I = state[_IDX_S_I]
+
+        X_PS_ch = state[_IDX_X_PS_CH]
+        X_PS_pr = state[_IDX_X_PS_PR]
+        X_PS_li = state[_IDX_X_PS_LI]
+        X_PF_ch = state[_IDX_X_PF_CH]
+        X_PF_pr = state[_IDX_X_PF_PR]
+        X_PF_li = state[_IDX_X_PF_LI]
+        X_S_ch = state[_IDX_X_S_CH]
+        X_S_pr = state[_IDX_X_S_PR]
+        X_S_li = state[_IDX_X_S_LI]
+        X_I = state[_IDX_X_I]
+
+        X_su = state[_IDX_X_SU]
+        X_aa = state[_IDX_X_AA]
+        X_fa = state[_IDX_X_FA]
+        X_c4 = state[_IDX_X_C4]
+        X_pro = state[_IDX_X_PRO]
+        X_ac = state[_IDX_X_AC]
+        X_h2 = state[_IDX_X_H2]
+
+        S_cation = state[_IDX_S_CATION]
+        S_anion = state[_IDX_S_ANION]
+        S_va_ion = state[_IDX_S_VA_ION]
+        S_bu_ion = state[_IDX_S_BU_ION]
+        S_pro_ion = state[_IDX_S_PRO_ION]
+        S_ac_ion = state[_IDX_S_AC_ION]
+        S_hco3 = state[_IDX_S_HCO3]
+        S_nh3 = state[_IDX_S_NH3]
+
+        p_gas_h2 = state[_IDX_P_H2]
+        p_gas_ch4 = state[_IDX_P_CH4]
+        p_gas_co2 = state[_IDX_P_CO2]
+        pTOTAL = state[_IDX_P_TOTAL]
+
+        # ---- Influent and hydraulic flow ---------------------------------
+        q_ad = float(np.sum(self._Q)) if self._Q is not None else 0.0
+        s_in = self._state_input if self._state_input is not None else [0.0] * 37
+
+        # ---- Parameters --------------------------------------------------
+        k = self._kinetic
+        st = self._stoich
+        fr = self._fractions
+        ip = self._inhib_params
+
+        f_fa_li = st["f_fa_li"]
+        f_ch_bac = st["f_ch_bac"]
+        f_pr_bac = st["f_pr_bac"]
+        f_li_bac = st["f_li_bac"]
+        f_p_bac = st["f_p_bac"]
+        fXI_PS = st["fXI_PS"]
+        fXI_PF = st["fXI_PF"]
+        fSI = st["fSI_hyd"]
+
+        Y_su = k["Y_su"]
+        Y_aa = k["Y_aa"]
+        Y_fa = k["Y_fa"]
+        Y_c4 = k["Y_c4"]
+        Y_pro = k["Y_pro"]
+        Y_ac = k["Y_ac"]
+        Y_h2 = k["Y_h2"]
+
+        # ---- pH, inhibition and process rates ----------------------------
+        S_H, S_co2_free, rates, _ = self._process_rates(state, q_ad)
+        (
+            Rho_dis_PS_ch,
+            Rho_dis_PS_pr,
+            Rho_dis_PS_li,
+            Rho_dis_PF_ch,
+            Rho_dis_PF_pr,
+            Rho_dis_PF_li,
+            Rho_hyd_ch,
+            Rho_hyd_pr,
+            Rho_hyd_li,
+            Rho_su,
+            Rho_aa,
+            Rho_fa,
+            Rho_c4_va,
+            Rho_c4_bu,
+            Rho_pro,
+            Rho_ac,
+            Rho_h2,
+            Rho_dec_su,
+            Rho_dec_aa,
+            Rho_dec_fa,
+            Rho_dec_c4,
+            Rho_dec_pro,
+            Rho_dec_ac,
+            Rho_dec_h2,
+        ) = rates
 
         sum_decay = Rho_dec_su + Rho_dec_aa + Rho_dec_fa + Rho_dec_c4 + Rho_dec_pro + Rho_dec_ac + Rho_dec_h2
 

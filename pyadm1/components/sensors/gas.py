@@ -253,6 +253,8 @@ class GasSensor(AbstractSensor):
         unit: Engineering unit label.
         output_key: Namespaced output key for the measured value.
         rng_seed: Optional random seed for deterministic runs.
+        calibration_interval: Days between two calibrations. Each one resets
+            the accumulated drift to zero; 0 (default) means never.
         name: Human-readable component name.
     """
 
@@ -286,6 +288,7 @@ class GasSensor(AbstractSensor):
         output_key: str | None = None,
         rng_seed: int | None = None,
         name: str | None = None,
+        calibration_interval: float = 0.0,
     ):
         self.sensor_type = self._parse_sensor_type(sensor_type)
         defaults = _DEFAULT_SENSOR_CONFIG[self.sensor_type]
@@ -317,6 +320,7 @@ class GasSensor(AbstractSensor):
             unit=unit or defaults["unit"],
             output_key=output_key,
             rng_seed=rng_seed,
+            calibration_interval=calibration_interval,
             name=name,
         )
 
@@ -528,6 +532,7 @@ class GasSensor(AbstractSensor):
             output_key=config.get("output_key"),
             name=config.get("name"),
             rng_seed=config.get("rng_seed"),
+            calibration_interval=config.get("calibration_interval", 0.0),
         )
         cls._restore_io(sensor, config)
         return sensor

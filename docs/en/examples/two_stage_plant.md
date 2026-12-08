@@ -172,7 +172,7 @@ hrt_main = main_digester.V_liq / q_feed
 
 ```python
 # CHP + heating. digester_id ties each heating system to its digester, so
-# its heat demand covers the heat loss of the tank and warming the feed.
+# its heat demand follows the heat balance of that tank.
 cfg.add_chp(chp_id="chp_1", P_el_nom=500.0, eta_el=0.40, eta_th=0.45)
 cfg.add_heating(
     heating_id="heating_hydro",
@@ -189,7 +189,7 @@ cfg.add_heating(
 ```
 
 - `add_chp` also creates the flare `chp_1_flare` and connects it behind the CHP.  
-- `digester_id` adds a `control` connection from the digester to the heating system. The heating system then receives the temperature and the substrate feed of the digester, and its heat demand is the heat loss plus the heat for warming the feed.  
+- `digester_id` adds a `control` connection from the digester to the heating system. The heating system then receives the temperature and the substrate feed of the digester, and its heat demand is the heat loss plus the heat for warming the feed and the liquid from the upstream tank, less the heat released inside the tank. The main fermenter receives liquid that is 10 K warmer than itself, which lowers its demand.  
 - The digesters define no k-values, so the heat loss uses the default coefficient: 0.5 kW/K × (digester temperature − ambient temperature).  
 - `target_temperature` of a heating system is not linked to `T_ad` of the digester; the script sets both to the same value.  
 

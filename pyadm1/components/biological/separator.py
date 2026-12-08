@@ -375,6 +375,8 @@ class Separator(Component):
             "P_consumed": float(P_consumed),
             "separation_efficiency": float(self.separation_efficiency),
             "state_out": state_out,
+            # The press does not change the temperature of the liquid.
+            "T_out": inputs.get("T_in"),
             # Convenience summary
             "solid_fraction_ts_pct": float(self.ts_solid_target / (self.fluid_density * 10.0)),  # % TS
             "recovery_solid_pct": float(self.separation_efficiency * 100.0),

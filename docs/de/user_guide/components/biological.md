@@ -206,6 +206,41 @@ outputs = digester.step(t, dt, inputs)
 }
 ```
 
+Der Schritt liefert außerdem die Kenngrößen, die ein Betreiber aus
+Laborberichten und der Anlagensteuerung kennt:
+
+| Schlüssel | Einheit | Bedeutung |
+|-----------|---------|-----------|
+| `FOS_TAC` | – | `VFA / TAC`, das titrierte FOS/TAC-Verhältnis; NaN, wenn `TAC` es ist |
+| `acetic_acid`, `propionic_acid`, `butyric_acid`, `valeric_acid` | g/L | Einzelsäuren als Säuremasse |
+| `acetic_propionic_ratio` | mol/mol | Essigsäure zu Propionsäure; NaN ohne Propionsäure |
+| `NH4_N`, `NH3_N` | mg N/L | Ammonium und freies Ammoniak; zusammen ergeben sie `TAN` |
+| `OLR` | kg oTS/(m³·d) | Raumbelastung: oTS des frischen Substrats je `V_liq` |
+| `CH4_yield` | Nm³ CH₄/t oTS | Methan je zugeführter oTS; NaN ohne Fütterung |
+| `CH4_productivity` | Nm³ CH₄/(m³·d) | Methan je Flüssigvolumen |
+| `X_acidogens`, `X_acetogens`, `X_methanogens` | kg CSB/m³ | Biomassegruppen (Zucker-, Aminosäure- und Fettsäureabbauer; C4- und Propionatabbauer; Acetat- und Wasserstoffverwerter) |
+| `inhibition` | – | Dict der Hemmfaktoren, 1 = keine Hemmung |
+| `P_reaction_heat` | kW | Bei der Umsetzung frei werdende Wärme, siehe [Heizsystem](energy.md#heizsystem) |
+| `Q_liquid_in` | m³/d | Flüssigkeit aus anderen Behältern: Ablauf eines vorgeschalteten Fermenters und Rezirkulat |
+| `Q_recirculation` | m³/d | Rezirkulierter Anteil von `Q_liquid_in` |
+| `recirculation_ratio` | – | `Q_recirculation` je Volumen frischen Substrats; NaN ohne Fütterung |
+| `T_liquid_in`, `TS_liquid_in` | K, % FM | Temperatur und Trockensubstanz von `Q_liquid_in`; NaN, wenn unbekannt |
+
+`OLR` und `CH4_yield` beziehen sich auf das frische Substrat, das diesem
+Fermenter zugeführt wird. Flüssigkeit aus einem vorgeschalteten Fermenter
+zählt nicht mit; ein Nachgärer ohne eigene Fütterung meldet deshalb
+`OLR = 0` und keinen Ertrag. Beide sind NaN, wenn eine Zulauftabelle die
+Substratzusammensetzung ersetzt.
+
+Das Dict `inhibition` enthält das Produkt, mit dem jede Aufnahmerate
+multipliziert wird (`I_su`, `I_aa`, `I_fa`, `I_c4`, `I_pro`, `I_ac`, `I_h2`),
+und dessen Einzelterme: pH (`I_pH_aa`, `I_pH_ac`, `I_pH_h2`),
+Stickstofflimitierung (`I_IN`), Wasserstoff (`I_h2_fa`, `I_h2_c4`,
+`I_h2_pro`), freies Ammoniak (`I_nh3`, `I_nh3_pro`), undissoziierte Säuren
+(`I_HAc`, `I_HPr`) und CO₂-Limitierung der Wasserstoffverwerter
+(`I_co2_h2`). Dieselben Werte liefert, zusammen mit den 24 Prozessraten,
+`digester.adm1.process_diagnostics(state)`.
+
 ### Erweiterte Verwendung
 
 **Mehrere Fermenter in Reihe:**
@@ -218,6 +253,36 @@ configurator.add_digester("main", V_liq=2000, T_ad=308.15,
                          Q_substrates=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 configurator.connect("hydro", "main", "liquid")
 ```
+
+**Rezirkulation:**
+
+```python
+configurator.connect("fermenter", "post_digester", "liquid")
+
+# 10 m³/d aus dem Nachgärer in den Fermenter zurückführen
+configurator.add_recirculation("post_digester", "fermenter", flow_rate=10.0)
+
+# Oder ein Anteil des Ablaufs, mit einer Pumpe, deren Strom mitgezählt wird
+configurator.add_recirculation("post_digester", "fermenter", fraction=0.3,
+                               pump_id="recirculation_pump", pressure_head=20.0)
+```
+
+Das Rezirkulat ist kein Substrat mit angenommenen Eigenschaften. Es ist die
+Flüssigkeit des Behälters, aus dem es stammt, mit allen 37 Konzentrationen
+des ADM1-Zustands: Biomasse, nicht abgebaute Feststoffe, Säuren, Ammonium
+und Puffer. Der aufnehmende Fermenter mischt es im Verhältnis der Ströme in
+seinen Zulauf.
+
+- **Aufteilung:** Die Rezirkulation wird dem Ablauf zuerst entnommen; die übrigen Flüssigverbindungen der Quelle teilen sich den Rest. Eine Pumpe kann nicht mehr fördern, als die Quelle liefert.
+- **Reihenfolge im Kreis:** Die Anlage rechnet den Kreis in Fließrichtung und übergibt das Rezirkulat einen Simulationsschritt später. Bei Stundenschritten beträgt die Verzögerung eine Stunde.
+- **Durchsatz:** `Q_out` und `HRT` des aufnehmenden Fermenters enthalten das Rezirkulat. `HRT` ist damit die Zeit je Durchgang, nicht die Zeit des Substrats in der Anlage. `OLR` und `CH4_yield` beziehen sich weiter auf das frische Substrat.
+- **Wärme:** Rezirkulat aus einem kälteren Behälter muss aufgeheizt werden, siehe `Q_heat_inflow` im [Heizsystem](energy.md#heizsystem).
+- **Änderung im Lauf:** `flow_rate` und `split_fraction` der zurückgegebenen `Connection` dürfen zwischen den Schritten neu gesetzt werden.
+
+Nicht eingedicktes Rezirkulat hält keine Biomasse zurück: Es bringt die
+Biomassekonzentration des Behälters mit, aus dem es stammt, und verkürzt die
+Zeit je Durchgang. Mit einem [Separator](#separator) in der Rückleitung wird
+nur das Presswasser zurückgeführt.
 
 **Benutzerdefinierter Anfangszustand:**
 
@@ -343,12 +408,8 @@ def monitor_digester_health(results, digester_id):
         elif pH > 8.0:
             print(f"Warnung: Hoher pH ({pH:.2f}) - Mögliche Ammoniakinhibition")
 
-        # VFA/TAC-Verhältnis
-        VFA = digester_data['VFA']  # g HAc-eq/L
-        TAC = digester_data['TAC']  # g CaCO3-eq/L
-
-        # Umrechnung für VFA/TAC-Verhältnis
-        VFA_TAC = VFA / TAC if TAC > 0 else 0
+        # VFA/TAC-Verhältnis (NaN, wenn TAC nicht definiert ist)
+        VFA_TAC = digester_data['FOS_TAC']
 
         if VFA_TAC > 0.4:
             print(f"Warnung: Hohes VFA/TAC-Verhältnis ({VFA_TAC:.2f}) - Prozessinstabilität")

@@ -22,6 +22,7 @@ from pyadm1.components.energy.heating import HeatingSystem
 from pyadm1.components.feeding.feeder import Feeder
 from pyadm1.components.feeding.substrate_storage import SubstrateStorage
 from pyadm1.components.mechanical.mixer import Mixer
+from pyadm1.components.mechanical.pump import Pump
 from pyadm1.configurator.connection_manager import Connection
 from pyadm1.configurator.plant_builder import BiogasPlant
 from pyadm1.substrates.feedstock import Feedstock
@@ -248,11 +249,14 @@ class PlantConfigurator:
         eta_el: float = 0.40,
         eta_th: float = 0.45,
         name: str | None = None,
+        P_th_nom: float | None = None,
     ) -> CHP:
         """
         Add a CHP unit to the plant.
 
         Automatically creates and connects a safety flare downstream of the CHP.
+        ``P_th_nom`` [kW] caps the heat the unit hands over; without it the
+        heat follows the electricity by ``eta_th / eta_el``.
         """
         chp = CHP(
             component_id=chp_id,
@@ -260,6 +264,7 @@ class PlantConfigurator:
             eta_el=eta_el,
             eta_th=eta_th,
             name=name or chp_id,
+            P_th_nom=P_th_nom,
         )
 
         self.plant.add_component(chp)
@@ -278,6 +283,8 @@ class PlantConfigurator:
         heat_loss_coefficient: float | None = None,
         name: str | None = None,
         digester_id: str | None = None,
+        efficiency: float = 1.0,
+        internal_heat: bool = True,
     ) -> HeatingSystem:
         """
         Add a heating system to the plant.
@@ -300,6 +307,12 @@ class PlantConfigurator:
             receives the digester's temperature, substrate feed (for the
             process-heat term) and heat loss coefficient. Without it only
             the flat heat-loss term is computed.
+        efficiency : float
+            Share of the heat drawn from CHP and auxiliary heater that
+            reaches the digester, in (0, 1]. Default 1.0.
+        internal_heat : bool
+            Count the reaction heat of the digester and the shaft power of
+            its mixers against the demand (default True).
         """
         heating = HeatingSystem(
             component_id=heating_id,
@@ -307,6 +320,8 @@ class PlantConfigurator:
             heat_loss_coefficient=heat_loss_coefficient,
             name=name or heating_id,
             feedstock=self.feedstock,
+            efficiency=efficiency,
+            internal_heat=internal_heat,
         )
 
         self.plant.add_component(heating)
@@ -522,6 +537,8 @@ class PlantConfigurator:
         to_component: str,
         connection_type: str = "default",
         split_fraction: float = 1.0,
+        flow_rate: float | None = None,
+        recirculation: bool = False,
     ) -> Connection:
         """Connect two components.
 
@@ -530,9 +547,85 @@ class PlantConfigurator:
         into the digester and passes the rest to the store. The default 1.0
         keeps the previous behaviour: every downstream component sees the full
         flow.
+
+        ``recirculation=True`` marks a liquid edge that returns effluent
+        upstream, optionally with a fixed ``flow_rate`` [m³/d]; see
+        :meth:`add_recirculation`, which is the usual way to create one.
         """
-        connection = Connection(from_component, to_component, connection_type, split_fraction)
+        connection = Connection(
+            from_component,
+            to_component,
+            connection_type,
+            split_fraction,
+            flow_rate=flow_rate,
+            recirculation=recirculation,
+        )
         self.plant.add_connection(connection)
+        return connection
+
+    def add_recirculation(
+        self,
+        from_component: str,
+        to_component: str,
+        flow_rate: float | None = None,
+        fraction: float | None = None,
+        pump_id: str | None = None,
+        **pump_kwargs: Any,
+    ) -> Connection:
+        """
+        Return part of a tank's effluent to a tank further upstream.
+
+        The recirculate keeps its full composition: biomass, undegraded
+        solids, acids, ammonium and buffer travel with it and are mixed into
+        the feed of the receiving digester. It is taken off the effluent
+        first; the other liquid connections of ``from_component`` share what
+        is left, so nothing is counted twice. The plant hands the stream
+        over with a delay of one simulation step.
+
+        Parameters
+        ----------
+        from_component : str
+            Component the recirculate is drawn from (digester, digestate
+            store or separator).
+        to_component : str
+            Digester that receives it.
+        flow_rate : float, optional
+            Fixed flow [m³/d]. Limited to what ``from_component`` delivers.
+        fraction : float, optional
+            Share of the effluent (0..1), as an alternative to ``flow_rate``.
+        pump_id : str, optional
+            Adds a :class:`Pump` with this ID into the line, so its
+            electricity appears in the plant's balance.
+        **pump_kwargs
+            Further :class:`Pump` arguments (``pump_type``, ``pressure_head``,
+            ...). ``Q_nom`` defaults to ``flow_rate`` when that is positive.
+
+        Returns
+        -------
+        Connection
+            The recirculation edge leaving ``from_component``.
+
+        Raises
+        ------
+        ValueError
+            If neither or both of ``flow_rate`` and ``fraction`` are given,
+            or if ``fraction`` is outside 0..1.
+        """
+        if (flow_rate is None) == (fraction is None):
+            raise ValueError("Give either flow_rate [m³/d] or fraction (0..1) for a recirculation.")
+        if fraction is not None and not 0.0 <= float(fraction) <= 1.0:
+            raise ValueError(f"fraction must be within 0..1, got {fraction}")
+        split = 1.0 if fraction is None else float(fraction)
+
+        if pump_id is None:
+            return self.connect(from_component, to_component, "liquid", split, flow_rate=flow_rate, recirculation=True)
+
+        if flow_rate is not None and float(flow_rate) > 0.0:
+            pump_kwargs.setdefault("Q_nom", float(flow_rate))
+        pump_kwargs.setdefault("name", pump_id)
+        self.plant.add_component(Pump(component_id=pump_id, **pump_kwargs))
+        connection = self.connect(from_component, pump_id, "liquid", split, flow_rate=flow_rate, recirculation=True)
+        self.connect(pump_id, to_component, "liquid")
         return connection
 
     def auto_connect_digester_to_chp(self, digester_id: str, chp_id: str) -> None:

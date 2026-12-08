@@ -176,7 +176,7 @@ hrt_main = main_digester.V_liq / q_feed
 
 ```python
 # CHP + heating. digester_id ties each heating system to its digester, so
-# its heat demand covers the heat loss of the tank and warming the feed.
+# its heat demand follows the heat balance of that tank.
 cfg.add_chp(chp_id="chp_1", P_el_nom=500.0, eta_el=0.40, eta_th=0.45)
 cfg.add_heating(
     heating_id="heating_hydro",
@@ -193,7 +193,7 @@ cfg.add_heating(
 ```
 
 - `add_chp` legt außerdem die Fackel `chp_1_flare` an und schließt sie hinter dem BHKW an.  
-- `digester_id` legt eine `control`-Verbindung vom Fermenter zum Heizsystem an. Das Heizsystem erhält dann Temperatur und Substratzufuhr des Fermenters, und sein Wärmebedarf ist der Wärmeverlust plus die Wärme zum Aufheizen der Zufuhr.  
+- `digester_id` legt eine `control`-Verbindung vom Fermenter zum Heizsystem an. Das Heizsystem erhält dann Temperatur und Substratzufuhr des Fermenters, und sein Wärmebedarf ist der Wärmeverlust plus die Wärme zum Aufheizen der Zufuhr und der Flüssigkeit aus dem vorgeschalteten Behälter, abzüglich der im Behälter frei werdenden Wärme. Der Hauptfermenter erhält Flüssigkeit, die 10 K wärmer ist als er selbst; das senkt seinen Bedarf.  
 - Die Fermenter definieren keine k-Werte, deshalb gilt für den Wärmeverlust der Standardkoeffizient: 0,5 kW/K × (Fermentertemperatur − Außentemperatur).  
 - `target_temperature` eines Heizsystems ist nicht mit `T_ad` des Fermenters gekoppelt; das Skript setzt beide auf denselben Wert.  
 

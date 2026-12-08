@@ -296,6 +296,7 @@ class Pump(Component):
             # are the keys the plant's liquid cascade transports.
             "Q_out": float(self.current_flow),
             "state_out": inputs.get("state_in", inputs.get("state_out")),
+            "T_out": inputs.get("T_in"),
         }
 
         return self.outputs_data

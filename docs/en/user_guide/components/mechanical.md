@@ -228,6 +228,7 @@ mixer = Mixer(
     'P_consumed': 3.1,           # Mean power over this step [kW]
     'P_running': 12.5,           # Power while the mixer runs [kW]
     'P_average': 3.1,            # Long-run average [kW]
+    'P_dissipated': 2.8,         # Shaft power, ends as heat in the tank [kW]
     'is_running': True,          # Ran during this step
     'mixing_quality': 0.85,      # Quality index (0–1)
     'reynolds_number': 15000,    # Flow regime indicator

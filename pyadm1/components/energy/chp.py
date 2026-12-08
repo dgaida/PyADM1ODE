@@ -48,6 +48,7 @@ class CHP(Component):
         ch4_content_default: float = 0.60,
         lhv_ch4: float = 10.0,
         own_consumption_fraction: float = 0.03,
+        P_th_nom: float | None = None,
     ):
         """
         Initialize CHP unit.
@@ -67,6 +68,9 @@ class CHP(Component):
                 electricity drawn by the unit's own auxiliaries (coolant pumps,
                 radiator fans, gas blower, controls), 0-1. Defaults to 0.03,
                 a typical value; ``P_el`` stays the gross output.
+            P_th_nom (Optional[float]): Nominal thermal power in kW, the
+                most heat the unit can hand over. ``None`` (default) leaves
+                the heat tied to the electricity by ``eta_th / eta_el``.
         """
         super().__init__(component_id, ComponentType.CHP, name)
 
@@ -81,6 +85,9 @@ class CHP(Component):
                 f"CHP '{component_id}': own_consumption_fraction must be in [0, 1), got {own_consumption_fraction}"
             )
         self.own_consumption_fraction = float(own_consumption_fraction)
+        if P_th_nom is not None and float(P_th_nom) < 0.0:
+            raise ValueError(f"CHP '{component_id}': P_th_nom must not be negative, got {P_th_nom}")
+        self.P_th_nom = None if P_th_nom is None else float(P_th_nom)
 
         self.P_el_nom = P_el_nom
         self.eta_el = eta_el
@@ -197,6 +204,9 @@ class CHP(Component):
         # Calculate outputs
         P_el = self.load_factor * self.P_el_nom
         P_th = P_el * self.eta_th / self.eta_el if self.eta_el > 0 else 0.0
+        if self.P_th_nom is not None:
+            # The heat exchangers cannot hand over more than their rating.
+            P_th = min(P_th, self.P_th_nom)
         Q_ch4_consumed = (P_el / self.eta_el) * 24.0 / E_ch4 if self.eta_el > 0 else 0.0  # m³/d
         Q_gas_consumed = Q_ch4_consumed / CH4_content if CH4_content > 0 else 0.0  # m³/d biogas
 
@@ -240,6 +250,7 @@ class CHP(Component):
             "ch4_content_default": self.ch4_content_default,
             "lhv_ch4": self.lhv_ch4,
             "own_consumption_fraction": self.own_consumption_fraction,
+            "P_th_nom": self.P_th_nom,
             "inputs": self.inputs,
             "outputs": self.outputs,
             "state": self.state,
@@ -265,6 +276,7 @@ class CHP(Component):
             ch4_content_default=config.get("ch4_content_default", 0.60),
             lhv_ch4=config.get("lhv_ch4", 10.0),
             own_consumption_fraction=config.get("own_consumption_fraction", 0.03),
+            P_th_nom=config.get("P_th_nom"),
         )
 
         chp.inputs = config.get("inputs", [])

@@ -230,6 +230,7 @@ mixer = Mixer(
     'P_consumed': 3.1,           # Mittlere Leistung über diesen Schritt [kW]
     'P_running': 12.5,           # Leistung, während das Rührwerk läuft [kW]
     'P_average': 3.1,            # Langzeitmittel [kW]
+    'P_dissipated': 2.8,         # Wellenleistung, endet als Wärme im Behälter [kW]
     'is_running': True,          # Lief in diesem Schritt
     'mixing_quality': 0.85,      # Qualitätsindex (0-1)
     'reynolds_number': 15000,    # Strömungsregime-Indikator

@@ -101,8 +101,12 @@ class BiogasPlant:
         its flow twice.
 
         Raises:
-            ValueError: If source or target component not found.
+            ValueError: If source or target component not found, or if a
+                recirculation edge starts and ends at the same component.
         """
+        if getattr(connection, "recirculation", False) and connection.from_component == connection.to_component:
+            raise ValueError(f"Recirculation needs two components, got '{connection.from_component}' twice.")
+
         # Verify components exist
         if connection.from_component not in self.components:
             raise ValueError(f"Source component '{connection.from_component}' not found")
@@ -242,7 +246,13 @@ class BiogasPlant:
             # this, the last input processed silently won and half the flow
             # disappeared. ``split_fraction`` on the connection lets one source
             # feed several targets with a share each (separator recirculation).
+            # A recirculation edge is served first and carries the effluent of
+            # the previous step, see ``_liquid_flows``.
             q_liquid = 0.0
+            has_liquid_input = False
+            q_recirculation = 0.0
+            q_with_temperature = 0.0
+            temperature_load = 0.0
             state_load: list[float] | None = None
             feed_rates: dict[int, float] = {}
             feed_storages: list[Component] = []
@@ -268,17 +278,24 @@ class BiogasPlant:
                         feed_rates[int(index)] = feed_rates.get(int(index), 0.0) + float(out.get("Q_actual", 0.0))
                     continue
                 conn_type = None
-                split = 1.0
+                recirculated = False
                 for conn in self.connections:
                     if conn.from_component == input_id and conn.to_component == component_id:
                         conn_type = conn.connection_type
-                        split = float(getattr(conn, "split_fraction", 1.0))
+                        recirculated = self._carries_recirculate(conn)
                         break
                 if conn_type == "liquid":
-                    q = float(out.get("Q_out", 0.0)) * split
+                    has_liquid_input = True
+                    q = self._liquid_flows(input_id).get(component_id, 0.0)
                     if q <= 0.0:
                         continue
                     q_liquid += q
+                    if recirculated:
+                        q_recirculation += q
+                    temperature = out.get("T_out")
+                    if temperature is not None:
+                        q_with_temperature += q
+                        temperature_load += q * float(temperature)
                     state = out.get("state_out")
                     if state is not None:
                         if state_load is None:
@@ -290,8 +307,16 @@ class BiogasPlant:
                     inputs.update(out)
             if q_liquid > 0.0:
                 inputs["Q_in"] = q_liquid
+                inputs["Q_recirculation"] = q_recirculation
                 if state_load is not None:
                     inputs["state_in"] = [load / q_liquid for load in state_load]
+                if q_with_temperature > 0.0:
+                    inputs["T_in"] = temperature_load / q_with_temperature
+            elif has_liquid_input:
+                # A liquid line that delivers nothing says so. Without the
+                # explicit zero a pump in that line would fall back to its
+                # own setpoint and pump liquid that does not exist.
+                inputs["Q_in"] = 0.0
 
             # Slots served by a feeder follow its dosed flow (noise, blockage,
             # empty storage); all other slots keep the configured rate.
@@ -450,6 +475,7 @@ class BiogasPlant:
                     # Non-heat upstream signals (e.g. T_digester, feed).
                     heater_inputs.update(source.outputs_data)
             heater_inputs["P_th_available"] = P_th_available
+            heater_inputs["P_mixing_heat"] = self._mixing_heat(component_id)
             results[component_id] = component.step(self.simulation_time, dt, heater_inputs)
 
         # ========================================================================
@@ -521,6 +547,98 @@ class BiogasPlant:
                 entry["cost"] += step_costs["by_substrate"][substrate_id]
 
         return results
+
+    def _liquid_flows(self, source_id: str) -> dict[str, float]:
+        """
+        Flow every liquid edge of a source carries [m³/d].
+
+        Recirculation edges are served first: each takes its ``flow_rate``, or
+        ``split_fraction`` of the effluent when it has none. Together they
+        cannot take more than the source delivers; if they ask for more, all
+        are scaled down by the same factor. The remaining liquid edges share
+        what is left by their ``split_fraction``, so the effluent is not
+        counted twice.
+
+        Args:
+            source_id (str): Component whose effluent ``Q_out`` is distributed.
+
+        Returns:
+            Dict[str, float]: Flow per target component ID. Without a
+            recirculation edge this is ``Q_out * split_fraction`` per edge.
+        """
+        q_out = float(self.components[source_id].outputs_data.get("Q_out", 0.0))
+        edges = [c for c in self.connections if c.from_component == source_id and c.connection_type == "liquid"]
+        flows: dict[str, float] = {}
+        if q_out <= 0.0:
+            return {c.to_component: 0.0 for c in edges}
+
+        drawn = 0.0
+        for conn in edges:
+            if not getattr(conn, "recirculation", False):
+                continue
+            rate = getattr(conn, "flow_rate", None)
+            flows[conn.to_component] = float(rate) if rate is not None else q_out * float(conn.split_fraction)
+            drawn += flows[conn.to_component]
+        if drawn > q_out:
+            for target in flows:
+                flows[target] *= q_out / drawn
+            drawn = q_out
+
+        for conn in edges:
+            if not getattr(conn, "recirculation", False):
+                flows[conn.to_component] = (q_out - drawn) * float(conn.split_fraction)
+        return flows
+
+    def _carries_recirculate(self, connection: Connection, _seen: frozenset[str] = frozenset()) -> bool:
+        """
+        Whether a liquid edge delivers recirculate.
+
+        True for a recirculation edge itself and for the edge leaving a pump
+        or separator that is fed by recirculation edges only, so a pump in
+        the return line does not hide where its liquid comes from.
+
+        Args:
+            connection (Connection): Liquid edge to classify.
+            _seen (frozenset[str]): Components already followed (loop guard).
+
+        Returns:
+            bool: True when everything the edge carries was recirculated.
+        """
+        if getattr(connection, "recirculation", False):
+            return True
+        source_id = connection.from_component
+        source = self.components.get(source_id)
+        if source is None or source_id in _seen or source.component_type.value not in ("pump", "separator"):
+            return False
+        incoming = [c for c in self.connections if c.to_component == source_id and c.connection_type == "liquid"]
+        return bool(incoming) and all(self._carries_recirculate(c, _seen | {source_id}) for c in incoming)
+
+    def _mixing_heat(self, heating_id: str) -> float:
+        """
+        Stirrer power dissipated in the digesters a heating system serves.
+
+        Args:
+            heating_id (str): Heating system whose digesters are looked up.
+
+        Returns:
+            float: Sum of ``P_dissipated`` [kW] of every mixer connected to a
+            digester that feeds this heating system. A mixer shared by
+            several digesters counts once.
+        """
+        digesters = {
+            conn.from_component
+            for conn in self.connections
+            if conn.to_component == heating_id
+            and conn.from_component in self.components
+            and self.components[conn.from_component].component_type.value == "digester"
+        }
+        mixers = {
+            other
+            for conn in self.connections
+            for here, other in ((conn.from_component, conn.to_component), (conn.to_component, conn.from_component))
+            if here in digesters and other in self.components and self.components[other].component_type.value == "mixer"
+        }
+        return float(sum(float(self.components[m].outputs_data.get("P_dissipated", 0.0)) for m in mixers))
 
     def _connected(self, component_id: str, connection_type: str, incoming: bool, component_type: str) -> list[str]:
         """
@@ -702,9 +820,17 @@ class BiogasPlant:
         """
         Determine execution order based on component dependencies.
 
+        A recirculation edge closes a loop, so it is left out of the sort:
+        the loop is stepped in forward order and the returned stream is the
+        effluent its source produced in the previous step.
+
         Returns:
             List[str]: Topologically sorted list of component IDs.
         """
+        # Pairs linked by recirculation only; any other link keeps the dependency.
+        returned = {(c.from_component, c.to_component) for c in self.connections if getattr(c, "recirculation", False)}
+        returned -= {(c.from_component, c.to_component) for c in self.connections if not getattr(c, "recirculation", False)}
+
         # Simple topological sort
         visited = set()
         order = []
@@ -717,7 +843,7 @@ class BiogasPlant:
 
             component = self.components[comp_id]
             for input_id in component.inputs:
-                if input_id in self.components:
+                if input_id in self.components and (input_id, comp_id) not in returned:
                     visit(input_id)
 
             order.append(comp_id)
@@ -813,10 +939,14 @@ class BiogasPlant:
         }
 
         # --- Layered left-to-right layout (process depth = longest path) ------
+        # Recirculation edges close a loop; they are drawn, but they do not
+        # take part in the depth calculation that places the columns.
+        returned = {(c.from_component, c.to_component) for c in self.connections if getattr(c, "recirculation", False)}
         dg = nx.DiGraph()
         dg.add_nodes_from(graph.nodes)
         for edge in graph.edges:
-            dg.add_edge(edge.src, edge.dst)
+            if (edge.src, edge.dst) not in returned:
+                dg.add_edge(edge.src, edge.dst)
 
         # Longest-path depth from any source; robust against cycles.
         depth: dict[str, int] = {n: 0 for n in dg.nodes}
@@ -959,6 +1089,8 @@ class BiogasPlant:
             chord_x = abs(cx1 - cx0)
             if chord_x < 0.1:  # same column (e.g. cyclic) -> sidestep
                 rad = 0.3
+            elif (edge.src, edge.dst) in returned:  # bow around the forward path
+                rad = 2 * 2.4 / chord_x
             elif direction == 0.0 and span <= 1:  # adjacent liquid -> straight
                 rad = 0.0
             else:

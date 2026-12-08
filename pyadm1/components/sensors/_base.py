@@ -47,6 +47,7 @@ class AbstractSensor(Component):
         output_key: str | None = None,
         rng_seed: int | None = None,
         name: str | None = None,
+        calibration_interval: float = 0.0,
     ):
         super().__init__(component_id, ComponentType.SENSOR, name)
 
@@ -57,6 +58,8 @@ class AbstractSensor(Component):
         self.accuracy = float(max(0.0, accuracy))
         self.drift_rate = float(drift_rate)
         self.sample_interval = float(max(0.0, sample_interval))
+        #: Days between two calibrations, which reset the drift; 0 = never.
+        self.calibration_interval = float(max(0.0, calibration_interval))
         self.unit = unit
         self.output_key = output_key or f"{component_id}_measurement"
 
@@ -70,6 +73,7 @@ class AbstractSensor(Component):
         self.true_value: float = np.nan
         self.measured_value: float = np.nan
         self.drift_offset: float = 0.0
+        self.time_since_calibration: float = 0.0
         self.last_sample_time: float = -np.inf
         self.is_valid: bool = False
         self.in_range: bool = True
@@ -103,6 +107,7 @@ class AbstractSensor(Component):
         self.true_value = np.nan
         self.measured_value = np.nan
         self.drift_offset = 0.0
+        self.time_since_calibration = 0.0
         self.last_sample_time = -np.inf
         self.is_valid = False
         self.in_range = True
@@ -111,6 +116,7 @@ class AbstractSensor(Component):
             self.true_value = float(initial_state.get("true_value", np.nan))
             self.measured_value = float(initial_state.get("measured_value", np.nan))
             self.drift_offset = float(initial_state.get("drift_offset", 0.0))
+            self.time_since_calibration = float(initial_state.get("time_since_calibration", 0.0))
             self.last_sample_time = float(initial_state.get("last_sample_time", -np.inf))
             self.is_valid = bool(initial_state.get("is_valid", False))
             self.in_range = bool(initial_state.get("in_range", True))
@@ -152,8 +158,18 @@ class AbstractSensor(Component):
     _KEY_SCALE: ClassVar[dict[str, float]] = {}
 
     def _advance_drift_and_read(self, dt: float, inputs: dict[str, Any]) -> None:
-        """Step preamble: integrate drift over *dt* and refresh ``true_value``."""
-        self.drift_offset += self.drift_rate * dt
+        """Step preamble: integrate drift over *dt* and refresh ``true_value``.
+
+        With a ``calibration_interval`` the drift starts again from zero each
+        time the interval has passed: ``drift = drift_rate * (t - t_cal)``.
+        """
+        self.time_since_calibration += dt
+        if 0.0 < self.calibration_interval <= self.time_since_calibration + 1.0e-12:
+            # Calibrated within this step: only the time since then drifts.
+            self.time_since_calibration %= self.calibration_interval
+            self.drift_offset = self.drift_rate * self.time_since_calibration
+        else:
+            self.drift_offset += self.drift_rate * dt
         true_value = self._read_true_value(inputs)
         if true_value is not None:
             self.true_value = true_value
@@ -210,6 +226,7 @@ class AbstractSensor(Component):
             "true_value": float(self.true_value),
             "measured_value": float(self.measured_value),
             "drift_offset": float(self.drift_offset),
+            "time_since_calibration": float(self.time_since_calibration),
             "calibration_offset": float(self.calibration_offset),
             "last_sample_time": float(self.last_sample_time),
             "is_valid": bool(self.is_valid),
@@ -231,6 +248,7 @@ class AbstractSensor(Component):
             "accuracy": self.accuracy,
             "drift_rate": self.drift_rate,
             "sample_interval": self.sample_interval,
+            "calibration_interval": self.calibration_interval,
             "unit": self.unit,
             "output_key": self.output_key,
             "inputs": self.inputs,

@@ -58,6 +58,8 @@ class Connection:
         to_component: str,
         connection_type: str = "default",
         split_fraction: float = 1.0,
+        flow_rate: float | None = None,
+        recirculation: bool = False,
     ):
         """
         Initialize connection.
@@ -73,11 +75,33 @@ class Connection:
                 flow). Use it when one stream is split, e.g. a separator that
                 recirculates part of its press water to the digester and sends
                 the rest to the store.
+            flow_rate (Optional[float]): Fixed flow a pump draws along a
+                recirculation edge [m³/d]. Replaces ``split_fraction`` there
+                and is limited to what the source delivers. Only allowed
+                together with ``recirculation=True``.
+            recirculation (bool): Marks a liquid edge that returns effluent to
+                a component further upstream. Such an edge is served first:
+                it takes ``flow_rate`` (or ``split_fraction`` of the effluent),
+                and the other liquid edges of the source share what is left.
+                The plant steps the loop in forward order and hands the
+                returned stream over with a delay of one step.
+
+        Raises:
+            ValueError: If ``flow_rate`` is negative or given without
+                ``recirculation``, or if a recirculation edge is not liquid.
         """
+        if flow_rate is not None and not recirculation:
+            raise ValueError("flow_rate is only defined for a recirculation edge; set recirculation=True.")
+        if flow_rate is not None and float(flow_rate) < 0.0:
+            raise ValueError(f"flow_rate must not be negative, got {flow_rate}")
+        if recirculation and connection_type not in ("liquid", "default"):
+            raise ValueError(f"A recirculation edge carries liquid, not '{connection_type}'.")
         self.from_component = from_component
         self.to_component = to_component
-        self.connection_type = connection_type
+        self.connection_type = "liquid" if recirculation else connection_type
         self.split_fraction = float(split_fraction)
+        self.flow_rate = None if flow_rate is None else float(flow_rate)
+        self.recirculation = bool(recirculation)
 
     def to_dict(self) -> dict[str, Any]:
         """
@@ -95,6 +119,10 @@ class Connection:
         # the benchmark matcher keep their exact shape.
         if self.split_fraction != 1.0:
             data["split_fraction"] = self.split_fraction
+        if self.recirculation:
+            data["recirculation"] = True
+        if self.flow_rate is not None:
+            data["flow_rate"] = self.flow_rate
         return data
 
     @classmethod
@@ -114,6 +142,8 @@ class Connection:
             to_component=config["to"],
             connection_type=config.get("type", "default"),
             split_fraction=float(config.get("split_fraction", 1.0)),
+            flow_rate=config.get("flow_rate"),
+            recirculation=bool(config.get("recirculation", False)),
         )
 
     def __repr__(self) -> str:

@@ -106,6 +106,8 @@ class PhysicalSensor(AbstractSensor):
         unit: Engineering unit label.
         output_key: Namespaced output key for the measured value.
         rng_seed: Optional random seed for deterministic runs.
+        calibration_interval: Days between two calibrations. Each one resets
+            the accumulated drift to zero; 0 (default) means never.
         name: Human-readable component name.
         temperature_signal_key: Input key that provides the process temperature
             in Kelvin.  Only used when ``sensor_type="pH"``.  When ``None``
@@ -134,6 +136,7 @@ class PhysicalSensor(AbstractSensor):
         temperature_signal_key: str | None = None,
         temperature_reference: float = 298.15,
         pH_isopotential: float = 7.0,
+        calibration_interval: float = 0.0,
     ):
         self.sensor_type = self._parse_sensor_type(sensor_type)
         defaults = _DEFAULT_SENSOR_CONFIG[self.sensor_type]
@@ -153,6 +156,7 @@ class PhysicalSensor(AbstractSensor):
             unit=unit or defaults["unit"],
             output_key=output_key,
             rng_seed=rng_seed,
+            calibration_interval=calibration_interval,
             name=name,
         )
 
@@ -298,6 +302,7 @@ class PhysicalSensor(AbstractSensor):
             output_key=config.get("output_key"),
             name=config.get("name"),
             rng_seed=config.get("rng_seed"),
+            calibration_interval=config.get("calibration_interval", 0.0),
             temperature_signal_key=config.get("temperature_signal_key"),
             temperature_reference=config.get("temperature_reference", 298.15),
             pH_isopotential=config.get("pH_isopotential", 7.0),

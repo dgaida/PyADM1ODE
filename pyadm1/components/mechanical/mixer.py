@@ -247,6 +247,8 @@ class Mixer(Component):
                 - 'P_consumed': Power consumption, mean over this step [kW]
                 - 'P_running': Power while the mixer runs [kW]
                 - 'P_average': Long-run average power [kW]
+                - 'P_dissipated': Shaft power, mean over this step [kW]. It
+                  ends as heat in the tank content; the motor losses do not.
                 - 'is_running': True when the mixer ran during this step
                 - 'mixing_quality': Mixing quality index (0-1)
                 - 'reynolds_number': Reynolds number
@@ -324,6 +326,7 @@ class Mixer(Component):
             "P_consumed": float(P_consumed),
             "P_running": float(P_running),
             "P_average": float(P_average),
+            "P_dissipated": float(P_consumed * MOTOR_EFFICIENCY),
             "is_running": bool(self.is_running),
             "mixing_quality": float(mixing_quality),
             "reynolds_number": float(self.reynolds_number),

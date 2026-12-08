@@ -44,6 +44,13 @@ from ...core.adm1 import (
     _IDX_S_PRO_ION,
     _IDX_S_VA,
     _IDX_S_VA_ION,
+    _IDX_X_AA,
+    _IDX_X_AC,
+    _IDX_X_C4,
+    _IDX_X_FA,
+    _IDX_X_H2,
+    _IDX_X_PRO,
+    _IDX_X_SU,
     ADM1,
     calc_total_solids,
 )
@@ -51,6 +58,7 @@ from ...core.adm1 import (
     STATE_SIZE as _ADM1_STATE_SIZE,
 )
 from ...core.adm_params import ADMParams
+from ...core.reaction_heat import reaction_heat_kw
 from ..base import Component, ComponentType
 
 # The 37 liquid-state columns the influent vector carries (Q lives separately on
@@ -618,7 +626,15 @@ class Digester(Component):
         return state_input is not None and q_array is not None and len(q_array) > 0
 
     def _compute_indicators(self) -> dict[str, float]:
-        """Compute pH, VFA, and TAC from the current state (Schlattmann 2011)."""
+        """Compute pH, VFA, TAC and the indicators derived from them (Schlattmann 2011).
+
+        Returns:
+            Dict with ``pH``, ``VFA`` [g HAc-eq/L], ``TAC`` [g CaCO3/L],
+            ``FOS_TAC`` [-], ``TS`` [% FM], the single acids ``acetic_acid``,
+            ``propionic_acid``, ``butyric_acid`` and ``valeric_acid`` [g/L] and
+            ``acetic_propionic_ratio`` [mol/mol]. ``FOS_TAC`` is NaN whenever
+            ``TAC`` is, the ratio when there is no propionic acid.
+        """
         st = self.adm1_state
         inhib = ADMParams.get_inhibition_params(self.adm1._R, self.adm1._T_base, self.adm1._T_ad)
         try:
@@ -704,7 +720,42 @@ class Digester(Component):
             tac = float("nan")
 
         ts = calc_total_solids(st)  # % TS (Proline Teqwave MW 300 surrogate)
-        return {"pH": pH, "VFA": vfa, "TAC": tac, "TS": ts}
+        return {
+            "pH": pH,
+            "VFA": vfa,
+            "TAC": tac,
+            # FOS/TAC as titrated on site: volatile acids as acetic acid over
+            # the carbonate buffer as lime, both in g/L.
+            "FOS_TAC": vfa / tac,
+            "TS": ts,
+            # Single acids as acid mass [g/L] (molar mass over COD per kmol).
+            "acetic_acid": total_ac_mol * 60.05,
+            "propionic_acid": total_pro_mol * 74.08,
+            "butyric_acid": total_bu_mol * 88.11,
+            "valeric_acid": total_va_mol * 102.13,
+            "acetic_propionic_ratio": total_ac_mol / total_pro_mol if total_pro_mol > 1.0e-12 else float("nan"),
+        }
+
+    def _vs_feed(self) -> float:
+        """Volatile solids of the fresh substrate fed [kg VS/d].
+
+        Returns:
+            The VS load of ``Q_substrates``; 0 without feed, and NaN when the
+            feedstock cannot give it (no feedstock, or an influent table that
+            replaces the substrate composition). Liquid arriving from an
+            upstream digester is not fresh substrate and is not counted.
+        """
+        feedstock = self.feedstock
+        if (
+            feedstock is None
+            or not hasattr(feedstock, "blended_vs_content")
+            or getattr(self.adm1, "_influent_df", None) is not None
+        ):
+            return float("nan")
+        q_vol = float(np.sum(feedstock.actual_Q(self.Q_substrates)))
+        if q_vol <= 0.0:
+            return 0.0
+        return float(feedstock.blended_vs_content(self.Q_substrates)) * q_vol
 
     # ------------------------------------------------------------------
     # Step
@@ -717,15 +768,47 @@ class Digester(Component):
         Inputs may include:
           - ``Q_substrates`` : fresh substrate feed rates [t FM/d]; flow and
             composition of the influent both follow these rates
-          - ``Q_in``         : effluent flow from an upstream digester [m³/d]
-          - ``state_in``     : 41-element state from upstream digester
+          - ``Q_in``         : liquid arriving from other tanks [m³/d],
+            effluent of an upstream digester and recirculate alike
+          - ``state_in``     : 41-element state of that liquid
+          - ``Q_recirculation``: share of ``Q_in`` that is recirculate [m³/d]
+          - ``T_in``         : temperature of that liquid [K]
 
         Returns a dict with ``Q_out``, ``state_out``, ``Q_gas``, ``Q_ch4``,
-        ``Q_co2``, ``pH``, ``VFA``, ``TAC``, ``TS``, ``HRT``.
+        ``Q_co2``, ``pH``, ``VFA``, ``TAC``, ``TS``, ``HRT`` and the process
+        indicators:
+
+          - ``FOS_TAC`` [-], ``acetic_acid``, ``propionic_acid``,
+            ``butyric_acid``, ``valeric_acid`` [g/L],
+            ``acetic_propionic_ratio`` [mol/mol]
+          - ``TAN`` [g N/L], ``NH4_N`` and ``NH3_N`` [mg N/L]
+          - ``OLR`` [kg VS/(m³·d)], ``CH4_yield`` [Nm³ CH4/t VS fed] and
+            ``CH4_productivity`` [Nm³ CH4/(m³·d)]; the first two refer to
+            the fresh substrate fed to this digester and are NaN where that
+            is undefined
+          - ``X_acidogens``, ``X_acetogens``, ``X_methanogens`` [kg COD/m³]
+          - ``inhibition``: dict of the inhibition factors (1 = none), see
+            :meth:`pyadm1.core.adm1.ADM1.process_diagnostics`
+          - ``P_reaction_heat`` [kW]: heat released by the conversion, see
+            :mod:`pyadm1.core.reaction_heat`
+          - ``Q_liquid_in`` and ``Q_recirculation`` [m³/d]: liquid received
+            from other tanks and the recirculated share of it;
+            ``recirculation_ratio`` [-] relates the latter to the fresh feed
+          - ``T_liquid_in`` [K] and ``TS_liquid_in`` [% FM]: temperature and
+            total solids of that liquid (NaN when unknown), from which a
+            connected heating system derives the heat to warm it;
+            ``T_out`` [K] is the temperature of the effluent
+
+        ``HRT`` follows the total inflow, recirculate included: it is the
+        time the liquid spends in this tank per pass.
         """
         if "Q_substrates" in inputs:
             self.Q_substrates = inputs["Q_substrates"]
 
+        q_liquid_in = 0.0
+        q_fresh = 0.0
+        t_liquid_in = float("nan")
+        ts_liquid_in = float("nan")
         if "state_in" in inputs and "Q_in" in inputs:
             Q_in = float(inputs["Q_in"])
             state_in = inputs["state_in"]
@@ -733,6 +816,12 @@ class Digester(Component):
             self.adm1.create_influent(self.Q_substrates, int(t / dt))
             Q_sub = float(np.sum(self.adm1._Q)) if self.adm1._Q is not None else 0.0
             Q_total = Q_in + Q_sub
+            q_liquid_in = max(Q_in, 0.0)
+            q_fresh = Q_sub
+            if inputs.get("T_in") is not None:
+                t_liquid_in = float(inputs["T_in"])
+            if len(state_in) >= _N_LIQUID_STATE:
+                ts_liquid_in = float(calc_total_solids(state_in))
 
             if Q_total > 0 and len(state_in) >= _N_LIQUID_STATE:
                 for idx in range(_N_LIQUID_STATE):
@@ -744,6 +833,8 @@ class Digester(Component):
                 self.adm1._Q = [Q_total]
         else:
             self.adm1.create_influent(self.Q_substrates, int(t / dt))
+            q_fresh = float(np.sum(self.adm1._Q)) if self.adm1._Q is not None else 0.0
+        q_recirculation = min(max(float(inputs.get("Q_recirculation", 0.0)), 0.0), q_liquid_in)
 
         # When dynamic volume is enabled, drive Q_out from an overflow weir
         # at V_max instead of letting the ODE enforce volume conservation.
@@ -798,6 +889,9 @@ class Digester(Component):
         )
 
         indicators = self._compute_indicators()
+        diagnostics = self.adm1.process_diagnostics(self.adm1_state)
+        vs_feed = self._vs_feed()
+        v_liq = float(self.V_liq)
         self.state["adm1_state"] = self.adm1_state
         self.state["Q_gas"] = q_gas
         self.state["Q_ch4"] = q_ch4
@@ -833,6 +927,32 @@ class Digester(Component):
             "VFA": indicators["VFA"],
             "TAC": indicators["TAC"],
             "TS": indicators["TS"],
+            "FOS_TAC": indicators["FOS_TAC"],
+            "acetic_acid": indicators["acetic_acid"],
+            "propionic_acid": indicators["propionic_acid"],
+            "butyric_acid": indicators["butyric_acid"],
+            "valeric_acid": indicators["valeric_acid"],
+            "acetic_propionic_ratio": indicators["acetic_propionic_ratio"],
+            # Loading and yield, referred to the fresh substrate fed here.
+            "OLR": vs_feed / v_liq if v_liq > 0.0 else float("nan"),
+            "CH4_yield": float(q_ch4) / (vs_feed / 1000.0) if vs_feed > 0.0 else float("nan"),
+            "CH4_productivity": float(q_ch4) / v_liq if v_liq > 0.0 else float("nan"),
+            # Biomass groups [kg COD/m³] and inhibition factors (1 = none).
+            "X_acidogens": float(sum(self.adm1_state[i] for i in (_IDX_X_SU, _IDX_X_AA, _IDX_X_FA))),
+            "X_acetogens": float(sum(self.adm1_state[i] for i in (_IDX_X_C4, _IDX_X_PRO))),
+            "X_methanogens": float(sum(self.adm1_state[i] for i in (_IDX_X_AC, _IDX_X_H2))),
+            "inhibition": diagnostics["inhibition"],
+            # Heat the conversion releases in the liquid [kW], counted by a
+            # connected HeatingSystem against its demand.
+            "P_reaction_heat": reaction_heat_kw(diagnostics["rates"], self.adm1._kinetic, self.adm1._fractions, v_liq),
+            # Liquid received from other tanks and the recirculated share of
+            # it. Temperature and solids let a HeatingSystem warm it up.
+            "Q_liquid_in": q_liquid_in,
+            "Q_recirculation": q_recirculation,
+            "recirculation_ratio": q_recirculation / q_fresh if q_fresh > 0.0 else float("nan"),
+            "T_liquid_in": t_liquid_in,
+            "TS_liquid_in": ts_liquid_in,
+            "T_out": float(self.T_ad),
             "HRT": float(hrt_new),
             "V_liq": float(self.V_liq),
             "Q_gas_to_storage_m3_per_day": float(q_gas),
@@ -847,6 +967,8 @@ class Digester(Component):
             # Total ammonia nitrogen and its ammonium share [g N/L]
             "TAN": float(self.adm1_state[_IDX_S_NH4]) * 14.0,
             "NH4_N": float(self.adm1_state[_IDX_S_NH4] - self.adm1_state[_IDX_S_NH3]) * 14.0e3,  # mg N/L
+            # Free ammonia, the inhibiting share of the TAN [mg N/L]
+            "NH3_N": float(self.adm1_state[_IDX_S_NH3]) * 14.0e3,
             # Headspace pressure including water vapour [bar]
             "pressure_bar": float(self.adm1_state[_IDX_P_TOTAL]) + float(self.adm1._p_gas_h2o),
         }

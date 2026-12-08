@@ -79,7 +79,7 @@ def main():
     print(f"  - Main fermenter:   {main_digester.V_liq:.0f} m³ liquid @ 35 °C (HRT about {hrt_main:.0f} d)")
 
     # CHP + heating. digester_id ties each heating system to its digester, so
-    # its heat demand covers the heat loss of the tank and warming the feed.
+    # its heat demand follows the heat balance of that tank.
     print("  - CHP: 500 kW_el, eta_el=40%, eta_th=45%")
     cfg.add_chp(chp_id="chp_1", P_el_nom=500.0, eta_el=0.40, eta_th=0.45)
     cfg.add_heating(
