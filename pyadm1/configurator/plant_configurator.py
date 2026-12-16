@@ -355,6 +355,7 @@ class PlantConfigurator:
         substrate_type: str = "corn_silage",
         name: str | None = None,
         feedstock: Feedstock | None = None,
+        batches: list[dict[str, Any]] | None = None,
         **storage_kwargs: Any,
     ) -> SubstrateStorage:
         """
@@ -363,6 +364,13 @@ class PlantConfigurator:
         Density, dry matter and volatile solids come from the substrate
         definition instead of the storage's typical-value table. The inventory
         is kept in tonnes of fresh matter.
+
+        A tracked storage estimates the quality of its stock over time and the
+        digester behind its feeder is fed with that quality: the degradable
+        organic matter of the substrate is lowered by what was lost in
+        storage. An unlimited storage (no ``initial_level``, no ``batches``)
+        stands for "nothing known about the stock" and delivers the analysed
+        substrate.
 
         Parameters
         ----------
@@ -385,9 +393,15 @@ class PlantConfigurator:
         name : str, optional
         feedstock : Feedstock, optional
             Falls back to the configurator's feedstock.
+        batches : list of dict, optional
+            What the operator has in store, e.g.
+            ``[{"amount": 800, "age_days": 120}]``: ``amount`` [t FM] now in
+            the storage, ``age_days`` how long it has been stored,
+            ``quality`` at delivery (default 1 = as analysed) and an optional
+            ``label``. Replaces ``initial_level``.
         **storage_kwargs
             Further :class:`SubstrateStorage` arguments (``degradation_rate``,
-            ``temperature``).
+            ``temperature``, ``withdrawal``).
         """
         index, fs = self._substrate_slot(substrate, feedstock)
         params = fs._subs[index]
@@ -402,6 +416,7 @@ class PlantConfigurator:
             density=fs._densities[index],
             dry_matter=params.TS / 10.0,  # kg/t FM -> % FM
             vs_content=(1.0 - params.fRA) * 100.0,  # % of TS
+            batches=batches,
             **storage_kwargs,
         )
         self.plant.add_component(storage)

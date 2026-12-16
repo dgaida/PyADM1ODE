@@ -16,7 +16,8 @@ storage = SubstrateStorage(
     storage_type="vertical_silo",    # See table below
     substrate_type="corn_silage",    # See table below
     capacity=1000.0,                 # Max. capacity [t or m³]
-    initial_level=800.0,             # Initial inventory
+    initial_level=800.0,             # Initial inventory; None = unlimited stock
+    batches=None,                    # Or: what is stored since when, see below
     degradation_rate=None,           # Auto-computed
     temperature=288.15,              # Storage temperature [K] (15 °C)
     name="Corn-silage storage"
@@ -45,31 +46,73 @@ storage = SubstrateStorage(
 | Solid manure | 850 | 25 | 75 | Clamp |
 | Biowaste | 1000 | 20 | 90 | Tank |
 
-### Quality Degradation
+### Quality over Time
 
-Stored quality degrades over time:
+A tracked storage holds **batches**: what was stored, how long it has been
+there and its quality. The quality of a batch is the share of its degradable
+organic matter that is still there, relative to the analysis of the substrate;
+`1` is the analysed substrate. It falls with a first-order rate:
+
+```text
+quality(age) = quality_at_delivery · exp(−degradation_rate · age)
+```
+
+The lost organic matter leaves the storage as gas, so the stock shrinks by
+that mass; water, ash and inert matter stay. With the default rate of a bunker
+silo (0.001 1/d at 15 °C) the quality is 0.97 after 30 days, 0.89 after 120
+and 0.84 after 180.
+
+What the operator knows goes into the batches:
 
 ```python
-# Quality factor at time t:
-quality(t) = quality(0) × exp(-k × t)
-
-# where:
-# k = degradation_rate [1/d]
-# t = storage_time [days]
-
-# Example: corn silage in a vertical silo
-# After 30 days: quality = 1.0 × exp(-0.0005 × 30) = 0.985 (98.5%)
-# After 90 days: quality = 1.0 × exp(-0.0005 × 90) = 0.956 (95.6%)
+storage = SubstrateStorage(
+    "silo",
+    storage_type="bunker_silo",
+    capacity=3000,
+    batches=[
+        {"amount": 400, "age_days": 300, "label": "harvest 2025"},   # t FM there now
+        {"amount": 1800, "age_days": 60, "label": "harvest 2026"},
+    ],
+    degradation_rate=None,      # estimated from storage type and temperature
+    withdrawal="fifo",          # oldest batch first; "mixed" for a stirred tank
+)
 ```
+
+- **`amount`** is what is in the storage now, **`age_days`** how long it has  
+  been stored. The quality at the start follows from the age and the rate.  
+- **`quality`** is the quality at delivery (default `1`), e.g. `0.95` for a  
+  harvest known to be poorer than the analysis.  
+- **`degradation_rate`** takes a measured loss rate; `0` is a loss-free storage.  
+- **Refills** (`refill_amount`, or `storage.add_batch(...)`) are new batches.  
+- **No information** means no `batches` and no `initial_level`: the storage is  
+  unlimited and every tonne has the analysed quality.
+
+The storage keeps what it estimated: `storage.batches` lists the batches,
+`storage.quality_history` holds level and quality over time (one entry per
+`history_interval`, default one day), and both are written with the plant
+file. `storage.expected_quality(days)` looks ahead.
+
+In a plant the quality reaches the digester, see
+[Storage, Feeder and Digester in a Plant](#storage-feeder-and-digester-in-a-plant).
+
+!!! warning "The default rates are estimates"
+    The rates per storage type are not fitted to data. Köhler et al. (2013)
+    measured dry matter losses of 9 to 12 % on average in 48 farm bunker
+    silos and suggest 8 % as a guideline. Their figure is what a whole silo
+    loses between filling and feed-out. On that basis a silo emptied evenly
+    loses, with the bunker default at 15 °C, 8 % of its dry matter when it is
+    emptied over 180 days, 12 % over 270 and 15 % over a year: within the
+    measured range for a feed-out over seven to nine months, above it for a
+    full year. A single batch loses more than the silo mean (16 % after 180
+    days). Give `degradation_rate` when the losses of a silo are known.
 
 **Temperature effect:**
 
-Temperature influences degradation (Q10 = 2):
+An estimated rate follows the storage temperature (Q10 = 2):
 
 ```python
-# Degradation increases with temperature
 T_ref = 288.15  # 15 °C reference
-k_ref = 0.0005  # baseline rate
+k_ref = 0.0005  # baseline rate of a vertical silo
 
 # At 20 °C (293.15 K):
 k_20C = k_ref × 2^((293.15-288.15)/10) = 0.0007
@@ -78,20 +121,26 @@ k_20C = k_ref × 2^((293.15-288.15)/10) = 0.0007
 k_10C = k_ref × 2^((283.15-288.15)/10) = 0.0004
 ```
 
+Sources: Köhler, B. et al. (2013), Agricultural and Food Science 22, 145-150;
+Borreani, G. et al. (2018), Journal of Dairy Science 101, 3952-3979.
+
 ### Outputs
 
 ```python
 {
     'current_level': 750.0,      # Inventory [t or m³]
     'utilization': 0.75,         # Fill level (0–1)
-    'quality_factor': 0.95,      # Quality (0–1)
+    'quality_factor': 0.95,      # Mean quality of the stock (0–1)
+    'quality_withdrawn': 0.91,   # Quality of what was drawn in this step
     'available_mass': 712.5,     # Usable mass
     'degradation_rate': 0.0005,  # Current rate
     'losses_this_step': 0.4,     # Losses [t or m³]
     'withdrawn_this_step': 15.0, # Withdrawn [t or m³]
     'is_empty': False,
     'is_full': False,
-    'storage_time': 25.5,        # Days stored
+    'storage_time': 25.5,        # Days since the last refill
+    'oldest_batch_age': 140.0,   # Age of the oldest batch [d]
+    'n_batches': 2,              # Number of batches
     'dry_matter': 35.0,          # DM [%]
     'vs_content': 95.0           # VS [% of DM]
 }
@@ -305,6 +354,13 @@ configurator.add_feeder("feeder_maize", "main", "maize_silage_milk_ripeness",
   of interest. Only the cumulative withdrawals are counted. Pass
   `initial_level` (`0.0` for an empty storage) to track the stock; then an
   empty storage stops the feeding until it is refilled via `refill_amount`.  
+- **Quality.** A tracked storage hands the quality of what the feeder drew to  
+  the digester, which lowers the degradable pools of that substrate in its
+  influent (`X_PS_*`, `X_PF_*`, `X_S_*`); acids, inerts, nitrogen and ions
+  stay as analysed. The digester reports it as `substrate_quality_fed`. With
+  an unlimited storage nothing is known about the stock and the substrate
+  counts as analysed. A quality known from elsewhere, e.g. a laboratory, is
+  set with `digester.set_substrate_quality({"maize_silage_milk_ripeness": 0.9})`.  
 - **Feeder.** `Q_setpoint` defaults to the rate configured for that substrate  
   slot on the digester. The feeder is limited by the stock of its storage, and
   the storage is drawn down by what the feeder actually doses.  

@@ -28,6 +28,8 @@ import pandas as pd
 
 from pyadm1.core.adm1 import INFLUENT_COLUMNS
 
+from .elemental import ElementalComposition, blend_compositions, elemental_composition
+
 # Default location of substrate definition files.
 _DEFAULT_DATA_DIR = Path(__file__).parent.parent.parent / "data" / "substrates"
 _DEFAULT_XML_DIR = _DEFAULT_DATA_DIR  # backwards-compatible alias
@@ -637,6 +639,21 @@ _DISINTEGRATION_POOLS = {
 _BACTERIA_SPLIT = {"X_su": 0.25, "X_aa": 0.25, "X_fa": 0.15, "X_c4": 0.20, "X_pro": 0.15}
 _METHANOGEN_SPLIT = {"X_ac": 0.80, "X_h2": 0.20}
 
+#: Influent pools a storage loss takes from: the degradable organic matter
+#: that is not yet dissolved. Acids, inerts, biomass, nitrogen and ions keep
+#: the analysed concentrations, see :meth:`Feedstock.blended_concentrations`.
+QUALITY_POOLS: tuple[str, ...] = (
+    "X_PS_ch",
+    "X_PS_pr",
+    "X_PS_li",
+    "X_PF_ch",
+    "X_PF_pr",
+    "X_PF_li",
+    "X_S_ch",
+    "X_S_pr",
+    "X_S_li",
+)
+
 #: COD per kmol of the volatile fatty acids [kgCOD/kmol].
 _VFA_COD_PER_KMOL = {"S_ac": 64.0, "S_pro": 112.0, "S_bu": 160.0, "S_va": 208.0}
 
@@ -936,10 +953,56 @@ class Feedstock:
         vs = np.array([self.vs_content(i) for i in range(len(self._subs))])
         return float(np.dot(Q_arr, vs) / q_tot)
 
-    def blended_concentrations(self, Q: float | Sequence[float]) -> dict:
-        """Volumetric-flow-weighted influent concentrations (no Q field)."""
+    def blended_concentrations(self, Q: float | Sequence[float], quality: Sequence[float] | None = None) -> dict:
+        """
+        Volumetric-flow-weighted influent concentrations (no Q field).
+
+        Parameters
+        ----------
+        Q : float or sequence of float
+            Feed rates per substrate, in the unit of ``Q_substrates``.
+        quality : sequence of float, optional
+            Quality of each substrate relative to its analysis: the share of
+            its degradable organic matter that is still there, e.g. after
+            storage losses. ``1`` (or ``None``) is the analysed substrate.
+            The factor scales the pools in :data:`QUALITY_POOLS`; acids,
+            inerts, nitrogen, ions, density and volume stay as analysed. The
+            lost matter left the storage as gas, so nothing is added
+            elsewhere, and the nitrogen of lost protein is not carried over
+            as ammonium.
+        """
         Q_arr = self._validate_Q(Q)
-        return self._blended_concentrations(Q_arr)
+        return self._blended_concentrations(Q_arr, self._validate_quality(quality))
+
+    def elemental_composition(self, index: int = 0, protein_sulphur: float = 0.0) -> ElementalComposition:
+        """
+        Elements, C/N ratio and Kjeldahl nitrogen of the i-th substrate.
+
+        See :mod:`pyadm1.substrates.elemental`; ``.buswell()`` of the result
+        gives the gas composition expected from the stoichiometry.
+
+        Parameters
+        ----------
+        index : int
+            Substrate index.
+        protein_sulphur : float
+            Sulphur of the protein [kg S/kg protein]; 0 gives no H2S.
+        """
+        return elemental_composition(self._subs[index], self._densities[index], protein_sulphur)
+
+    def blended_elemental_composition(self, Q: float | Sequence[float], protein_sulphur: float = 0.0) -> ElementalComposition:
+        """
+        Elements, C/N ratio and Kjeldahl nitrogen of a feed mix.
+
+        Parameters
+        ----------
+        Q : float or sequence of float
+            Feed rates per substrate, in the unit of ``Q_substrates``.
+        protein_sulphur : float
+            Sulphur of the protein [kg S/kg protein]; 0 gives no H2S.
+        """
+        compositions = [self.elemental_composition(i, protein_sulphur) for i in range(len(self._subs))]
+        return blend_compositions(compositions, self.mass_flows(Q))
 
     # ------------------------------------------------------------------
     # Private helpers
@@ -1053,19 +1116,36 @@ class Feedstock:
         factors = np.asarray(self._q_factors, dtype=float)
         return Q_arr * factors
 
-    def _blended_concentrations(self, Q_arr: np.ndarray) -> dict:
+    def _validate_quality(self, quality: Sequence[float] | None) -> list[float] | None:
+        """Normalise *quality* to one factor per substrate; ``None`` if every factor is 1."""
+        if quality is None:
+            return None
+        factors = [float(value) for value in quality]
+        n_subs = len(self._subs)
+        if len(factors) < n_subs:
+            factors += [1.0] * (n_subs - len(factors))
+        factors = factors[:n_subs]
+        if not all(np.isfinite(factors)) or any(value < 0.0 for value in factors):
+            raise ValueError(f"Substrate quality must be finite and not negative, got {factors}")
+        return None if all(value == 1.0 for value in factors) else factors
+
+    def _blended_concentrations(self, Q_arr: np.ndarray, quality: list[float] | None = None) -> dict:
         """Return flow-weighted blended influent concentrations from per-substrate flows *Q_arr*."""
         q_tot = float(np.sum(Q_arr))
         keys = INFLUENT_COLUMNS[:-1]  # exclude "Q"
         if q_tot <= 0.0:
             return {k: 0.0 for k in keys}
         row = {k: 0.0 for k in keys}
-        for q, conc in zip(Q_arr, self._conc_list):
+        for index, (q, conc) in enumerate(zip(Q_arr, self._conc_list)):
             if q <= 0.0:
                 continue
             w = q / q_tot
             for k in keys:
                 row[k] += conc.get(k, 0.0) * w
+            if quality is not None and quality[index] != 1.0:
+                # Take the lost share of the degradable pools out again.
+                for k in QUALITY_POOLS:
+                    row[k] -= conc.get(k, 0.0) * w * (1.0 - quality[index])
         return row
 
     @staticmethod

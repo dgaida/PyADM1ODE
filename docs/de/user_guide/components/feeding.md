@@ -16,7 +16,8 @@ storage = SubstrateStorage(
     storage_type="vertical_silo",    # Siehe Tabelle unten
     substrate_type="corn_silage",    # Siehe Tabelle unten
     capacity=1000.0,                 # Max. Kapazität [t oder m³]
-    initial_level=800.0,             # Anfangsbestand
+    initial_level=800.0,             # Anfangsbestand; None = unbegrenzter Vorrat
+    batches=None,                    # Oder: was seit wann lagert, siehe unten
     degradation_rate=None,           # Auto-berechnet
     temperature=288.15,              # Lagertemperatur [K] (15°C)
     name="Maissilagelager"
@@ -45,38 +46,87 @@ storage = SubstrateStorage(
 | Festmist | 850 | 25 | 75 | Miete |
 | Bioabfall | 1000 | 20 | 90 | Tank |
 
-### Qualitätsverschlechterung
+### Qualität über die Zeit
 
-Lagerqualität verschlechtert sich über Zeit:
+Ein Lager mit geführtem Bestand hält **Chargen**: was eingelagert wurde, wie
+lange es schon liegt und welche Qualität es hat. Die Qualität einer Charge ist
+der Anteil ihrer abbaubaren organischen Substanz, der noch vorhanden ist,
+bezogen auf die Analyse des Substrats; `1` ist das analysierte Substrat. Sie
+fällt mit einer Rate erster Ordnung:
+
+```text
+quality(Alter) = Qualität_bei_Anlieferung · exp(−degradation_rate · Alter)
+```
+
+Die verlorene organische Substanz verlässt das Lager als Gas, der Bestand
+schrumpft also um diese Masse; Wasser, Asche und inerte Substanz bleiben. Mit
+der Standardrate eines Fahrsilos (0,001 1/d bei 15 °C) beträgt die Qualität
+nach 30 Tagen 0,97, nach 120 Tagen 0,89 und nach 180 Tagen 0,84.
+
+Was der Betreiber weiß, steht in den Chargen:
 
 ```python
-# Qualitätsfaktor zum Zeitpunkt t:
-quality(t) = quality(0) × exp(-k × t)
-
-# Wobei:
-# k = degradation_rate [1/d]
-# t = storage_time [Tage]
-
-# Beispiel: Maissilage im Hochsilo
-# Nach 30 Tagen: quality = 1.0 × exp(-0.0005 × 30) = 0.985 (98.5%)
-# Nach 90 Tagen: quality = 1.0 × exp(-0.0005 × 90) = 0.956 (95.6%)
+storage = SubstrateStorage(
+    "silo",
+    storage_type="bunker_silo",
+    capacity=3000,
+    batches=[
+        {"amount": 400, "age_days": 300, "label": "Ernte 2025"},   # t FM, die jetzt da sind
+        {"amount": 1800, "age_days": 60, "label": "Ernte 2026"},
+    ],
+    degradation_rate=None,      # aus Lagertyp und Temperatur geschätzt
+    withdrawal="fifo",          # älteste Charge zuerst; "mixed" für einen gerührten Behälter
+)
 ```
+
+- **`amount`** ist, was jetzt im Lager liegt, **`age_days`**, wie lange es  
+  schon liegt. Die Qualität zu Beginn folgt aus Alter und Rate.  
+- **`quality`** ist die Qualität bei Anlieferung (Standard `1`), z. B. `0.95`  
+  für eine Ernte, die schlechter ist als die Analyse.  
+- **`degradation_rate`** nimmt eine gemessene Verlustrate; `0` ist ein  
+  verlustfreies Lager.  
+- **Nachfüllungen** (`refill_amount` oder `storage.add_batch(...)`) sind neue  
+  Chargen.  
+- **Keine Angaben** heißt keine `batches` und kein `initial_level`: Das Lager  
+  ist unbegrenzt und jede Tonne hat die analysierte Qualität.
+
+Das Lager speichert, was es geschätzt hat: `storage.batches` listet die
+Chargen, `storage.quality_history` hält Füllstand und Qualität über die Zeit
+(ein Eintrag je `history_interval`, Standard ein Tag), und beides wird mit der
+Anlagendatei geschrieben. `storage.expected_quality(days)` schaut voraus.
+
+In einer Anlage erreicht die Qualität den Fermenter, siehe
+[Lager, Dosierer und Fermenter in einer Anlage](#lager-dosierer-und-fermenter-in-einer-anlage).
+
+!!! warning "Die Standardraten sind Schätzwerte"
+    Die Raten je Lagertyp sind nicht an Daten angepasst. Köhler et al. (2013)
+    haben in 48 Praxis-Fahrsilos im Mittel 9 bis 12 % Trockenmasseverlust
+    gemessen und nennen 8 % als Richtwert. Ihre Zahl ist der Verlust eines
+    ganzen Silos zwischen Befüllen und Entnahme. Auf dieser Basis verliert ein
+    gleichmäßig geleertes Silo mit der Standardrate des Fahrsilos bei 15 °C
+    8 % seiner Trockenmasse, wenn es über 180 Tage geleert wird, 12 % über 270
+    Tage und 15 % über ein Jahr: im gemessenen Bereich bei einer Entnahme über
+    sieben bis neun Monate, darüber bei einem vollen Jahr. Eine einzelne
+    Charge verliert mehr als das Silomittel (16 % nach 180 Tagen). Gib
+    `degradation_rate` an, wenn die Verluste eines Silos bekannt sind.
 
 **Temperatureffekt:**
 
-Temperatur beeinflusst Degradation (Q10 = 2):
+Eine geschätzte Rate folgt der Lagertemperatur (Q10 = 2):
 
 ```python
-# Degradation steigt mit Temperatur
-T_ref = 288.15  # 15°C Referenz
-k_ref = 0.0005  # Basisrate
+T_ref = 288.15  # 15 °C Referenz
+k_ref = 0.0005  # Basisrate eines Hochsilos
 
-# Bei 20°C (293.15 K):
+# Bei 20 °C (293.15 K):
 k_20C = k_ref × 2^((293.15-288.15)/10) = 0.0007
 
-# Bei 10°C (283.15 K):
+# Bei 10 °C (283.15 K):
 k_10C = k_ref × 2^((283.15-288.15)/10) = 0.0004
 ```
+
+Quellen: Köhler, B. et al. (2013), Agricultural and Food Science 22, 145-150;
+Borreani, G. et al. (2018), Journal of Dairy Science 101, 3952-3979.
 
 ### Ausgaben
 
@@ -84,14 +134,17 @@ k_10C = k_ref × 2^((283.15-288.15)/10) = 0.0004
 {
     'current_level': 750.0,      # Bestand [t oder m³]
     'utilization': 0.75,         # Füllstand (0-1)
-    'quality_factor': 0.95,      # Qualität (0-1)
+    'quality_factor': 0.95,      # Mittlere Qualität des Bestands (0-1)
+    'quality_withdrawn': 0.91,   # Qualität der Entnahme in diesem Schritt
     'available_mass': 712.5,     # Nutzbare Masse
     'degradation_rate': 0.0005,  # Aktuelle Rate
     'losses_this_step': 0.4,     # Verluste [t oder m³]
     'withdrawn_this_step': 15.0, # Entnommen [t oder m³]
     'is_empty': False,
     'is_full': False,
-    'storage_time': 25.5,        # Tage gelagert
+    'storage_time': 25.5,        # Tage seit dem letzten Nachfüllen
+    'oldest_batch_age': 140.0,   # Alter der ältesten Charge [d]
+    'n_batches': 2,              # Anzahl der Chargen
     'dry_matter': 35.0,          # TM [%]
     'vs_content': 95.0           # oTS [% der TM]
 }
@@ -306,6 +359,14 @@ configurator.add_feeder("feeder_maize", "main", "maize_silage_milk_ripeness",
   `initial_level` (`0.0` für ein leeres Lager) wird der Bestand verfolgt; dann
   stoppt ein leeres Lager die Fütterung, bis über `refill_amount` nachgefüllt
   wird.  
+- **Qualität.** Ein Lager mit geführtem Bestand gibt die Qualität dessen, was  
+  der Dosierer entnommen hat, an den Fermenter weiter; dieser senkt die
+  abbaubaren Pools dieses Substrats im Zulauf (`X_PS_*`, `X_PF_*`, `X_S_*`).
+  Säuren, Inerte, Stickstoff und Ionen bleiben wie analysiert. Der Fermenter
+  gibt sie als `substrate_quality_fed` aus. Bei einem unbegrenzten Lager ist
+  über den Bestand nichts bekannt, und das Substrat gilt als analysiert. Eine
+  anderweitig bekannte Qualität, etwa aus dem Labor, setzt
+  `digester.set_substrate_quality({"maize_silage_milk_ripeness": 0.9})`.  
 - **Dosierer.** `Q_setpoint` ist standardmäßig die Rate, die am Fermenter für  
   diesen Substrat-Slot eingestellt ist. Der Dosierer ist durch den Bestand
   seines Lagers begrenzt, und das Lager wird um die tatsächlich dosierte Menge

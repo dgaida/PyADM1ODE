@@ -255,6 +255,8 @@ class BiogasPlant:
             temperature_load = 0.0
             state_load: list[float] | None = None
             feed_rates: dict[int, float] = {}
+            feed_quality_load: dict[int, float] = {}
+            feed_quality_known: set[int] = set()
             feed_storages: list[Component] = []
             for input_id in component.inputs:
                 if input_id not in self.components:
@@ -275,7 +277,17 @@ class BiogasPlant:
                 if source_type == "feeder" and component.component_type.value == "digester":
                     index = out.get("substrate_index")
                     if index is not None:
-                        feed_rates[int(index)] = feed_rates.get(int(index), 0.0) + float(out.get("Q_actual", 0.0))
+                        rate = float(out.get("Q_actual", 0.0))
+                        feed_rates[int(index)] = feed_rates.get(int(index), 0.0) + rate
+                        # Quality of what the feeder drew from a tracked
+                        # storage; a feeder without one doses the analysed
+                        # substrate.
+                        quality = out.get("substrate_quality")
+                        if quality is not None:
+                            feed_quality_known.add(int(index))
+                        feed_quality_load[int(index)] = feed_quality_load.get(int(index), 0.0) + rate * float(
+                            1.0 if quality is None else quality
+                        )
                     continue
                 conn_type = None
                 recirculated = False
@@ -326,6 +338,14 @@ class BiogasPlant:
                     if 0 <= index < len(Q_substrates):
                         Q_substrates[index] = rate
                 inputs["Q_substrates"] = Q_substrates
+                # Flow-weighted quality of the slots a tracked storage serves.
+                quality_by_slot = {
+                    index: feed_quality_load[index] / feed_rates[index]
+                    for index in feed_quality_known
+                    if feed_rates.get(index, 0.0) > 0.0
+                }
+                if quality_by_slot:
+                    inputs["substrate_quality"] = quality_by_slot
 
             # Execute component
             output = component.step(self.simulation_time, dt, inputs)
@@ -335,9 +355,21 @@ class BiogasPlant:
             # before the feeder (losses, refill), so this must not step it again.
             if feed_storages:
                 remaining = float(output.get("Q_actual", 0.0)) * dt * float(getattr(component, "flow_to_mass_factor", 1.0))
+                drawn = 0.0
+                drawn_quality = 0.0
+                tracked = False
                 for storage in feed_storages:
-                    remaining -= storage.withdraw(remaining)
+                    taken = storage.withdraw(remaining)
+                    remaining -= taken
+                    drawn += taken
+                    drawn_quality += taken * float(getattr(storage, "withdrawal_quality", 1.0))
+                    tracked = tracked or not getattr(storage, "unlimited", False)
                     results[storage.component_id] = storage.outputs_data
+                # The digester behind the feeder gets the quality of what was
+                # drawn. Without a tracked storage nothing is known about the
+                # stock and the substrate counts as analysed.
+                if tracked and drawn > 0.0:
+                    output["substrate_quality"] = drawn_quality / drawn
 
         # ========================================================================
         # PASS 2: Execute every gas storage once

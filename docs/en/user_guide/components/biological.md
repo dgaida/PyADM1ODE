@@ -220,6 +220,7 @@ reports and the control system:
 | `Q_liquid_in` | m³/d | Liquid received from other tanks: effluent of an upstream digester and recirculate |
 | `Q_recirculation` | m³/d | Recirculated share of `Q_liquid_in` |
 | `recirculation_ratio` | – | `Q_recirculation` over the volume of fresh substrate; NaN without feed |
+| `substrate_quality_fed` | – | Quality of each substrate slot relative to its analysis (1 = as analysed), from a tracked storage or `set_substrate_quality` |
 | `T_liquid_in`, `TS_liquid_in` | K, % FM | Temperature and total solids of `Q_liquid_in`; NaN when unknown |
 
 `OLR` and `CH4_yield` refer to the fresh substrate fed to this digester.

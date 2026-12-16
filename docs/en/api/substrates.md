@@ -27,3 +27,7 @@
 ::: pyadm1.substrates.feedstock.load_substrate_toml
     options:
       show_root_heading: true
+
+::: pyadm1.substrates.elemental
+    options:
+      show_root_heading: true

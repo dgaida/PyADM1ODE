@@ -46,6 +46,7 @@ from typing import Any
 import numpy as np
 
 from ..base import Component, ComponentType
+from .rheology import DEFAULT_RHEOLOGY, SludgeRheology, apparent_viscosity, impeller_shear_rate
 
 # Account for motor efficiency (typical 85-95%)
 MOTOR_EFFICIENCY = 0.9
@@ -68,6 +69,15 @@ class MixingIntensity(str, Enum):
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
+
+
+class ViscosityModel(str, Enum):
+    """How the mixer gets the viscosity of the tank content."""
+
+    #: One viscosity for every shear rate, scaled with temperature and solids.
+    NEWTONIAN = "newtonian"
+    #: Shear-thinning power-law fluid, evaluated at the impeller's shear rate.
+    POWER_LAW = "power_law"
 
 
 class Mixer(Component):
@@ -100,6 +110,12 @@ class Mixer(Component):
         >>> result = mixer.step(0, 1/24, {})
     """
 
+    # Defaults for mixers unpickled from a release without these attributes.
+    viscosity_model = ViscosityModel.NEWTONIAN
+    shear_constant = 11.0
+    rheology = DEFAULT_RHEOLOGY
+    _viscosity_given = False
+
     def __init__(
         self,
         component_id: str,
@@ -118,6 +134,9 @@ class Mixer(Component):
         fluid_viscosity: float = 0.050,
         ts_reference: float = 6.0,
         viscosity_ts_coefficient: float = 0.5,
+        viscosity_model: str = "newtonian",
+        shear_constant: float = 11.0,
+        rheology: SludgeRheology | dict[str, float] | None = None,
     ):
         """
         Initialize mixer component.
@@ -144,6 +163,21 @@ class Mixer(Component):
                 coupling off. The default 0.5 (about a factor 10 per 4.6 % TS)
                 is an order-of-magnitude value for digestate, not a fitted
                 one. TODO: source needs verification; calibrate per plant.
+            viscosity_model: ``"newtonian"`` (default) uses ``fluid_viscosity``
+                with the temperature and solids factors above, the same at
+                every speed. ``"power_law"`` treats the content as a
+                shear-thinning fluid: the viscosity is evaluated at the shear
+                rate of the impeller, ``shear_constant * N`` (Metzner & Otto
+                1957), from the total solids and temperature the digester
+                reports, see :mod:`pyadm1.components.mechanical.rheology`.
+                ``fluid_viscosity`` and ``viscosity_ts_coefficient`` are then
+                not used; ``ts_reference`` is the total solids assumed until
+                the digester reports one.
+            shear_constant: Metzner-Otto constant ``k_s`` [-] of the impeller;
+                about 10 to 13 for propellers, paddles and turbines.
+            rheology: Coefficients of the power-law model, a
+                :class:`~pyadm1.components.mechanical.rheology.SludgeRheology`
+                or a mapping of its fields; ``None`` for the defaults.
         """
         super().__init__(component_id, ComponentType.MIXER, name)
 
@@ -173,6 +207,16 @@ class Mixer(Component):
         self.viscosity_ts_coefficient = float(viscosity_ts_coefficient)  # 1/% TS
         self._fluid_temperature = 308.15  # K
         self._fluid_ts: float | None = None  # % FM
+        self.viscosity_model = ViscosityModel(str(viscosity_model).lower())
+        self.shear_constant = float(shear_constant)
+        if rheology is None:
+            self.rheology = DEFAULT_RHEOLOGY
+        elif isinstance(rheology, SludgeRheology):
+            self.rheology = rheology
+        else:
+            self.rheology = SludgeRheology(**dict(rheology))
+        # True while a step's ``fluid_viscosity`` input overrides the model.
+        self._viscosity_given = False
 
         # Operating state
         self.is_running = True
@@ -255,6 +299,9 @@ class Mixer(Component):
                 - 'power_number': Power number
                 - 'mixing_time': Mixing time [min]
                 - 'shear_rate': Average shear rate [1/s]
+                - 'fluid_viscosity': Viscosity the power is computed with [Pa·s]
+                - 'impeller_shear_rate': Shear rate at the impeller the
+                  power-law viscosity is evaluated at [1/s]
         """
         # Update fluid properties if provided. A connected digester reports
         # ``T_digester`` and ``TS``; an explicit viscosity wins over the model.
@@ -263,7 +310,8 @@ class Mixer(Component):
         if temperature is not None or ts is not None:
             self._update_fluid_properties(temperature, ts)
 
-        if "fluid_viscosity" in inputs:
+        self._viscosity_given = "fluid_viscosity" in inputs
+        if self._viscosity_given:
             self.fluid_viscosity = inputs["fluid_viscosity"]
 
         # Update operating state
@@ -333,6 +381,10 @@ class Mixer(Component):
             "power_number": float(self.power_number),
             "mixing_time": float(self.mixing_time),
             "shear_rate": float(shear_rate),
+            "fluid_viscosity": float(self.fluid_viscosity),
+            "impeller_shear_rate": float(
+                impeller_shear_rate(self.operating_speed * self.current_speed_fraction / 60.0, self.shear_constant)
+            ),
             "specific_power": float(P_running / self.tank_volume),  # kW/m³ while running
             "tip_speed": float(self._calculate_tip_speed()),  # m/s
         }
@@ -369,6 +421,14 @@ class Mixer(Component):
         # Current rotational speed
         N = self.operating_speed * self.current_speed_fraction / 60.0  # Hz (rev/s)
         D = self.impeller_diameter
+
+        # A shear-thinning content is thinner at the impeller the faster it
+        # turns; its viscosity therefore belongs to the speed of this step.
+        if self.viscosity_model == ViscosityModel.POWER_LAW and not self._viscosity_given and N > 0.0:
+            ts = self.ts_reference if self._fluid_ts is None else self._fluid_ts
+            self.fluid_viscosity = apparent_viscosity(
+                impeller_shear_rate(N, self.shear_constant), ts, self._fluid_temperature, self.rheology
+            )
 
         # Reynolds number for mixing
         # Re = ρ * N * D² / μ
@@ -554,6 +614,9 @@ class Mixer(Component):
         if ts is not None and float(ts) > 0.0:
             self._fluid_ts = float(ts)
 
+        if self.viscosity_model == ViscosityModel.POWER_LAW:
+            return  # evaluated with the speed in ``_calculate_mixing_parameters``
+
         # Viscosity temperature dependence (Arrhenius-type)
         T_0 = 308.15  # Reference temperature (35°C)
         Ea_R = 2000.0  # Activation energy / gas constant [K]
@@ -692,6 +755,9 @@ class Mixer(Component):
             "fluid_viscosity": self.viscosity_reference,
             "ts_reference": self.ts_reference,
             "viscosity_ts_coefficient": self.viscosity_ts_coefficient,
+            "viscosity_model": self.viscosity_model.value,
+            "shear_constant": self.shear_constant,
+            "rheology": self.rheology.to_dict(),
             "state": self.state,
             "inputs": self.inputs,
             "outputs": self.outputs,
@@ -725,6 +791,9 @@ class Mixer(Component):
             fluid_viscosity=config.get("fluid_viscosity", 0.050),
             ts_reference=config.get("ts_reference", 6.0),
             viscosity_ts_coefficient=config.get("viscosity_ts_coefficient", 0.5),
+            viscosity_model=config.get("viscosity_model", "newtonian"),
+            shear_constant=config.get("shear_constant", 11.0),
+            rheology=config.get("rheology"),
         )
 
         # Restore state if present

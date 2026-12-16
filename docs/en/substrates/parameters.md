@@ -344,3 +344,59 @@ Comparing the two shows how far the recorded feed deviates from the simulated
 one. The rates are in the unit of `Q_substrates` — tonnes per day with the
 default `simba_q_convention=True`, m³/d otherwise (converted through the
 substrate density).
+
+## Elemental composition and expected gas
+
+`Feedstock.elemental_composition(index)` and
+`Feedstock.blended_elemental_composition(Q)` answer what an operator asks
+about a substrate or a feed mix: the C/N ratio, the Kjeldahl nitrogen and the
+gas composition its chemistry allows. They are a plausibility check; nothing
+of it enters the simulation.
+
+```python
+fs = Feedstock(["maize_silage_milk_ripeness", "cattle_manure"])
+
+maize = fs.elemental_composition(0)
+maize.c_n_ratio                 # 41.5
+maize.tkn                       # 3.5 kg N/t FM
+maize.buswell().ch4_share       # 0.51
+
+mix = fs.blended_elemental_composition([11.4, 6.1])
+mix.c_n_ratio                   # 28.7
+mix.summary()                   # TS, VS, TOC, TKN, C/N, ThOD, CH4 share, gas volumes
+```
+
+| Substrate     | C/N  | TKN [kg N/t FM] | CH₄ share | CH₄ share, NH₃ dissolved |
+|---------------|------|-----------------|-----------|--------------------------|
+| Maize silage  | 41.5 | 3.5             | 51 %      | 52 %                     |
+| Cattle manure | 9.8  | 4.4             | 52 %      | 53 %                     |
+| Pig manure    | 7.6  | 5.0             | 53 %      | 56 %                     |
+
+The organic dry matter is taken as carbohydrates `C6H10O5`, proteins
+`C5H7O2N`, lipids `C57H104O6` and, with a van Soest analysis, lignin
+`C10.92H14.24O5.76` (the formulas of the biogas toolbox of Gaida); the
+volatile acids are added. The gas follows from the equation of Buswell &
+Mueller (1952), extended by nitrogen and sulphur (Boyle 1977):
+
+```text
+CH4 = c/2 + h/8 − o/4 − 3n/8 − s/4
+CO2 = c/2 − h/8 + o/4 + 3n/8 + s/4      NH3 = n      H2S = s
+```
+
+- **Yields are upper bounds.** The equation converts all organic matter and  
+  lets no biomass grow. For maize silage it gives 450 Nm³ CH₄/t VS against
+  the 338 of the model's `bmp_theoretical`, which leaves out the inert share
+  and counts carbohydrates as glucose. The methane *share* is what carries
+  over to a plant.  
+- **A plant measures more methane.** Ammonia stays in the liquid and binds one  
+  CO₂ each as bicarbonate (`ch4_share_dry_gas`), and more CO₂ dissolves, which
+  is not estimated.  
+- **Nitrogen.** TKN and C/N use the definition of crude protein  
+  (`N = RP / 6.25`), as a laboratory reports them; the gas uses the nitrogen
+  of the protein formula.  
+- **Sulphur** is not part of the Weender analysis. `protein_sulphur`  
+  [kg S/kg protein] adds it; with the default 0 the equation gives no H₂S.
+
+Sources: Buswell, A.M., Mueller, H.F. (1952), Industrial & Engineering
+Chemistry 44, 550-552; Boyle, W.C. (1977), in: Microbial Energy Conversion,
+Pergamon Press, 119-138.

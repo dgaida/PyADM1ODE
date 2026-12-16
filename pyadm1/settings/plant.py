@@ -27,7 +27,7 @@ from pydantic import Field, field_validator, model_validator
 
 from ..components.base import ComponentType
 from ..core.adm_params import ADMParams
-from .base import STRICT, SettingsModel
+from .base import SettingsModel
 
 if TYPE_CHECKING:  # pragma: no cover
     from ..configurator.plant_builder import BiogasPlant
@@ -38,8 +38,6 @@ if TYPE_CHECKING:  # pragma: no cover
 # ----------------------------------------------------------------------
 class SolverSettings(SettingsModel):
     """ODE solver options of one digester, see :meth:`Digester.step`."""
-
-    model_config = STRICT
 
     method: Literal["BDF", "LSODA", "Radau", "RK45", "DOP853"] = Field(
         "BDF", description="Integration method of scipy's solve_ivp; BDF suits the stiff ADM1."
@@ -63,8 +61,6 @@ class DigesterSettings(SettingsModel):
             name that is left out keeps the model default.
         solver: ODE solver options.
     """
-
-    model_config = STRICT
 
     T_ad: float = Field(313.15, ge=273.15, le=373.15, description="Operating temperature [K].")
     Q_substrates: list[float] | None = Field(
@@ -100,8 +96,6 @@ class DigesterSettings(SettingsModel):
 class ChpSettings(SettingsModel):
     """Rating of one combined heat and power unit."""
 
-    model_config = STRICT
-
     P_el_nom: float = Field(500.0, gt=0, description="Nominal electrical power [kW].")
     eta_el: float = Field(0.40, gt=0, le=1, description="Electrical efficiency [-].")
     eta_th: float = Field(0.45, ge=0, le=1, description="Thermal efficiency [-].")
@@ -127,8 +121,6 @@ class PlantSettings(SettingsModel):
         chps: Settings per CHP, keyed by component id.
         substrate_costs: Price per substrate [EUR/t FM], keyed by substrate id.
     """
-
-    model_config = STRICT
 
     T_ambient: float = Field(288.15, ge=223.15, le=333.15, description="Ambient temperature [K].")
     T_ground: float = Field(283.15, ge=253.15, le=323.15, description="Ground temperature [K].")

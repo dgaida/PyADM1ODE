@@ -14,13 +14,17 @@ from pyadm1.components.mechanical import Pump
 pump = Pump(
     component_id="pump1",
     pump_type="progressive_cavity",  # oder "centrifugal", "piston"
-    Q_nom=15.0,                      # Nenn-Durchflussrate [m³/h]
+    Q_nom=15.0,                      # Nenn-Durchflussrate [m³/d]
     pressure_head=50.0,              # Auslegungsdruck [m]
     efficiency=None,                 # Auto-berechnet wenn None
     motor_efficiency=0.90,           # Motorwirkungsgrad (0-1)
     fluid_density=1020.0,            # Fluiddichte [kg/m³]
     speed_control=True,              # Frequenzumrichter
-    name="Förderpumpe"
+    name="Förderpumpe",
+    pipe_length=None,                # Leitung hinter der Pumpe [m]; None = kein Reibungsterm
+    pipe_diameter=0.1,               # Innendurchmesser der Leitung [m]
+    pipe_roughness=0.1,              # Rohrrauheit [mm]
+    fluid_ts=6.0,                    # TS-Gehalt [% FM], wenn der Schritt keinen bekommt
 )
 ```
 
@@ -62,14 +66,20 @@ pump = Pump("pump1", Q_nom=15, pressure_head=H_required)
 ```python
 {
     'P_consumed': 8.5,           # Leistungsaufnahme [kW]
-    'Q_actual': 10.0,            # Tatsächliche Durchflussrate [m³/h]
+    'Q_actual': 10.0,            # Tatsächliche Durchflussrate [m³/d]
     'is_running': True,          # Betriebszustand
     'efficiency': 0.68,          # Aktueller Wirkungsgrad
     'pressure_actual': 48.5,     # Tatsächlicher Druck [m]
     'speed_fraction': 1.0,       # Drehzahl (0-1)
-    'specific_energy': 0.85      # Energie pro Volumen [kWh/m³]
+    'specific_energy': 0.85,     # Energie pro Volumen [kWh/m³]
+    'pressure_friction': 3.8,    # Reibungshöhe der Leitung [m]; 0 ohne Leitung
+    'pressure_total': 8.8        # Förderhöhe, mit der die Leistung gerechnet wird [m]
 }
 ```
+
+Mit einer Leitung enthalten die Ausgaben zusätzlich `pipe_velocity` [m/s],
+`pipe_reynolds`, `pipe_friction_factor`, `fluid_viscosity` [Pa·s] und
+`fluid_ts` [% FM].
 
 ### Verwendungsbeispiel
 
@@ -127,6 +137,59 @@ Wobei:
 | 10 | 50 | Exzenterschnecke | 4.5 |
 | 15 | 50 | Exzenterschnecke | 6.8 |
 | 20 | 60 | Kolbenpumpe | 10.5 |
+
+### Rohrreibung
+
+Ohne Leitungsdaten ist `pressure_head` die gesamte Förderhöhe. Mit
+`pipe_length` wird die Reibung der Leitung hinter der Pumpe in jedem Schritt
+berechnet und addiert; `pressure_head` ist dann die Förderhöhe neben der
+Reibung (Hubhöhe, Gegendruck):
+
+```python
+pump = Pump(
+    "transfer_pump",
+    Q_nom=720.0,              # 30 m³/h
+    pressure_head=5.0,        # Hubhöhe [m]
+    speed_control=False,      # läuft einen Teil der Zeit mit Nennstrom
+    pipe_length=80.0,         # [m]
+    pipe_diameter=0.1,        # Innendurchmesser [m]
+    pipe_roughness=0.1,       # [mm]; 0,05 neuer Stahl, 0,1-0,2 gebrauchter Stahl, 0,01 Kunststoff
+)
+```
+
+```text
+H_gesamt   = pressure_head + H_Reibung
+H_Reibung  = λ · L/d · v² / (2 g)                     (Darcy-Weisbach)
+λ = 64 / Re                                           (Re < 2300)
+λ = 0,25 / log10(k/(3,7 d) + 5,74 / Re^0,9)²          (Swamee & Jain 1976)
+Re = ρ · v · d / η,   η = K · ((3n+1)/(4n))ⁿ · (8v/d)ⁿ⁻¹   (Metzner & Reed 1955)
+```
+
+Die Flüssigkeit ist ein scherverdünnendes Potenzgesetz-Fluid, dessen Konsistenz
+`K` mit dem TS-Gehalt steigt und dessen Fließindex `n` fällt, siehe
+[Scherabhängige Viskosität](#scherabhangige-viskositat). Der TS-Gehalt kommt in
+dieser Reihenfolge aus: einem Eingang `TS` (z. B. dem `TS`, den ein Fermenter
+ausgibt), dem Zustand des Stroms auf einer Flüssigverbindung, dem Parameter
+`fluid_ts` (Standard 6 %). Die Temperatur kommt aus dem Strom oder aus
+`fluid_temperature`.
+
+Für die Pumpe oben mit Flüssigkeit bei 40 °C:
+
+| TS [% FM] | Reynolds | Reibungshöhe [m] | Gesamthöhe [m] |
+|-----------|----------|------------------|----------------|
+| 6         | 2084     | 1,4              | 6,4            |
+| 9         | 774      | 3,8              | 8,8            |
+| 12        | 269      | 10,9             | 15,9           |
+
+- **Strom in der Leitung.** Eine drehzahlgeregelte Pumpe fördert ihren Strom  
+  durchgehend, die Geschwindigkeit folgt also dem Tagesstrom. Eine Pumpe mit
+  fester Drehzahl fördert einen Teil der Zeit ihren Nennstrom und erfährt die
+  Reibung dieses Stroms.  
+- **Turbulente Strömung.** Die newtonsche Rohrreibungszahl wird mit der  
+  verallgemeinerten Reynolds-Zahl verwendet. Das liegt auf der sicheren Seite:
+  Ein scherverdünnendes Fluid hat bei gleicher Reynolds-Zahl weniger Reibung.  
+- **Grenzen.** Bögen, Armaturen und eine Fließgrenze sind nicht abgebildet;  
+  dickes Material oberhalb von etwa 12 % TS liegt damit außerhalb des Bereichs.
 
 ## Mixer
 
@@ -188,6 +251,52 @@ Beide sind verbunden, das Rührwerk liest also in jedem Schritt `T_digester` und
     Rührwerksleistung. Ein Step-Eingang `fluid_viscosity` überschreibt das
     Modell für diesen Schritt.
 
+### Scherabhängige Viskosität
+
+Fermenterinhalt ist scherverdünnend: Je schneller er geschert wird, desto
+dünner ist er. `viscosity_model="power_law"` ersetzt die eine Viskosität oben
+durch ein Potenzgesetz-Fluid, das bei der Scherrate des Rührorgans ausgewertet
+wird (Metzner & Otto 1957):
+
+```python
+mixer = Mixer("mix1", tank_volume=2000, viscosity_model="power_law", shear_constant=11.0)
+```
+
+```text
+η = a_T · K · (k_s · N)ⁿ⁻¹
+K = 0,05 · exp(0,45 · TS)   [Pa·sⁿ]      Konsistenzfaktor
+n = 0,67 · exp(−0,07 · TS)  [-]          Fließindex
+a_T = 1,3 · exp(−0,014 · T) [-]          T in °C
+```
+
+`N` ist die Drehzahl [1/s], `k_s` die Metzner-Otto-Konstante des Rührorgans
+(etwa 10 bis 13). TS und Temperatur kommen vom Fermenter; bis er sie meldet,
+rechnet das Rührwerk mit `ts_reference`. `fluid_viscosity` und
+`viscosity_ts_coefficient` werden in diesem Modell nicht verwendet.
+
+Scheinbare Viskosität bei 8 % TS und 40 °C:
+
+| Scherrate [1/s]   | 1    | 10   | 55   | 100   | 1000  |
+|-------------------|------|------|------|-------|-------|
+| Viskosität [Pa·s] | 1,36 | 0,33 | 0,11 | 0,079 | 0,019 |
+
+- **Halbe Drehzahl** trifft deshalb auf dickeren Inhalt, was das newtonsche  
+  Modell nicht zeigt.  
+- **Wirkung auf die Leistung.** Die Viskosität ändert die Leistung nur im  
+  Übergangsbereich (Reynolds-Zahl unter 10 000). Ein großer, langsamer
+  Propeller in einem typischen Fermenter ist turbulent und in beiden Modellen
+  an seiner installierten Leistung; kleine, schnelle Tauchmotorrührwerke und
+  dicker Inhalt sind die Fälle, in denen sich die Modelle unterscheiden.  
+- **Koeffizienten.** `K`, `n` und `a_T` sind die Korrelationen der  
+  Biogas-Toolbox von Gaida. Es sind typische Werte; echter Fermenterinhalt
+  unterscheidet sich bei gleichem TS je nach Substrat um eine Größenordnung.
+  Eigene Werte gehen als
+  `rheology={"k_ref": ..., "k_ts": ..., "n_ref": ..., "n_ts": ...}` ein.  
+- **Unter 3 % TS** wird die Viskosität zu Wasser hin interpoliert, eine  
+  Stetigkeitsannahme des Modells; eine Fließgrenze ist nicht abgebildet.
+
+Der Standard bleibt `viscosity_model="newtonian"`.
+
 ### Rührwerkstypen
 
 | Typ | Strömungsmuster | Beste Anwendung | Leistungsfaktor | Typische Drehzahl [rpm] |
@@ -237,6 +346,8 @@ mixer = Mixer(
     'power_number': 0.32,        # Dimensionslose Leistungszahl
     'mixing_time': 8.5,          # Zeit bis Homogenität [min]
     'shear_rate': 45.2,          # Durchschn. Scherrate [1/s]
+    'fluid_viscosity': 0.05,     # Viskosität, mit der die Leistung gerechnet wird [Pa·s]
+    'impeller_shear_rate': 13.0, # Scherrate am Rührorgan [1/s]
     'specific_power': 6.25,      # Leistungsdichte [kW/m³]
     'tip_speed': 2.8             # Rührblatt-Spitzengeschwindigkeit [m/s]
 }

@@ -558,6 +558,30 @@ class ADM1:
         """
         self._apply_temperature(value)
 
+    #: Quality of each substrate relative to its analysis; ``None`` for the
+    #: analysed substrates. A class-level default, so that a model unpickled
+    #: from an older release behaves as before.
+    _substrate_quality: list[float] | None = None
+
+    @property
+    def substrate_quality(self) -> list[float] | None:
+        """Quality of each substrate relative to its analysis; ``None`` for the analysed substrates."""
+        return None if self._substrate_quality is None else list(self._substrate_quality)
+
+    def set_substrate_quality(self, quality: list[float] | None) -> None:
+        """
+        Set the quality of the substrates the influent is blended from.
+
+        Args:
+            quality: One factor per substrate, the share of its degradable
+                organic matter that is still there (1 = as analysed); see
+                :meth:`pyadm1.substrates.Feedstock.blended_concentrations`.
+                ``None`` returns to the analysed substrates. It acts on the
+                feedstock blend; an influent DataFrame set by hand is not
+                changed.
+        """
+        self._substrate_quality = None if quality is None else [float(value) for value in quality]
+
     @property
     def feedstock(self):
         """Feedstock object (``None`` until one is attached)."""
@@ -827,7 +851,10 @@ class ADM1:
             row = self._influent_df.iloc[min(i, max_i)]
             self._state_input = row[keys].tolist()
         elif has_feedstock_blend:
-            blend = self._feedstock.blended_concentrations(Q)
+            if self._substrate_quality is None:
+                blend = self._feedstock.blended_concentrations(Q)
+            else:
+                blend = self._feedstock.blended_concentrations(Q, quality=self._substrate_quality)
             self._state_input = [float(blend[k]) for k in keys]
         else:
             df = self._feedstock.get_influent_dataframe(Q)

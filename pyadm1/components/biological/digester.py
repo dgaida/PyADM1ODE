@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import os
 import warnings
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 import numpy as np
@@ -217,6 +218,64 @@ class Digester(Component):
 
         self.adm1_state: list[float] = []
         self.Q_substrates: list[float] = [0.0] * 10
+
+    #: Quality of each substrate slot relative to its analysis; ``None``
+    #: for the analysed substrates. A class-level default, so that a digester
+    #: unpickled from an older release behaves as before.
+    substrate_quality: list[float] | None = None
+
+    def set_substrate_quality(self, quality: Mapping[Any, float] | Sequence[float] | None) -> None:
+        """
+        Set the quality of the substrates this digester is fed with.
+
+        The quality of a substrate is the share of its degradable organic
+        matter that is still there, relative to its analysis: 1 is the
+        analysed substrate, 0.9 a silage that lost a tenth of it in storage.
+        It lowers the degradable pools of that substrate in the influent, see
+        :meth:`pyadm1.substrates.Feedstock.blended_concentrations`. A
+        substrate storage in the feed chain sets it every step; use this
+        method when the quality is known from elsewhere, e.g. a laboratory.
+
+        Args:
+            quality: A mapping ``{substrate id or slot index: factor}`` that
+                changes only the named substrates, a sequence with one factor
+                per slot that replaces all of them, or ``None`` for the
+                analysed substrates.
+
+        Raises:
+            ValueError: For an unknown substrate, a slot outside the feed or
+                a factor that is negative or not finite.
+        """
+        n_slots = len(self.Q_substrates)
+        if quality is None:
+            factors: list[float] | None = None
+        elif isinstance(quality, Mapping):
+            factors = list(self.substrate_quality) if self.substrate_quality is not None else [1.0] * n_slots
+            factors += [1.0] * (n_slots - len(factors))
+            ids = list(getattr(self.feedstock, "substrate_ids", None) or [])
+            for key, value in quality.items():
+                if isinstance(key, str):
+                    if key not in ids:
+                        raise ValueError(f"Substrate '{key}' is not part of the feedstock {ids}.")
+                    index = ids.index(key)
+                else:
+                    index = int(key)
+                if not 0 <= index < n_slots:
+                    raise ValueError(f"Substrate slot {index} is outside the {n_slots} slots of the feed.")
+                factors[index] = float(value)
+        else:
+            values = [float(value) for value in quality]
+            if any(value != 1.0 for value in values[n_slots:]):
+                raise ValueError(f"{len(values)} quality factors for {n_slots} substrate slots.")
+            factors = (values + [1.0] * n_slots)[:n_slots]
+
+        if factors is not None:
+            if not all(np.isfinite(factors)) or any(value < 0.0 for value in factors):
+                raise ValueError(f"Substrate quality must be finite and not negative, got {factors}")
+            if all(value == 1.0 for value in factors):
+                factors = None
+        self.substrate_quality = factors
+        self.adm1.set_substrate_quality(factors)
 
     # ------------------------------------------------------------------
     # Geometry: diameter is given or estimated, every height is derived
@@ -804,6 +863,8 @@ class Digester(Component):
         """
         if "Q_substrates" in inputs:
             self.Q_substrates = inputs["Q_substrates"]
+        if inputs.get("substrate_quality") is not None:
+            self.set_substrate_quality(inputs["substrate_quality"])
 
         q_liquid_in = 0.0
         q_fresh = 0.0
@@ -961,6 +1022,10 @@ class Digester(Component):
             # overwrite the feed of any downstream digester that reads it.
             "T_digester": float(self.T_ad),
             "Q_substrates_fed": list(self.Q_substrates),
+            # Named ``..._fed`` for the same reason. 1 is the analysed substrate.
+            "substrate_quality_fed": (
+                list(self.substrate_quality) if self.substrate_quality is not None else [1.0] * len(self.Q_substrates)
+            ),
             # Signals for connected sensors.
             "CH4_fraction": float(q_ch4 / q_gas) if q_gas > 0.0 else 0.0,
             "CO2_fraction": float(q_co2 / q_gas) if q_gas > 0.0 else 0.0,
@@ -1019,6 +1084,7 @@ class Digester(Component):
             "adm1_backend": self.adm1.backend,
             "calibration_parameters": self.get_calibration_parameters(),
             "solver_options": dict(self.solver_options),
+            "substrate_quality": None if self.substrate_quality is None else list(self.substrate_quality),
             "inputs": self.inputs,
             "outputs": self.outputs,
             "state": self.state,
@@ -1058,4 +1124,6 @@ class Digester(Component):
                 digester.V_liq = V_curr
                 digester.adm1.V_liq = V_curr
                 digester.state["V_liq"] = V_curr
+        if config.get("substrate_quality") is not None:
+            digester.set_substrate_quality(config["substrate_quality"])
         return digester

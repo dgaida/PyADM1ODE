@@ -224,6 +224,7 @@ Laborberichten und der Anlagensteuerung kennt:
 | `Q_liquid_in` | m³/d | Flüssigkeit aus anderen Behältern: Ablauf eines vorgeschalteten Fermenters und Rezirkulat |
 | `Q_recirculation` | m³/d | Rezirkulierter Anteil von `Q_liquid_in` |
 | `recirculation_ratio` | – | `Q_recirculation` je Volumen frischen Substrats; NaN ohne Fütterung |
+| `substrate_quality_fed` | – | Qualität je Substrat-Slot bezogen auf die Analyse (1 = wie analysiert), aus einem Lager mit geführtem Bestand oder `set_substrate_quality` |
 | `T_liquid_in`, `TS_liquid_in` | K, % FM | Temperatur und Trockensubstanz von `Q_liquid_in`; NaN, wenn unbekannt |
 
 `OLR` und `CH4_yield` beziehen sich auf das frische Substrat, das diesem

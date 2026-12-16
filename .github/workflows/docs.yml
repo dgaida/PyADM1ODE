@@ -22,6 +22,9 @@ concurrency:
 jobs:
   docs:
     runs-on: ubuntu-latest
+    # The mermaid2 plugin fetches its library from unpkg.com without a timeout;
+    # a stalled download would otherwise hold the job for the 6-hour default.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:

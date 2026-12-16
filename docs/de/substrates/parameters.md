@@ -347,3 +347,60 @@ Der Vergleich beider zeigt, wie weit die aufgezeichnete Fütterung von der
 simulierten abweicht. Die Raten haben die Einheit von `Q_substrates` — Tonnen
 pro Tag mit dem Standard `simba_q_convention=True`, sonst m³/d (umgerechnet über
 die Substratdichte).
+
+## Elementarzusammensetzung und erwartetes Gas
+
+`Feedstock.elemental_composition(index)` und
+`Feedstock.blended_elemental_composition(Q)` beantworten, was ein Betreiber
+zu einem Substrat oder einer Futtermischung wissen will: das C/N-Verhältnis,
+den Kjeldahl-Stickstoff und die Gaszusammensetzung, die die Chemie zulässt.
+Es ist eine Plausibilitätsprüfung; nichts davon geht in die Simulation ein.
+
+```python
+fs = Feedstock(["maize_silage_milk_ripeness", "cattle_manure"])
+
+maize = fs.elemental_composition(0)
+maize.c_n_ratio                 # 41,5
+maize.tkn                       # 3,5 kg N/t FM
+maize.buswell().ch4_share       # 0,51
+
+mix = fs.blended_elemental_composition([11.4, 6.1])
+mix.c_n_ratio                   # 28,7
+mix.summary()                   # TS, oTS, TOC, TKN, C/N, ThOD, CH4-Anteil, Gasvolumen
+```
+
+| Substrat       | C/N  | TKN [kg N/t FM] | CH₄-Anteil | CH₄-Anteil, NH₃ gelöst |
+|----------------|------|-----------------|------------|------------------------|
+| Maissilage     | 41,5 | 3,5             | 51 %       | 52 %                   |
+| Rindergülle    | 9,8  | 4,4             | 52 %       | 53 %                   |
+| Schweinegülle  | 7,6  | 5,0             | 53 %       | 56 %                   |
+
+Die organische Trockensubstanz wird als Kohlenhydrate `C6H10O5`, Proteine
+`C5H7O2N`, Lipide `C57H104O6` und, mit einer Van-Soest-Analyse, Lignin
+`C10.92H14.24O5.76` angesetzt (die Formeln der Biogas-Toolbox von Gaida); die
+flüchtigen Säuren kommen hinzu. Das Gas folgt aus der Gleichung von Buswell &
+Mueller (1952), erweitert um Stickstoff und Schwefel (Boyle 1977):
+
+```text
+CH4 = c/2 + h/8 − o/4 − 3n/8 − s/4
+CO2 = c/2 − h/8 + o/4 + 3n/8 + s/4      NH3 = n      H2S = s
+```
+
+- **Die Erträge sind Obergrenzen.** Die Gleichung setzt die gesamte organische  
+  Substanz um und lässt keine Biomasse wachsen. Für Maissilage ergibt sie
+  450 Nm³ CH₄/t oTS gegenüber 338 aus `bmp_theoretical` des Modells, das den
+  inerten Anteil auslässt und Kohlenhydrate als Glukose zählt. Auf eine Anlage
+  übertragbar ist der Methan*anteil*.  
+- **Eine Anlage misst mehr Methan.** Ammoniak bleibt in der Flüssigkeit und  
+  bindet je ein CO₂ als Hydrogencarbonat (`ch4_share_dry_gas`), und weiteres
+  CO₂ löst sich, was nicht geschätzt wird.  
+- **Stickstoff.** TKN und C/N verwenden die Definition des Rohproteins  
+  (`N = RP / 6,25`), wie ein Labor sie angibt; das Gas verwendet den Stickstoff
+  der Proteinformel.  
+- **Schwefel** gehört nicht zur Weender-Analyse. `protein_sulphur`  
+  [kg S/kg Protein] ergänzt ihn; mit dem Standard 0 ergibt die Gleichung kein
+  H₂S.
+
+Quellen: Buswell, A.M., Mueller, H.F. (1952), Industrial & Engineering
+Chemistry 44, 550-552; Boyle, W.C. (1977), in: Microbial Energy Conversion,
+Pergamon Press, 119-138.

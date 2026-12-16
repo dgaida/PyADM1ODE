@@ -16,6 +16,8 @@ Power consumption is calculated based on:
 - Pump efficiency and mechanical losses
 - Fluid properties (density, viscosity)
 - Operating point on pump curve
+- Optionally the friction of the pipe behind the pump (length, diameter,
+  roughness), for the total solids and temperature of the liquid pumped
 
 References:
 - VDI 2067: Economic efficiency of building installations
@@ -42,7 +44,9 @@ from __future__ import annotations
 from enum import Enum
 from typing import Any
 
+from ...core.adm1 import calc_total_solids
 from ..base import Component, ComponentType
+from .rheology import DEFAULT_RHEOLOGY, PipeFriction, SludgeRheology, pipe_friction
 
 
 class PumpType(str, Enum):
@@ -64,7 +68,13 @@ class Pump(Component):
     Attributes:
         pump_type: Type of pump (centrifugal, progressive_cavity, piston)
         Q_nom: Nominal flow rate [m³/d]
-        pressure_head: Pressure head [m] or [bar]
+        pressure_head: Pressure head [m]. Without a pipe it is the total
+            head; with ``pipe_length`` it is the head besides the pipe
+            friction (lift, counter-pressure), and the friction is added.
+        pipe_length: Length of the pipe behind the pump [m]; ``None`` for no
+            friction term
+        pipe_diameter: Inner diameter of that pipe [m]
+        pipe_roughness: Roughness of the pipe wall [mm]
         efficiency: Pump efficiency at nominal point (0-1)
         motor_efficiency: Motor efficiency (0-1)
         fluid_density: Fluid density [kg/m³]
@@ -83,6 +93,14 @@ class Pump(Component):
         >>> result = pump.step(0, 1/24, {'Q_setpoint': 8.0})
     """
 
+    # Defaults for pumps unpickled from a release without these attributes.
+    pipe_length: float | None = None
+    pipe_diameter = 0.1
+    pipe_roughness = 0.1
+    fluid_ts = 6.0
+    fluid_temperature = 288.15
+    rheology = DEFAULT_RHEOLOGY
+
     def __init__(
         self,
         component_id: str,
@@ -94,6 +112,12 @@ class Pump(Component):
         fluid_density: float = 1020.0,
         speed_control: bool = True,
         name: str | None = None,
+        pipe_length: float | None = None,
+        pipe_diameter: float = 0.1,
+        pipe_roughness: float = 0.1,
+        fluid_ts: float = 6.0,
+        fluid_temperature: float = 288.15,
+        rheology: SludgeRheology | dict[str, float] | None = None,
     ):
         """
         Initialize pump component.
@@ -108,6 +132,26 @@ class Pump(Component):
             fluid_density: Fluid density [kg/m³]
             speed_control: Enable variable speed drive
             name: Human-readable name
+            pipe_length: Length of the pipe behind the pump [m]. ``None``
+                (default) leaves the friction out: ``pressure_head`` is then
+                the total head, as before. With a length the friction head
+                of the pipe is computed in every step and added to
+                ``pressure_head``.
+            pipe_diameter: Inner pipe diameter [m]
+            pipe_roughness: Absolute roughness of the pipe wall [mm]; about
+                0.05 for new steel, 0.1 to 0.2 for used steel, 0.01 for
+                plastic pipes
+            fluid_ts: Total solids of the liquid [% FM] used when the step
+                gets neither a ``TS`` input nor the state of the stream
+            fluid_temperature: Temperature of the liquid [K] used when the
+                step gets none
+            rheology: Coefficients of the viscosity model, a
+                :class:`~pyadm1.components.mechanical.rheology.SludgeRheology`
+                or a mapping of its fields; ``None`` for the defaults
+
+        Raises:
+            ValueError: If the pipe length is negative or the diameter or
+                roughness is not positive.
         """
         super().__init__(component_id, ComponentType.PUMP, name)
 
@@ -118,6 +162,25 @@ class Pump(Component):
         self.motor_efficiency = motor_efficiency
         self.fluid_density = fluid_density
         self.speed_control = speed_control
+
+        # Pipe behind the pump; without a length there is no friction term.
+        if pipe_length is not None and float(pipe_length) < 0.0:
+            raise ValueError(f"pipe_length must not be negative, got {pipe_length}")
+        if float(pipe_diameter) <= 0.0:
+            raise ValueError(f"pipe_diameter must be positive, got {pipe_diameter}")
+        if float(pipe_roughness) < 0.0:
+            raise ValueError(f"pipe_roughness must not be negative, got {pipe_roughness}")
+        self.pipe_length = None if pipe_length is None else float(pipe_length)
+        self.pipe_diameter = float(pipe_diameter)
+        self.pipe_roughness = float(pipe_roughness)  # mm
+        self.fluid_ts = float(fluid_ts)  # % FM
+        self.fluid_temperature = float(fluid_temperature)  # K
+        if rheology is None:
+            self.rheology = DEFAULT_RHEOLOGY
+        elif isinstance(rheology, SludgeRheology):
+            self.rheology = rheology
+        else:
+            self.rheology = SludgeRheology(**dict(rheology))
 
         # Calculate default efficiency based on pump type and size
         self.efficiency = efficiency or self._estimate_pump_efficiency()
@@ -193,8 +256,12 @@ class Pump(Component):
                   Used when the pump is connected between digesters.
                 - 'enable_pump': Enable/disable pump
                 - 'fluid_density': Fluid density [kg/m³]
-                - 'fluid_viscosity': Fluid viscosity [Pa·s]
                 - 'pressure_head': Required pressure head [m]
+                - 'TS': Total solids of the liquid [% FM], e.g. the ``TS`` a
+                  digester reports. Without it the solids are taken from
+                  'state_in', then from ``fluid_ts``. Only used with a pipe.
+                - 'T_in', 'temperature' or 'T_digester': Temperature of the
+                  liquid [K]; ``fluid_temperature`` without it
 
         Returns:
             Dict with keys:
@@ -204,6 +271,12 @@ class Pump(Component):
                 - 'efficiency': Current operating efficiency
                 - 'pressure_actual': Actual pressure head [m]
                 - 'speed_fraction': Speed as fraction of nominal
+                - 'pressure_friction': Friction head of the pipe [m]; 0
+                  without a pipe
+                - 'pressure_total': Head the power is computed with [m]
+                - 'pipe_velocity' [m/s], 'pipe_reynolds' [-],
+                  'pipe_friction_factor' [-], 'fluid_viscosity' [Pa·s] and
+                  'fluid_ts' [% FM]: only with a pipe
         """
         # Update fluid properties if provided
         if "fluid_density" in inputs:
@@ -235,6 +308,8 @@ class Pump(Component):
             self.speed_fraction = 0.0
             P_consumed = 0.0
             pressure_actual = 0.0
+            friction = self._pipe_friction(0.0, inputs)
+            pressure_total = 0.0
 
         else:
             if Q_from_connection is not None:
@@ -252,14 +327,21 @@ class Pump(Component):
 
             self.current_flow = Q_actual
 
+            # Friction of the pipe at the flow while the pump runs: a
+            # speed-controlled pump delivers the flow continuously, a
+            # fixed-speed pump delivers its nominal flow for part of the time.
+            Q_pipe = Q_actual if self.speed_control else max(Q_actual, self.Q_nom)
+            friction = self._pipe_friction(Q_pipe, inputs)
+            pressure_total = pressure_head_req + friction.head_loss
+
             # Calculate efficiency at operating point
-            self.actual_efficiency = self._calculate_efficiency_at_operating_point(Q_actual, pressure_head_req)
+            self.actual_efficiency = self._calculate_efficiency_at_operating_point(Q_actual, pressure_total)
 
             # Calculate actual pressure head (may differ from required)
             pressure_actual = self._calculate_pressure_head(Q_actual)
 
             # Calculate power consumption
-            P_consumed = self._calculate_power_consumption(Q_actual, pressure_head_req)
+            P_consumed = self._calculate_power_consumption(Q_actual, pressure_total)
 
         # Update cumulative values
         dt_hours = dt * 24.0
@@ -297,9 +379,77 @@ class Pump(Component):
             "Q_out": float(self.current_flow),
             "state_out": inputs.get("state_in", inputs.get("state_out")),
             "T_out": inputs.get("T_in"),
+            "pressure_friction": float(friction.head_loss),
+            "pressure_total": float(pressure_total),
         }
+        if self.pipe_length is not None:
+            ts, _ = self._fluid_state(inputs)
+            self.outputs_data.update(
+                {
+                    "pipe_velocity": float(friction.velocity),
+                    "pipe_reynolds": float(friction.reynolds),
+                    "pipe_friction_factor": float(friction.friction_factor),
+                    "fluid_viscosity": float(friction.viscosity),
+                    "fluid_ts": float(ts),
+                }
+            )
 
         return self.outputs_data
+
+    def _fluid_state(self, inputs: dict[str, Any]) -> tuple[float, float]:
+        """
+        Total solids and temperature of the liquid in the pipe.
+
+        Args:
+            inputs: The inputs of the step.
+
+        Returns:
+            ``(TS [% FM], temperature [K])``. An explicit ``TS`` input wins
+            over the solids of ``state_in``, which win over ``fluid_ts``.
+        """
+        ts = inputs.get("TS")
+        if ts is None and inputs.get("state_in") is not None:
+            try:
+                ts = calc_total_solids(inputs["state_in"])
+            except (IndexError, TypeError, ValueError):
+                ts = None
+        ts = self.fluid_ts if ts is None else float(ts)
+        if not ts >= 0.0:  # also catches NaN
+            ts = self.fluid_ts
+
+        temperature = None
+        for key in ("T_in", "temperature", "T_digester"):
+            if inputs.get(key) is not None:
+                temperature = float(inputs[key])
+                break
+        if temperature is None or not temperature > 0.0:
+            temperature = self.fluid_temperature
+        return ts, temperature
+
+    def _pipe_friction(self, Q: float, inputs: dict[str, Any]) -> PipeFriction:
+        """
+        Friction of the pipe behind the pump at a flow.
+
+        Args:
+            Q: Flow while the pump runs [m³/d].
+            inputs: The inputs of the step, for the solids and temperature.
+
+        Returns:
+            The friction; all zero without a pipe or without flow.
+        """
+        if self.pipe_length is None or Q <= 0.0:
+            return PipeFriction(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+        ts, temperature = self._fluid_state(inputs)
+        return pipe_friction(
+            flow=Q / 86400.0,
+            length=self.pipe_length,
+            diameter=self.pipe_diameter,
+            roughness=self.pipe_roughness / 1000.0,
+            density=self.fluid_density,
+            ts=ts,
+            temperature=temperature,
+            rheology=self.rheology,
+        )
 
     def _estimate_pump_efficiency(self) -> float:
         """
@@ -464,6 +614,12 @@ class Pump(Component):
             "motor_efficiency": self.motor_efficiency,
             "fluid_density": self.fluid_density,
             "speed_control": self.speed_control,
+            "pipe_length": self.pipe_length,
+            "pipe_diameter": self.pipe_diameter,
+            "pipe_roughness": self.pipe_roughness,
+            "fluid_ts": self.fluid_ts,
+            "fluid_temperature": self.fluid_temperature,
+            "rheology": self.rheology.to_dict(),
             "state": self.state,
             "inputs": self.inputs,
             "outputs": self.outputs,
@@ -490,6 +646,12 @@ class Pump(Component):
             fluid_density=config.get("fluid_density", 1020.0),
             speed_control=config.get("speed_control", True),
             name=config.get("name"),
+            pipe_length=config.get("pipe_length"),
+            pipe_diameter=config.get("pipe_diameter", 0.1),
+            pipe_roughness=config.get("pipe_roughness", 0.1),
+            fluid_ts=config.get("fluid_ts", 6.0),
+            fluid_temperature=config.get("fluid_temperature", 288.15),
+            rheology=config.get("rheology"),
         )
 
         # Restore state if present
