@@ -1439,6 +1439,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#elementarzusammensetzung-und-erwartetes-gas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Elementarzusammensetzung und erwartetes Gas
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2774,6 +2785,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#elementarzusammensetzung-und-erwartetes-gas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Elementarzusammensetzung und erwartetes Gas
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3542,6 +3564,84 @@ Strom (einschließlich leerem Lager oder Blockade), nicht die eingestellte Rate:
 simulierten abweicht. Die Raten haben die Einheit von <code>Q_substrates</code> — Tonnen
 pro Tag mit dem Standard <code>simba_q_convention=True</code>, sonst m³/d (umgerechnet über
 die Substratdichte).</p>
+<h2 id="elementarzusammensetzung-und-erwartetes-gas">Elementarzusammensetzung und erwartetes Gas<a class="headerlink" href="#elementarzusammensetzung-und-erwartetes-gas" title="Permanent link">&para;</a></h2>
+<p><code>Feedstock.elemental_composition(index)</code> und
+<code>Feedstock.blended_elemental_composition(Q)</code> beantworten, was ein Betreiber
+zu einem Substrat oder einer Futtermischung wissen will: das C/N-Verhältnis,
+den Kjeldahl-Stickstoff und die Gaszusammensetzung, die die Chemie zulässt.
+Es ist eine Plausibilitätsprüfung; nichts davon geht in die Simulation ein.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">fs</span> <span class="o">=</span> <span class="n">Feedstock</span><span class="p">([</span><span class="s2">"maize_silage_milk_ripeness"</span><span class="p">,</span> <span class="s2">"cattle_manure"</span><span class="p">])</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">maize</span> <span class="o">=</span> <span class="n">fs</span><span class="o">.</span><span class="n">elemental_composition</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="n">maize</span><span class="o">.</span><span class="n">c_n_ratio</span>                 <span class="c1"># 41,5</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="n">maize</span><span class="o">.</span><span class="n">tkn</span>                       <span class="c1"># 3,5 kg N/t FM</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="n">maize</span><span class="o">.</span><span class="n">buswell</span><span class="p">()</span><span class="o">.</span><span class="n">ch4_share</span>       <span class="c1"># 0,51</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="n">mix</span> <span class="o">=</span> <span class="n">fs</span><span class="o">.</span><span class="n">blended_elemental_composition</span><span class="p">([</span><span class="mf">11.4</span><span class="p">,</span> <span class="mf">6.1</span><span class="p">])</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="n">mix</span><span class="o">.</span><span class="n">c_n_ratio</span>                   <span class="c1"># 28,7</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="n">mix</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>                   <span class="c1"># TS, oTS, TOC, TKN, C/N, ThOD, CH4-Anteil, Gasvolumen</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Substrat</th>
+<th>C/N</th>
+<th>TKN [kg N/t FM]</th>
+<th>CH₄-Anteil</th>
+<th>CH₄-Anteil, NH₃ gelöst</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Maissilage</td>
+<td>41,5</td>
+<td>3,5</td>
+<td>51 %</td>
+<td>52 %</td>
+</tr>
+<tr>
+<td>Rindergülle</td>
+<td>9,8</td>
+<td>4,4</td>
+<td>52 %</td>
+<td>53 %</td>
+</tr>
+<tr>
+<td>Schweinegülle</td>
+<td>7,6</td>
+<td>5,0</td>
+<td>53 %</td>
+<td>56 %</td>
+</tr>
+</tbody>
+</table>
+<p>Die organische Trockensubstanz wird als Kohlenhydrate <code>C6H10O5</code>, Proteine
+<code>C5H7O2N</code>, Lipide <code>C57H104O6</code> und, mit einer Van-Soest-Analyse, Lignin
+<code>C10.92H14.24O5.76</code> angesetzt (die Formeln der Biogas-Toolbox von Gaida); die
+flüchtigen Säuren kommen hinzu. Das Gas folgt aus der Gleichung von Buswell &amp;
+Mueller (1952), erweitert um Stickstoff und Schwefel (Boyle 1977):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>CH4 = c/2 + h/8 − o/4 − 3n/8 − s/4
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>CO2 = c/2 − h/8 + o/4 + 3n/8 + s/4      NH3 = n      H2S = s
+</code></pre></div>
+<ul>
+<li><strong>Die Erträge sind Obergrenzen.</strong> Die Gleichung setzt die gesamte organische<br />
+  Substanz um und lässt keine Biomasse wachsen. Für Maissilage ergibt sie
+  450 Nm³ CH₄/t oTS gegenüber 338 aus <code>bmp_theoretical</code> des Modells, das den
+  inerten Anteil auslässt und Kohlenhydrate als Glukose zählt. Auf eine Anlage
+  übertragbar ist der Methan<em>anteil</em>.  </li>
+<li><strong>Eine Anlage misst mehr Methan.</strong> Ammoniak bleibt in der Flüssigkeit und<br />
+  bindet je ein CO₂ als Hydrogencarbonat (<code>ch4_share_dry_gas</code>), und weiteres
+  CO₂ löst sich, was nicht geschätzt wird.  </li>
+<li><strong>Stickstoff.</strong> TKN und C/N verwenden die Definition des Rohproteins<br />
+  (<code>N = RP / 6,25</code>), wie ein Labor sie angibt; das Gas verwendet den Stickstoff
+  der Proteinformel.  </li>
+<li><strong>Schwefel</strong> gehört nicht zur Weender-Analyse. <code>protein_sulphur</code><br />
+  [kg S/kg Protein] ergänzt ihn; mit dem Standard 0 ergibt die Gleichung kein
+  H₂S.</li>
+</ul>
+<p>Quellen: Buswell, A.M., Mueller, H.F. (1952), Industrial &amp; Engineering
+Chemistry 44, 550-552; Boyle, W.C. (1977), in: Microbial Energy Conversion,
+Pergamon Press, 119-138.</p>
 
 
 

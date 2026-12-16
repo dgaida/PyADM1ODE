@@ -1024,6 +1024,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#rohrreibung" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rohrreibung
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1057,6 +1068,17 @@
     <span class="md-ellipsis">
       
         Kopplung an einen Fermenter
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scherabhangige-viskositat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scherabhängige Viskosität
       
     </span>
   </a>
@@ -2863,6 +2885,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#rohrreibung" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rohrreibung
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2896,6 +2929,17 @@
     <span class="md-ellipsis">
       
         Kopplung an einen Fermenter
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scherabhangige-viskositat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scherabhängige Viskosität
       
     </span>
   </a>
@@ -3175,14 +3219,18 @@
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">pump</span> <span class="o">=</span> <span class="n">Pump</span><span class="p">(</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">component_id</span><span class="o">=</span><span class="s2">"pump1"</span><span class="p">,</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">pump_type</span><span class="o">=</span><span class="s2">"progressive_cavity"</span><span class="p">,</span>  <span class="c1"># oder "centrifugal", "piston"</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">Q_nom</span><span class="o">=</span><span class="mf">15.0</span><span class="p">,</span>                      <span class="c1"># Nenn-Durchflussrate [m³/h]</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">Q_nom</span><span class="o">=</span><span class="mf">15.0</span><span class="p">,</span>                      <span class="c1"># Nenn-Durchflussrate [m³/d]</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">pressure_head</span><span class="o">=</span><span class="mf">50.0</span><span class="p">,</span>              <span class="c1"># Auslegungsdruck [m]</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">efficiency</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>                 <span class="c1"># Auto-berechnet wenn None</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">motor_efficiency</span><span class="o">=</span><span class="mf">0.90</span><span class="p">,</span>           <span class="c1"># Motorwirkungsgrad (0-1)</span>
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">fluid_density</span><span class="o">=</span><span class="mf">1020.0</span><span class="p">,</span>            <span class="c1"># Fluiddichte [kg/m³]</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">speed_control</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>              <span class="c1"># Frequenzumrichter</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"Förderpumpe"</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="p">)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"Förderpumpe"</span><span class="p">,</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>    <span class="n">pipe_length</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>                <span class="c1"># Leitung hinter der Pumpe [m]; None = kein Reibungsterm</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="n">pipe_diameter</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>               <span class="c1"># Innendurchmesser der Leitung [m]</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">pipe_roughness</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>              <span class="c1"># Rohrrauheit [mm]</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">fluid_ts</span><span class="o">=</span><span class="mf">6.0</span><span class="p">,</span>                    <span class="c1"># TS-Gehalt [% FM], wenn der Schritt keinen bekommt</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="p">)</span>
 </code></pre></div>
 <h3 id="pumpentypen-vergleich">Pumpentypen-Vergleich<a class="headerlink" href="#pumpentypen-vergleich" title="Permanent link">&para;</a></h3>
 <table>
@@ -3266,14 +3314,19 @@
 <h3 id="ausgaben">Ausgaben<a class="headerlink" href="#ausgaben" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="s1">'P_consumed'</span><span class="p">:</span> <span class="mf">8.5</span><span class="p">,</span>           <span class="c1"># Leistungsaufnahme [kW]</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="s1">'Q_actual'</span><span class="p">:</span> <span class="mf">10.0</span><span class="p">,</span>            <span class="c1"># Tatsächliche Durchflussrate [m³/h]</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="s1">'Q_actual'</span><span class="p">:</span> <span class="mf">10.0</span><span class="p">,</span>            <span class="c1"># Tatsächliche Durchflussrate [m³/d]</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="s1">'is_running'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>          <span class="c1"># Betriebszustand</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="s1">'efficiency'</span><span class="p">:</span> <span class="mf">0.68</span><span class="p">,</span>          <span class="c1"># Aktueller Wirkungsgrad</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="s1">'pressure_actual'</span><span class="p">:</span> <span class="mf">48.5</span><span class="p">,</span>     <span class="c1"># Tatsächlicher Druck [m]</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="s1">'speed_fraction'</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>       <span class="c1"># Drehzahl (0-1)</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="s1">'specific_energy'</span><span class="p">:</span> <span class="mf">0.85</span>      <span class="c1"># Energie pro Volumen [kWh/m³]</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="p">}</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="s1">'specific_energy'</span><span class="p">:</span> <span class="mf">0.85</span><span class="p">,</span>     <span class="c1"># Energie pro Volumen [kWh/m³]</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="s1">'pressure_friction'</span><span class="p">:</span> <span class="mf">3.8</span><span class="p">,</span>    <span class="c1"># Reibungshöhe der Leitung [m]; 0 ohne Leitung</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="s1">'pressure_total'</span><span class="p">:</span> <span class="mf">8.8</span>        <span class="c1"># Förderhöhe, mit der die Leistung gerechnet wird [m]</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="p">}</span>
 </code></pre></div>
+<p>Mit einer Leitung enthalten die Ausgaben zusätzlich <code>pipe_velocity</code> [m/s],
+<code>pipe_reynolds</code>, <code>pipe_friction_factor</code>, <code>fluid_viscosity</code> [Pa·s] und
+<code>fluid_ts</code> [% FM].</p>
 <h3 id="verwendungsbeispiel">Verwendungsbeispiel<a class="headerlink" href="#verwendungsbeispiel" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Exzenterschneckenpumpe für Substratförderung</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">pump</span> <span class="o">=</span> <span class="n">Pump</span><span class="p">(</span>
@@ -3351,38 +3404,108 @@
 </tr>
 </tbody>
 </table>
+<h3 id="rohrreibung">Rohrreibung<a class="headerlink" href="#rohrreibung" title="Permanent link">&para;</a></h3>
+<p>Ohne Leitungsdaten ist <code>pressure_head</code> die gesamte Förderhöhe. Mit
+<code>pipe_length</code> wird die Reibung der Leitung hinter der Pumpe in jedem Schritt
+berechnet und addiert; <code>pressure_head</code> ist dann die Förderhöhe neben der
+Reibung (Hubhöhe, Gegendruck):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">pump</span> <span class="o">=</span> <span class="n">Pump</span><span class="p">(</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="s2">"transfer_pump"</span><span class="p">,</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="n">Q_nom</span><span class="o">=</span><span class="mf">720.0</span><span class="p">,</span>              <span class="c1"># 30 m³/h</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="n">pressure_head</span><span class="o">=</span><span class="mf">5.0</span><span class="p">,</span>        <span class="c1"># Hubhöhe [m]</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="n">speed_control</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>      <span class="c1"># läuft einen Teil der Zeit mit Nennstrom</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="n">pipe_length</span><span class="o">=</span><span class="mf">80.0</span><span class="p">,</span>         <span class="c1"># [m]</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="n">pipe_diameter</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>        <span class="c1"># Innendurchmesser [m]</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    <span class="n">pipe_roughness</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>       <span class="c1"># [mm]; 0,05 neuer Stahl, 0,1-0,2 gebrauchter Stahl, 0,01 Kunststoff</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>H_gesamt   = pressure_head + H_Reibung
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>H_Reibung  = λ · L/d · v² / (2 g)                     (Darcy-Weisbach)
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>λ = 64 / Re                                           (Re &lt; 2300)
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>λ = 0,25 / log10(k/(3,7 d) + 5,74 / Re^0,9)²          (Swamee &amp; Jain 1976)
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>Re = ρ · v · d / η,   η = K · ((3n+1)/(4n))ⁿ · (8v/d)ⁿ⁻¹   (Metzner &amp; Reed 1955)
+</code></pre></div>
+<p>Die Flüssigkeit ist ein scherverdünnendes Potenzgesetz-Fluid, dessen Konsistenz
+<code>K</code> mit dem TS-Gehalt steigt und dessen Fließindex <code>n</code> fällt, siehe
+<a href="#scherabhangige-viskositat">Scherabhängige Viskosität</a>. Der TS-Gehalt kommt in
+dieser Reihenfolge aus: einem Eingang <code>TS</code> (z. B. dem <code>TS</code>, den ein Fermenter
+ausgibt), dem Zustand des Stroms auf einer Flüssigverbindung, dem Parameter
+<code>fluid_ts</code> (Standard 6 %). Die Temperatur kommt aus dem Strom oder aus
+<code>fluid_temperature</code>.</p>
+<p>Für die Pumpe oben mit Flüssigkeit bei 40 °C:</p>
+<table>
+<thead>
+<tr>
+<th>TS [% FM]</th>
+<th>Reynolds</th>
+<th>Reibungshöhe [m]</th>
+<th>Gesamthöhe [m]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6</td>
+<td>2084</td>
+<td>1,4</td>
+<td>6,4</td>
+</tr>
+<tr>
+<td>9</td>
+<td>774</td>
+<td>3,8</td>
+<td>8,8</td>
+</tr>
+<tr>
+<td>12</td>
+<td>269</td>
+<td>10,9</td>
+<td>15,9</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Strom in der Leitung.</strong> Eine drehzahlgeregelte Pumpe fördert ihren Strom<br />
+  durchgehend, die Geschwindigkeit folgt also dem Tagesstrom. Eine Pumpe mit
+  fester Drehzahl fördert einen Teil der Zeit ihren Nennstrom und erfährt die
+  Reibung dieses Stroms.  </li>
+<li><strong>Turbulente Strömung.</strong> Die newtonsche Rohrreibungszahl wird mit der<br />
+  verallgemeinerten Reynolds-Zahl verwendet. Das liegt auf der sicheren Seite:
+  Ein scherverdünnendes Fluid hat bei gleicher Reynolds-Zahl weniger Reibung.  </li>
+<li><strong>Grenzen.</strong> Bögen, Armaturen und eine Fließgrenze sind nicht abgebildet;<br />
+  dickes Material oberhalb von etwa 12 % TS liegt damit außerhalb des Bereichs.</li>
+</ul>
 <h2 id="mixer">Mixer<a class="headerlink" href="#mixer" title="Permanent link">&para;</a></h2>
 <p>Rührwerke und Agitatoren zur Aufrechterhaltung der Homogenität in anaeroben Fermentern.</p>
 <h3 id="parameter_1">Parameter<a class="headerlink" href="#parameter_1" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyadm1.components.mechanical</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mixer</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">mixer</span> <span class="o">=</span> <span class="n">Mixer</span><span class="p">(</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    <span class="n">component_id</span><span class="o">=</span><span class="s2">"mix1"</span><span class="p">,</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="n">mixer_type</span><span class="o">=</span><span class="s2">"propeller"</span><span class="p">,</span>          <span class="c1"># oder "paddle", "jet"</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="n">tank_volume</span><span class="o">=</span><span class="mf">2000.0</span><span class="p">,</span>              <span class="c1"># Tankvolumen [m³]</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="n">tank_diameter</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>              <span class="c1"># Auto-berechnet wenn None</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    <span class="n">mixing_intensity</span><span class="o">=</span><span class="s2">"medium"</span><span class="p">,</span>       <span class="c1"># "low", "medium", "high"</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    <span class="n">power_installed</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>            <span class="c1"># Auto-berechnet wenn None</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    <span class="n">intermittent</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>               <span class="c1"># Intermittierender Betrieb</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    <span class="n">on_time_fraction</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span>           <span class="c1"># 25% Einschaltzeit</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"Hauptrührwerk"</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyadm1.components.mechanical</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mixer</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">mixer</span> <span class="o">=</span> <span class="n">Mixer</span><span class="p">(</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="n">component_id</span><span class="o">=</span><span class="s2">"mix1"</span><span class="p">,</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="n">mixer_type</span><span class="o">=</span><span class="s2">"propeller"</span><span class="p">,</span>          <span class="c1"># oder "paddle", "jet"</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    <span class="n">tank_volume</span><span class="o">=</span><span class="mf">2000.0</span><span class="p">,</span>              <span class="c1"># Tankvolumen [m³]</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    <span class="n">tank_diameter</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>              <span class="c1"># Auto-berechnet wenn None</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="n">mixing_intensity</span><span class="o">=</span><span class="s2">"medium"</span><span class="p">,</span>       <span class="c1"># "low", "medium", "high"</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    <span class="n">power_installed</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>            <span class="c1"># Auto-berechnet wenn None</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    <span class="n">intermittent</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>               <span class="c1"># Intermittierender Betrieb</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    <span class="n">on_time_fraction</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span>           <span class="c1"># 25% Einschaltzeit</span>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"Hauptrührwerk"</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="p">)</span>
 </code></pre></div>
 <h3 id="kopplung-an-einen-fermenter">Kopplung an einen Fermenter<a class="headerlink" href="#kopplung-an-einen-fermenter" title="Permanent link">&para;</a></h3>
 <p><code>PlantConfigurator.add_mixer</code> baut ein Rührwerk in einen Fermenter ein und
 übernimmt dessen Behältergeometrie, statt sie ein zweites Mal zu schätzen:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">configurator</span><span class="o">.</span><span class="n">add_digester</span><span class="p">(</span><span class="s2">"main_digester"</span><span class="p">,</span> <span class="n">V_liq</span><span class="o">=</span><span class="mf">3000.0</span><span class="p">,</span> <span class="n">V_gas</span><span class="o">=</span><span class="mf">175.0</span><span class="p">,</span> <span class="n">diameter</span><span class="o">=</span><span class="mf">20.0</span><span class="p">)</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">mixer</span> <span class="o">=</span> <span class="n">configurator</span><span class="o">.</span><span class="n">add_mixer</span><span class="p">(</span><span class="s2">"mixer_main"</span><span class="p">,</span> <span class="s2">"main_digester"</span><span class="p">,</span> <span class="n">mixer_type</span><span class="o">=</span><span class="s2">"propeller"</span><span class="p">,</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>                               <span class="n">power_installed</span><span class="o">=</span><span class="mf">15.0</span><span class="p">)</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># tank_volume = V_liq, tank_diameter = digester.diameter,</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># tank_height = digester.liquid_height</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">configurator</span><span class="o">.</span><span class="n">add_digester</span><span class="p">(</span><span class="s2">"main_digester"</span><span class="p">,</span> <span class="n">V_liq</span><span class="o">=</span><span class="mf">3000.0</span><span class="p">,</span> <span class="n">V_gas</span><span class="o">=</span><span class="mf">175.0</span><span class="p">,</span> <span class="n">diameter</span><span class="o">=</span><span class="mf">20.0</span><span class="p">)</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">mixer</span> <span class="o">=</span> <span class="n">configurator</span><span class="o">.</span><span class="n">add_mixer</span><span class="p">(</span><span class="s2">"mixer_main"</span><span class="p">,</span> <span class="s2">"main_digester"</span><span class="p">,</span> <span class="n">mixer_type</span><span class="o">=</span><span class="s2">"propeller"</span><span class="p">,</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>                               <span class="n">power_installed</span><span class="o">=</span><span class="mf">15.0</span><span class="p">)</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># tank_volume = V_liq, tank_diameter = digester.diameter,</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="c1"># tank_height = digester.liquid_height</span>
 </code></pre></div>
 <p>Ein einzeln erzeugtes Rührwerk nimmt einen hohen Behälter an (<code>H = 1.5 * D</code>);
 für 3000 m³ sind das 13,7 m Durchmesser, wo ein realer landwirtschaftlicher
 Fermenter etwa 20 m hat.</p>
 <p>Beide sind verbunden, das Rührwerk liest also in jedem Schritt <code>T_digester</code> und
 <code>TS</code> des Fermenters und aktualisiert seine scheinbare Viskosität:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>μ = fluid_viscosity · exp(Ea/R · (1/T − 1/T₀)) · exp(b · (TS − ts_reference))
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>μ = fluid_viscosity · exp(Ea/R · (1/T − 1/T₀)) · exp(b · (TS − ts_reference))
 </code></pre></div>
 <table>
 <thead>
@@ -3423,6 +3546,62 @@ Substraten; kalibriere ihn gegen gemessene Viskosität oder gemessene
 Rührwerksleistung. Ein Step-Eingang <code>fluid_viscosity</code> überschreibt das
 Modell für diesen Schritt.</p>
 </div>
+<h3 id="scherabhangige-viskositat">Scherabhängige Viskosität<a class="headerlink" href="#scherabhangige-viskositat" title="Permanent link">&para;</a></h3>
+<p>Fermenterinhalt ist scherverdünnend: Je schneller er geschert wird, desto
+dünner ist er. <code>viscosity_model="power_law"</code> ersetzt die eine Viskosität oben
+durch ein Potenzgesetz-Fluid, das bei der Scherrate des Rührorgans ausgewertet
+wird (Metzner &amp; Otto 1957):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">mixer</span> <span class="o">=</span> <span class="n">Mixer</span><span class="p">(</span><span class="s2">"mix1"</span><span class="p">,</span> <span class="n">tank_volume</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">viscosity_model</span><span class="o">=</span><span class="s2">"power_law"</span><span class="p">,</span> <span class="n">shear_constant</span><span class="o">=</span><span class="mf">11.0</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>η = a_T · K · (k_s · N)ⁿ⁻¹
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>K = 0,05 · exp(0,45 · TS)   [Pa·sⁿ]      Konsistenzfaktor
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>n = 0,67 · exp(−0,07 · TS)  [-]          Fließindex
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>a_T = 1,3 · exp(−0,014 · T) [-]          T in °C
+</code></pre></div>
+<p><code>N</code> ist die Drehzahl [1/s], <code>k_s</code> die Metzner-Otto-Konstante des Rührorgans
+(etwa 10 bis 13). TS und Temperatur kommen vom Fermenter; bis er sie meldet,
+rechnet das Rührwerk mit <code>ts_reference</code>. <code>fluid_viscosity</code> und
+<code>viscosity_ts_coefficient</code> werden in diesem Modell nicht verwendet.</p>
+<p>Scheinbare Viskosität bei 8 % TS und 40 °C:</p>
+<table>
+<thead>
+<tr>
+<th>Scherrate [1/s]</th>
+<th>1</th>
+<th>10</th>
+<th>55</th>
+<th>100</th>
+<th>1000</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Viskosität [Pa·s]</td>
+<td>1,36</td>
+<td>0,33</td>
+<td>0,11</td>
+<td>0,079</td>
+<td>0,019</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Halbe Drehzahl</strong> trifft deshalb auf dickeren Inhalt, was das newtonsche<br />
+  Modell nicht zeigt.  </li>
+<li><strong>Wirkung auf die Leistung.</strong> Die Viskosität ändert die Leistung nur im<br />
+  Übergangsbereich (Reynolds-Zahl unter 10 000). Ein großer, langsamer
+  Propeller in einem typischen Fermenter ist turbulent und in beiden Modellen
+  an seiner installierten Leistung; kleine, schnelle Tauchmotorrührwerke und
+  dicker Inhalt sind die Fälle, in denen sich die Modelle unterscheiden.  </li>
+<li><strong>Koeffizienten.</strong> <code>K</code>, <code>n</code> und <code>a_T</code> sind die Korrelationen der<br />
+  Biogas-Toolbox von Gaida. Es sind typische Werte; echter Fermenterinhalt
+  unterscheidet sich bei gleichem TS je nach Substrat um eine Größenordnung.
+  Eigene Werte gehen als
+  <code>rheology={"k_ref": ..., "k_ts": ..., "n_ref": ..., "n_ts": ...}</code> ein.  </li>
+<li><strong>Unter 3 % TS</strong> wird die Viskosität zu Wasser hin interpoliert, eine<br />
+  Stetigkeitsannahme des Modells; eine Fließgrenze ist nicht abgebildet.</li>
+</ul>
+<p>Der Standard bleibt <code>viscosity_model="newtonian"</code>.</p>
 <h3 id="ruhrwerkstypen">Rührwerkstypen<a class="headerlink" href="#ruhrwerkstypen" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -3490,86 +3669,88 @@ Modell für diesen Schritt.</p>
 </tbody>
 </table>
 <h3 id="dimensionierungsbeispiel">Dimensionierungsbeispiel<a class="headerlink" href="#dimensionierungsbeispiel" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Für 2000 m³ Fermenter mit mittlerer Intensität</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">tank_volume</span> <span class="o">=</span> <span class="mi">2000</span>  <span class="c1"># m³</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">specific_power</span> <span class="o">=</span> <span class="mi">5</span>  <span class="c1"># W/m³ für mittlere Intensität</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">P_required</span> <span class="o">=</span> <span class="p">(</span><span class="n">tank_volume</span> <span class="o">*</span> <span class="n">specific_power</span><span class="p">)</span> <span class="o">/</span> <span class="mi">1000</span>  <span class="c1"># kW</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="n">P_required</span> <span class="o">*=</span> <span class="mf">1.2</span>  <span class="c1"># Sicherheitsfaktor für faserreiches Material</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># = 12 kW</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="n">mixer</span> <span class="o">=</span> <span class="n">Mixer</span><span class="p">(</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>    <span class="s2">"mix1"</span><span class="p">,</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>    <span class="n">tank_volume</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>    <span class="n">mixing_intensity</span><span class="o">=</span><span class="s2">"medium"</span><span class="p">,</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>    <span class="n">power_installed</span><span class="o">=</span><span class="mi">15</span>  <span class="c1"># Auf Standardgröße aufrunden</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Für 2000 m³ Fermenter mit mittlerer Intensität</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="n">tank_volume</span> <span class="o">=</span> <span class="mi">2000</span>  <span class="c1"># m³</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="n">specific_power</span> <span class="o">=</span> <span class="mi">5</span>  <span class="c1"># W/m³ für mittlere Intensität</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="n">P_required</span> <span class="o">=</span> <span class="p">(</span><span class="n">tank_volume</span> <span class="o">*</span> <span class="n">specific_power</span><span class="p">)</span> <span class="o">/</span> <span class="mi">1000</span>  <span class="c1"># kW</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="n">P_required</span> <span class="o">*=</span> <span class="mf">1.2</span>  <span class="c1"># Sicherheitsfaktor für faserreiches Material</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># = 12 kW</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="n">mixer</span> <span class="o">=</span> <span class="n">Mixer</span><span class="p">(</span>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>    <span class="s2">"mix1"</span><span class="p">,</span>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>    <span class="n">tank_volume</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span>
+<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>    <span class="n">mixing_intensity</span><span class="o">=</span><span class="s2">"medium"</span><span class="p">,</span>
+<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>    <span class="n">power_installed</span><span class="o">=</span><span class="mi">15</span>  <span class="c1"># Auf Standardgröße aufrunden</span>
+<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="p">)</span>
 </code></pre></div>
 <h3 id="ausgaben_1">Ausgaben<a class="headerlink" href="#ausgaben_1" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="p">{</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    <span class="s1">'P_consumed'</span><span class="p">:</span> <span class="mf">3.1</span><span class="p">,</span>           <span class="c1"># Mittlere Leistung über diesen Schritt [kW]</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>    <span class="s1">'P_running'</span><span class="p">:</span> <span class="mf">12.5</span><span class="p">,</span>           <span class="c1"># Leistung, während das Rührwerk läuft [kW]</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>    <span class="s1">'P_average'</span><span class="p">:</span> <span class="mf">3.1</span><span class="p">,</span>            <span class="c1"># Langzeitmittel [kW]</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>    <span class="s1">'P_dissipated'</span><span class="p">:</span> <span class="mf">2.8</span><span class="p">,</span>         <span class="c1"># Wellenleistung, endet als Wärme im Behälter [kW]</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>    <span class="s1">'is_running'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>          <span class="c1"># Lief in diesem Schritt</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>    <span class="s1">'mixing_quality'</span><span class="p">:</span> <span class="mf">0.85</span><span class="p">,</span>      <span class="c1"># Qualitätsindex (0-1)</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>    <span class="s1">'reynolds_number'</span><span class="p">:</span> <span class="mi">15000</span><span class="p">,</span>    <span class="c1"># Strömungsregime-Indikator</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>    <span class="s1">'power_number'</span><span class="p">:</span> <span class="mf">0.32</span><span class="p">,</span>        <span class="c1"># Dimensionslose Leistungszahl</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>    <span class="s1">'mixing_time'</span><span class="p">:</span> <span class="mf">8.5</span><span class="p">,</span>          <span class="c1"># Zeit bis Homogenität [min]</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>    <span class="s1">'shear_rate'</span><span class="p">:</span> <span class="mf">45.2</span><span class="p">,</span>          <span class="c1"># Durchschn. Scherrate [1/s]</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>    <span class="s1">'specific_power'</span><span class="p">:</span> <span class="mf">6.25</span><span class="p">,</span>      <span class="c1"># Leistungsdichte [kW/m³]</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>    <span class="s1">'tip_speed'</span><span class="p">:</span> <span class="mf">2.8</span>             <span class="c1"># Rührblatt-Spitzengeschwindigkeit [m/s]</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="p">{</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>    <span class="s1">'P_consumed'</span><span class="p">:</span> <span class="mf">3.1</span><span class="p">,</span>           <span class="c1"># Mittlere Leistung über diesen Schritt [kW]</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>    <span class="s1">'P_running'</span><span class="p">:</span> <span class="mf">12.5</span><span class="p">,</span>           <span class="c1"># Leistung, während das Rührwerk läuft [kW]</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>    <span class="s1">'P_average'</span><span class="p">:</span> <span class="mf">3.1</span><span class="p">,</span>            <span class="c1"># Langzeitmittel [kW]</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>    <span class="s1">'P_dissipated'</span><span class="p">:</span> <span class="mf">2.8</span><span class="p">,</span>         <span class="c1"># Wellenleistung, endet als Wärme im Behälter [kW]</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>    <span class="s1">'is_running'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>          <span class="c1"># Lief in diesem Schritt</span>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>    <span class="s1">'mixing_quality'</span><span class="p">:</span> <span class="mf">0.85</span><span class="p">,</span>      <span class="c1"># Qualitätsindex (0-1)</span>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>    <span class="s1">'reynolds_number'</span><span class="p">:</span> <span class="mi">15000</span><span class="p">,</span>    <span class="c1"># Strömungsregime-Indikator</span>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>    <span class="s1">'power_number'</span><span class="p">:</span> <span class="mf">0.32</span><span class="p">,</span>        <span class="c1"># Dimensionslose Leistungszahl</span>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>    <span class="s1">'mixing_time'</span><span class="p">:</span> <span class="mf">8.5</span><span class="p">,</span>          <span class="c1"># Zeit bis Homogenität [min]</span>
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>    <span class="s1">'shear_rate'</span><span class="p">:</span> <span class="mf">45.2</span><span class="p">,</span>          <span class="c1"># Durchschn. Scherrate [1/s]</span>
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>    <span class="s1">'fluid_viscosity'</span><span class="p">:</span> <span class="mf">0.05</span><span class="p">,</span>     <span class="c1"># Viskosität, mit der die Leistung gerechnet wird [Pa·s]</span>
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>    <span class="s1">'impeller_shear_rate'</span><span class="p">:</span> <span class="mf">13.0</span><span class="p">,</span> <span class="c1"># Scherrate am Rührorgan [1/s]</span>
+<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>    <span class="s1">'specific_power'</span><span class="p">:</span> <span class="mf">6.25</span><span class="p">,</span>      <span class="c1"># Leistungsdichte [kW/m³]</span>
+<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>    <span class="s1">'tip_speed'</span><span class="p">:</span> <span class="mf">2.8</span>             <span class="c1"># Rührblatt-Spitzengeschwindigkeit [m/s]</span>
+<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a><span class="p">}</span>
 </code></pre></div>
 <h3 id="verwendungsbeispiel_1">Verwendungsbeispiel<a class="headerlink" href="#verwendungsbeispiel_1" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Propellerrührwerk mittlerer Intensität</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">mixer</span> <span class="o">=</span> <span class="n">Mixer</span><span class="p">(</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>    <span class="n">component_id</span><span class="o">=</span><span class="s2">"mix1"</span><span class="p">,</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>    <span class="n">mixer_type</span><span class="o">=</span><span class="s2">"propeller"</span><span class="p">,</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>    <span class="n">tank_volume</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>    <span class="n">mixing_intensity</span><span class="o">=</span><span class="s2">"medium"</span><span class="p">,</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>    <span class="n">intermittent</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>    <span class="n">on_time_fraction</span><span class="o">=</span><span class="mf">0.25</span>  <span class="c1"># 6 Stunden pro Tag</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="p">)</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="n">mixer</span><span class="o">.</span><span class="n">initialize</span><span class="p">()</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="n">result</span> <span class="o">=</span> <span class="n">mixer</span><span class="o">.</span><span class="n">step</span><span class="p">(</span>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>    <span class="n">t</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>    <span class="n">dt</span><span class="o">=</span><span class="mi">1</span><span class="o">/</span><span class="mi">24</span><span class="p">,</span>
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>    <span class="n">inputs</span><span class="o">=</span><span class="p">{</span>
-<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>        <span class="s1">'enable_mixing'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a>        <span class="s1">'speed_setpoint'</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
-<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a>        <span class="s1">'fluid_viscosity'</span><span class="p">:</span> <span class="mf">0.05</span>  <span class="c1"># Pa·s</span>
-<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a>    <span class="p">}</span>
-<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="p">)</span>
-<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a>
-<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Leistung: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'P_consumed'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> kW"</span><span class="p">)</span>
-<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Durchschn. Leistung: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'P_average'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> kW"</span><span class="p">)</span>
-<a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mischqualität: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'mixing_quality'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-10-26" name="__codelineno-10-26" href="#__codelineno-10-26"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mischzeit: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'mixing_time'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> min"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Propellerrührwerk mittlerer Intensität</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="n">mixer</span> <span class="o">=</span> <span class="n">Mixer</span><span class="p">(</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>    <span class="n">component_id</span><span class="o">=</span><span class="s2">"mix1"</span><span class="p">,</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>    <span class="n">mixer_type</span><span class="o">=</span><span class="s2">"propeller"</span><span class="p">,</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>    <span class="n">tank_volume</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>    <span class="n">mixing_intensity</span><span class="o">=</span><span class="s2">"medium"</span><span class="p">,</span>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>    <span class="n">intermittent</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>    <span class="n">on_time_fraction</span><span class="o">=</span><span class="mf">0.25</span>  <span class="c1"># 6 Stunden pro Tag</span>
+<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="p">)</span>
+<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>
+<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="n">mixer</span><span class="o">.</span><span class="n">initialize</span><span class="p">()</span>
+<a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>
+<a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a><span class="n">result</span> <span class="o">=</span> <span class="n">mixer</span><span class="o">.</span><span class="n">step</span><span class="p">(</span>
+<a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>    <span class="n">t</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+<a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>    <span class="n">dt</span><span class="o">=</span><span class="mi">1</span><span class="o">/</span><span class="mi">24</span><span class="p">,</span>
+<a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>    <span class="n">inputs</span><span class="o">=</span><span class="p">{</span>
+<a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>        <span class="s1">'enable_mixing'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>        <span class="s1">'speed_setpoint'</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
+<a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>        <span class="s1">'fluid_viscosity'</span><span class="p">:</span> <span class="mf">0.05</span>  <span class="c1"># Pa·s</span>
+<a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>    <span class="p">}</span>
+<a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a><span class="p">)</span>
+<a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a>
+<a id="__codelineno-14-23" name="__codelineno-14-23" href="#__codelineno-14-23"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Leistung: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'P_consumed'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> kW"</span><span class="p">)</span>
+<a id="__codelineno-14-24" name="__codelineno-14-24" href="#__codelineno-14-24"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Durchschn. Leistung: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'P_average'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> kW"</span><span class="p">)</span>
+<a id="__codelineno-14-25" name="__codelineno-14-25" href="#__codelineno-14-25"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mischqualität: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'mixing_quality'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-14-26" name="__codelineno-14-26" href="#__codelineno-14-26"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mischzeit: </span><span class="si">{</span><span class="n">result</span><span class="p">[</span><span class="s1">'mixing_time'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> min"</span><span class="p">)</span>
 </code></pre></div>
 <h3 id="intermittierender-betrieb">Intermittierender Betrieb<a class="headerlink" href="#intermittierender-betrieb" title="Permanent link">&para;</a></h3>
 <p>Intermittierende Mischung reduziert Energieverbrauch:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Vergleich kontinuierlich vs. intermittierend</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="c1"># Kontinuierlich: 15 kW × 24 h = 360 kWh/Tag</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># Intermittierend (25%): 15 kW × 6 h = 90 kWh/Tag</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Einsparung: 270 kWh/Tag (75%)</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="n">mixer_continuous</span> <span class="o">=</span> <span class="n">Mixer</span><span class="p">(</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>    <span class="s2">"mix_cont"</span><span class="p">,</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>    <span class="n">tank_volume</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>    <span class="n">intermittent</span><span class="o">=</span><span class="kc">False</span>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="p">)</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="n">mixer_intermittent</span> <span class="o">=</span> <span class="n">Mixer</span><span class="p">(</span>
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>    <span class="s2">"mix_int"</span><span class="p">,</span>
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>    <span class="n">tank_volume</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span>
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>    <span class="n">intermittent</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>    <span class="n">on_time_fraction</span><span class="o">=</span><span class="mf">0.25</span>
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a><span class="p">)</span>
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a><span class="c1"># Beide erreichen ähnliche Mischqualität</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Vergleich kontinuierlich vs. intermittierend</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="c1"># Kontinuierlich: 15 kW × 24 h = 360 kWh/Tag</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="c1"># Intermittierend (25%): 15 kW × 6 h = 90 kWh/Tag</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1"># Einsparung: 270 kWh/Tag (75%)</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="n">mixer_continuous</span> <span class="o">=</span> <span class="n">Mixer</span><span class="p">(</span>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>    <span class="s2">"mix_cont"</span><span class="p">,</span>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>    <span class="n">tank_volume</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span>
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>    <span class="n">intermittent</span><span class="o">=</span><span class="kc">False</span>
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="p">)</span>
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>
+<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a><span class="n">mixer_intermittent</span> <span class="o">=</span> <span class="n">Mixer</span><span class="p">(</span>
+<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>    <span class="s2">"mix_int"</span><span class="p">,</span>
+<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>    <span class="n">tank_volume</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span>
+<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>    <span class="n">intermittent</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>    <span class="n">on_time_fraction</span><span class="o">=</span><span class="mf">0.25</span>
+<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a><span class="p">)</span>
+<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a>
+<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a><span class="c1"># Beide erreichen ähnliche Mischqualität</span>
 </code></pre></div>
 <p><strong>Empfohlene Einschaltzeiten:</strong></p>
 <table>
@@ -3610,29 +3791,29 @@ Modell für diesen Schritt.</p>
 </table>
 <h3 id="mischleistungsberechnung">Mischleistungsberechnung<a class="headerlink" href="#mischleistungsberechnung" title="Permanent link">&para;</a></h3>
 <p>Rührwerke berechnen Leistung basierend auf Leistungszahl-Korrelation:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Mechanische Leistung aus Leistungszahl-Korrelation</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># P = Np * ρ * N³ * D⁵</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="n">N</span> <span class="o">=</span> <span class="n">operating_speed</span> <span class="o">/</span> <span class="mf">60.0</span>  <span class="c1"># Hz (Umdrehungen/s)</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="n">D</span> <span class="o">=</span> <span class="n">impeller_diameter</span>       <span class="c1"># m</span>
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="n">P_mech</span> <span class="o">=</span> <span class="n">power_number</span> <span class="o">*</span> <span class="n">fluid_density</span> <span class="o">*</span> <span class="n">N</span><span class="o">**</span><span class="mi">3</span> <span class="o">*</span> <span class="n">D</span><span class="o">**</span><span class="mi">5</span> <span class="o">/</span> <span class="mf">1000.0</span>  <span class="c1"># kW</span>
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="c1"># Berücksichtige Motorwirkungsgrad (typisch 85-95%)</span>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="n">motor_efficiency</span> <span class="o">=</span> <span class="mf">0.90</span>
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="n">P_electrical</span> <span class="o">=</span> <span class="n">P_mech</span> <span class="o">/</span> <span class="n">motor_efficiency</span>
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="c1"># Limitiere auf installierte Leistung</span>
-<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="n">P_actual</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">P_electrical</span><span class="p">,</span> <span class="n">power_installed</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Mechanische Leistung aus Leistungszahl-Korrelation</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="c1"># P = Np * ρ * N³ * D⁵</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="n">N</span> <span class="o">=</span> <span class="n">operating_speed</span> <span class="o">/</span> <span class="mf">60.0</span>  <span class="c1"># Hz (Umdrehungen/s)</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="n">D</span> <span class="o">=</span> <span class="n">impeller_diameter</span>       <span class="c1"># m</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="n">P_mech</span> <span class="o">=</span> <span class="n">power_number</span> <span class="o">*</span> <span class="n">fluid_density</span> <span class="o">*</span> <span class="n">N</span><span class="o">**</span><span class="mi">3</span> <span class="o">*</span> <span class="n">D</span><span class="o">**</span><span class="mi">5</span> <span class="o">/</span> <span class="mf">1000.0</span>  <span class="c1"># kW</span>
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="c1"># Berücksichtige Motorwirkungsgrad (typisch 85-95%)</span>
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a><span class="n">motor_efficiency</span> <span class="o">=</span> <span class="mf">0.90</span>
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a><span class="n">P_electrical</span> <span class="o">=</span> <span class="n">P_mech</span> <span class="o">/</span> <span class="n">motor_efficiency</span>
+<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>
+<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a><span class="c1"># Limitiere auf installierte Leistung</span>
+<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a><span class="n">P_actual</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">P_electrical</span><span class="p">,</span> <span class="n">power_installed</span><span class="p">)</span>
 </code></pre></div>
 <p><strong>Reynolds-Zahl für Mischen:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Re = ρ * N * D² / μ
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>wobei:
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>- ρ = Fluiddichte [kg/m³]  
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>- N = Drehzahl [Hz]  
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>- D = Rührblattdurchmesser [m]  
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>- μ = Viskosität [Pa·s]  
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Re = ρ * N * D² / μ
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>wobei:
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>- ρ = Fluiddichte [kg/m³]  
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>- N = Drehzahl [Hz]  
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>- D = Rührblattdurchmesser [m]  
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>- μ = Viskosität [Pa·s]  
 </code></pre></div>
 <p><strong>Leistungszahl (abhängig von Rührwerkstyp und Reynolds-Zahl):</strong></p>
 <ul>
@@ -3651,14 +3832,14 @@ Modell für diesen Schritt.</p>
 </ul>
 <h3 id="mischzeit-schatzung">Mischzeit-Schätzung<a class="headerlink" href="#mischzeit-schatzung" title="Permanent link">&para;</a></h3>
 <p>Basierend auf Nienow-Korrelation:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>θ_mix = C * (D_T/D)^α * (H/D_T)^β / N
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>wobei:
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>- C, α, β = konstanten abhängig vom Rührwerkstyp  
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>- D_T = Tankdurchmesser [m]  
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>- D = Rührblattdurchmesser [m]  
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>- H = Tankhöhe [m]  
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>- N = Drehzahl [Hz]  
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>θ_mix = C * (D_T/D)^α * (H/D_T)^β / N
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>wobei:
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>- C, α, β = konstanten abhängig vom Rührwerkstyp  
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>- D_T = Tankdurchmesser [m]  
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>- D = Rührblattdurchmesser [m]  
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>- H = Tankhöhe [m]  
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>- N = Drehzahl [Hz]  
 </code></pre></div>
 <p><strong>Typische Konstanten:</strong></p>
 <table>
@@ -3693,253 +3874,253 @@ Modell für diesen Schritt.</p>
 </table>
 <h2 id="integrationsbeispiel">Integrationsbeispiel<a class="headerlink" href="#integrationsbeispiel" title="Permanent link">&para;</a></h2>
 <h3 id="komplette-pumpen-und-mischkette">Komplette Pumpen- und Mischkette<a class="headerlink" href="#komplette-pumpen-und-mischkette" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyadm1.configurator</span><span class="w"> </span><span class="kn">import</span> <span class="n">BiogasPlant</span><span class="p">,</span> <span class="n">PlantConfigurator</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyadm1.components.mechanical</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pump</span><span class="p">,</span> <span class="n">Mixer</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyadm1.substrates</span><span class="w"> </span><span class="kn">import</span> <span class="n">Feedstock</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="c1"># Setup</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="n">feedstock</span> <span class="o">=</span> <span class="n">Feedstock</span><span class="p">(</span><span class="n">feeding_freq</span><span class="o">=</span><span class="mi">48</span><span class="p">)</span>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="n">plant</span> <span class="o">=</span> <span class="n">BiogasPlant</span><span class="p">(</span><span class="s2">"Mechanische Systemanlage"</span><span class="p">)</span>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="n">config</span> <span class="o">=</span> <span class="n">PlantConfigurator</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="n">feedstock</span><span class="p">)</span>
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="c1"># 1. Substratförderungspumpe</span>
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="n">feed_pump</span> <span class="o">=</span> <span class="n">Pump</span><span class="p">(</span>
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>    <span class="s2">"feed_pump"</span><span class="p">,</span>
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>    <span class="n">pump_type</span><span class="o">=</span><span class="s2">"progressive_cavity"</span><span class="p">,</span>
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>    <span class="n">Q_nom</span><span class="o">=</span><span class="mf">15.0</span><span class="p">,</span>
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>    <span class="n">pressure_head</span><span class="o">=</span><span class="mf">50.0</span><span class="p">,</span>
-<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>    <span class="n">speed_control</span><span class="o">=</span><span class="kc">True</span>
-<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a><span class="p">)</span>
-<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a><span class="n">plant</span><span class="o">.</span><span class="n">add_component</span><span class="p">(</span><span class="n">feed_pump</span><span class="p">)</span>
-<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a>
-<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a><span class="c1"># 2. Fermenter</span>
-<a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a><span class="n">digester</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">add_digester</span><span class="p">(</span>
-<a id="__codelineno-15-22" name="__codelineno-15-22" href="#__codelineno-15-22"></a>    <span class="s2">"main_digester"</span><span class="p">,</span>
-<a id="__codelineno-15-23" name="__codelineno-15-23" href="#__codelineno-15-23"></a>    <span class="n">V_liq</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span>
-<a id="__codelineno-15-24" name="__codelineno-15-24" href="#__codelineno-15-24"></a>    <span class="n">Q_substrates</span><span class="o">=</span><span class="p">[</span><span class="mi">15</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-15-25" name="__codelineno-15-25" href="#__codelineno-15-25"></a><span class="p">)</span>
-<a id="__codelineno-15-26" name="__codelineno-15-26" href="#__codelineno-15-26"></a>
-<a id="__codelineno-15-27" name="__codelineno-15-27" href="#__codelineno-15-27"></a><span class="c1"># 3. Hauptrührwerk</span>
-<a id="__codelineno-15-28" name="__codelineno-15-28" href="#__codelineno-15-28"></a><span class="n">main_mixer</span> <span class="o">=</span> <span class="n">Mixer</span><span class="p">(</span>
-<a id="__codelineno-15-29" name="__codelineno-15-29" href="#__codelineno-15-29"></a>    <span class="s2">"main_mixer"</span><span class="p">,</span>
-<a id="__codelineno-15-30" name="__codelineno-15-30" href="#__codelineno-15-30"></a>    <span class="n">mixer_type</span><span class="o">=</span><span class="s2">"propeller"</span><span class="p">,</span>
-<a id="__codelineno-15-31" name="__codelineno-15-31" href="#__codelineno-15-31"></a>    <span class="n">tank_volume</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span>
-<a id="__codelineno-15-32" name="__codelineno-15-32" href="#__codelineno-15-32"></a>    <span class="n">mixing_intensity</span><span class="o">=</span><span class="s2">"medium"</span><span class="p">,</span>
-<a id="__codelineno-15-33" name="__codelineno-15-33" href="#__codelineno-15-33"></a>    <span class="n">intermittent</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-15-34" name="__codelineno-15-34" href="#__codelineno-15-34"></a>    <span class="n">on_time_fraction</span><span class="o">=</span><span class="mf">0.25</span>
-<a id="__codelineno-15-35" name="__codelineno-15-35" href="#__codelineno-15-35"></a><span class="p">)</span>
-<a id="__codelineno-15-36" name="__codelineno-15-36" href="#__codelineno-15-36"></a><span class="n">plant</span><span class="o">.</span><span class="n">add_component</span><span class="p">(</span><span class="n">main_mixer</span><span class="p">)</span>
-<a id="__codelineno-15-37" name="__codelineno-15-37" href="#__codelineno-15-37"></a>
-<a id="__codelineno-15-38" name="__codelineno-15-38" href="#__codelineno-15-38"></a><span class="c1"># 4. Rezirkulationspumpe</span>
-<a id="__codelineno-15-39" name="__codelineno-15-39" href="#__codelineno-15-39"></a><span class="n">recirc_pump</span> <span class="o">=</span> <span class="n">Pump</span><span class="p">(</span>
-<a id="__codelineno-15-40" name="__codelineno-15-40" href="#__codelineno-15-40"></a>    <span class="s2">"recirc_pump"</span><span class="p">,</span>
-<a id="__codelineno-15-41" name="__codelineno-15-41" href="#__codelineno-15-41"></a>    <span class="n">pump_type</span><span class="o">=</span><span class="s2">"centrifugal"</span><span class="p">,</span>
-<a id="__codelineno-15-42" name="__codelineno-15-42" href="#__codelineno-15-42"></a>    <span class="n">Q_nom</span><span class="o">=</span><span class="mf">50.0</span><span class="p">,</span>  <span class="c1"># Höherer Durchfluss für Rezirkulation</span>
-<a id="__codelineno-15-43" name="__codelineno-15-43" href="#__codelineno-15-43"></a>    <span class="n">pressure_head</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span>  <span class="c1"># Niedrigerer Druck</span>
-<a id="__codelineno-15-44" name="__codelineno-15-44" href="#__codelineno-15-44"></a>    <span class="n">speed_control</span><span class="o">=</span><span class="kc">True</span>
-<a id="__codelineno-15-45" name="__codelineno-15-45" href="#__codelineno-15-45"></a><span class="p">)</span>
-<a id="__codelineno-15-46" name="__codelineno-15-46" href="#__codelineno-15-46"></a><span class="n">plant</span><span class="o">.</span><span class="n">add_component</span><span class="p">(</span><span class="n">recirc_pump</span><span class="p">)</span>
-<a id="__codelineno-15-47" name="__codelineno-15-47" href="#__codelineno-15-47"></a>
-<a id="__codelineno-15-48" name="__codelineno-15-48" href="#__codelineno-15-48"></a><span class="c1"># 5. Gärrestpumpe</span>
-<a id="__codelineno-15-49" name="__codelineno-15-49" href="#__codelineno-15-49"></a><span class="n">digestate_pump</span> <span class="o">=</span> <span class="n">Pump</span><span class="p">(</span>
-<a id="__codelineno-15-50" name="__codelineno-15-50" href="#__codelineno-15-50"></a>    <span class="s2">"digestate_pump"</span><span class="p">,</span>
-<a id="__codelineno-15-51" name="__codelineno-15-51" href="#__codelineno-15-51"></a>    <span class="n">pump_type</span><span class="o">=</span><span class="s2">"progressive_cavity"</span><span class="p">,</span>
-<a id="__codelineno-15-52" name="__codelineno-15-52" href="#__codelineno-15-52"></a>    <span class="n">Q_nom</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span>
-<a id="__codelineno-15-53" name="__codelineno-15-53" href="#__codelineno-15-53"></a>    <span class="n">pressure_head</span><span class="o">=</span><span class="mf">30.0</span>
-<a id="__codelineno-15-54" name="__codelineno-15-54" href="#__codelineno-15-54"></a><span class="p">)</span>
-<a id="__codelineno-15-55" name="__codelineno-15-55" href="#__codelineno-15-55"></a><span class="n">plant</span><span class="o">.</span><span class="n">add_component</span><span class="p">(</span><span class="n">digestate_pump</span><span class="p">)</span>
-<a id="__codelineno-15-56" name="__codelineno-15-56" href="#__codelineno-15-56"></a>
-<a id="__codelineno-15-57" name="__codelineno-15-57" href="#__codelineno-15-57"></a><span class="c1"># Energiesystem</span>
-<a id="__codelineno-15-58" name="__codelineno-15-58" href="#__codelineno-15-58"></a><span class="n">config</span><span class="o">.</span><span class="n">add_chp</span><span class="p">(</span><span class="s2">"chp1"</span><span class="p">,</span> <span class="n">P_el_nom</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span>
-<a id="__codelineno-15-59" name="__codelineno-15-59" href="#__codelineno-15-59"></a><span class="n">config</span><span class="o">.</span><span class="n">add_heating</span><span class="p">(</span><span class="s2">"heat1"</span><span class="p">,</span> <span class="n">target_temperature</span><span class="o">=</span><span class="mf">308.15</span><span class="p">)</span>
-<a id="__codelineno-15-60" name="__codelineno-15-60" href="#__codelineno-15-60"></a>
-<a id="__codelineno-15-61" name="__codelineno-15-61" href="#__codelineno-15-61"></a><span class="c1"># Verbindungen</span>
-<a id="__codelineno-15-62" name="__codelineno-15-62" href="#__codelineno-15-62"></a><span class="n">config</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"feed_pump"</span><span class="p">,</span> <span class="s2">"main_digester"</span><span class="p">,</span> <span class="s2">"liquid"</span><span class="p">)</span>
-<a id="__codelineno-15-63" name="__codelineno-15-63" href="#__codelineno-15-63"></a><span class="n">config</span><span class="o">.</span><span class="n">auto_connect_digester_to_chp</span><span class="p">(</span><span class="s2">"main_digester"</span><span class="p">,</span> <span class="s2">"chp1"</span><span class="p">)</span>
-<a id="__codelineno-15-64" name="__codelineno-15-64" href="#__codelineno-15-64"></a><span class="n">config</span><span class="o">.</span><span class="n">auto_connect_chp_to_heating</span><span class="p">(</span><span class="s2">"chp1"</span><span class="p">,</span> <span class="s2">"heat1"</span><span class="p">)</span>
-<a id="__codelineno-15-65" name="__codelineno-15-65" href="#__codelineno-15-65"></a>
-<a id="__codelineno-15-66" name="__codelineno-15-66" href="#__codelineno-15-66"></a><span class="c1"># Simulieren</span>
-<a id="__codelineno-15-67" name="__codelineno-15-67" href="#__codelineno-15-67"></a><span class="n">plant</span><span class="o">.</span><span class="n">initialize</span><span class="p">()</span>
-<a id="__codelineno-15-68" name="__codelineno-15-68" href="#__codelineno-15-68"></a><span class="n">results</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="mi">1</span><span class="o">/</span><span class="mi">24</span><span class="p">,</span> <span class="n">save_interval</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
-<a id="__codelineno-15-69" name="__codelineno-15-69" href="#__codelineno-15-69"></a>
-<a id="__codelineno-15-70" name="__codelineno-15-70" href="#__codelineno-15-70"></a><span class="c1"># Mechanische Energieanalyse</span>
-<a id="__codelineno-15-71" name="__codelineno-15-71" href="#__codelineno-15-71"></a><span class="k">def</span><span class="w"> </span><span class="nf">mechanical_energy_analysis</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="n">results</span><span class="p">):</span>
-<a id="__codelineno-15-72" name="__codelineno-15-72" href="#__codelineno-15-72"></a><span class="w">    </span><span class="sd">"""Analysiere mechanischen Energieverbrauch"""</span>
-<a id="__codelineno-15-73" name="__codelineno-15-73" href="#__codelineno-15-73"></a>    <span class="n">final</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-<a id="__codelineno-15-74" name="__codelineno-15-74" href="#__codelineno-15-74"></a>    <span class="n">comp</span> <span class="o">=</span> <span class="n">final</span><span class="p">[</span><span class="s1">'components'</span><span class="p">]</span>
-<a id="__codelineno-15-75" name="__codelineno-15-75" href="#__codelineno-15-75"></a>
-<a id="__codelineno-15-76" name="__codelineno-15-76" href="#__codelineno-15-76"></a>    <span class="c1"># Pumpenenergie (kumuliert, im Zustand der Komponente geführt)</span>
-<a id="__codelineno-15-77" name="__codelineno-15-77" href="#__codelineno-15-77"></a>    <span class="n">feed_pump_energy</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">components</span><span class="p">[</span><span class="s1">'feed_pump'</span><span class="p">]</span><span class="o">.</span><span class="n">state</span><span class="p">[</span><span class="s1">'energy_consumed'</span><span class="p">]</span>
-<a id="__codelineno-15-78" name="__codelineno-15-78" href="#__codelineno-15-78"></a>    <span class="n">recirc_pump_energy</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">components</span><span class="p">[</span><span class="s1">'recirc_pump'</span><span class="p">]</span><span class="o">.</span><span class="n">state</span><span class="p">[</span><span class="s1">'energy_consumed'</span><span class="p">]</span>
-<a id="__codelineno-15-79" name="__codelineno-15-79" href="#__codelineno-15-79"></a>    <span class="n">digestate_pump_energy</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">components</span><span class="p">[</span><span class="s1">'digestate_pump'</span><span class="p">]</span><span class="o">.</span><span class="n">state</span><span class="p">[</span><span class="s1">'energy_consumed'</span><span class="p">]</span>
-<a id="__codelineno-15-80" name="__codelineno-15-80" href="#__codelineno-15-80"></a>    <span class="n">total_pump_energy</span> <span class="o">=</span> <span class="n">feed_pump_energy</span> <span class="o">+</span> <span class="n">recirc_pump_energy</span> <span class="o">+</span> <span class="n">digestate_pump_energy</span>
-<a id="__codelineno-15-81" name="__codelineno-15-81" href="#__codelineno-15-81"></a>
-<a id="__codelineno-15-82" name="__codelineno-15-82" href="#__codelineno-15-82"></a>    <span class="c1"># Rührwerkenergie</span>
-<a id="__codelineno-15-83" name="__codelineno-15-83" href="#__codelineno-15-83"></a>    <span class="n">mixer_energy</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">components</span><span class="p">[</span><span class="s1">'main_mixer'</span><span class="p">]</span><span class="o">.</span><span class="n">state</span><span class="p">[</span><span class="s1">'energy_consumed'</span><span class="p">]</span>
-<a id="__codelineno-15-84" name="__codelineno-15-84" href="#__codelineno-15-84"></a>
-<a id="__codelineno-15-85" name="__codelineno-15-85" href="#__codelineno-15-85"></a>    <span class="c1"># Gesamtmechanische Energie</span>
-<a id="__codelineno-15-86" name="__codelineno-15-86" href="#__codelineno-15-86"></a>    <span class="n">total_mech_energy</span> <span class="o">=</span> <span class="n">total_pump_energy</span> <span class="o">+</span> <span class="n">mixer_energy</span>
-<a id="__codelineno-15-87" name="__codelineno-15-87" href="#__codelineno-15-87"></a>
-<a id="__codelineno-15-88" name="__codelineno-15-88" href="#__codelineno-15-88"></a>    <span class="c1"># BHKW-Produktion</span>
-<a id="__codelineno-15-89" name="__codelineno-15-89" href="#__codelineno-15-89"></a>    <span class="n">chp_energy</span> <span class="o">=</span> <span class="n">comp</span><span class="p">[</span><span class="s1">'chp1'</span><span class="p">][</span><span class="s1">'P_el'</span><span class="p">]</span> <span class="o">*</span> <span class="mi">30</span> <span class="o">*</span> <span class="mi">24</span>  <span class="c1"># kWh</span>
-<a id="__codelineno-15-90" name="__codelineno-15-90" href="#__codelineno-15-90"></a>
-<a id="__codelineno-15-91" name="__codelineno-15-91" href="#__codelineno-15-91"></a>    <span class="c1"># Parasitäre Last</span>
-<a id="__codelineno-15-92" name="__codelineno-15-92" href="#__codelineno-15-92"></a>    <span class="n">parasitic_fraction</span> <span class="o">=</span> <span class="n">total_mech_energy</span> <span class="o">/</span> <span class="n">chp_energy</span> <span class="k">if</span> <span class="n">chp_energy</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
-<a id="__codelineno-15-93" name="__codelineno-15-93" href="#__codelineno-15-93"></a>
-<a id="__codelineno-15-94" name="__codelineno-15-94" href="#__codelineno-15-94"></a>    <span class="k">return</span> <span class="p">{</span>
-<a id="__codelineno-15-95" name="__codelineno-15-95" href="#__codelineno-15-95"></a>        <span class="s1">'feed_pump'</span><span class="p">:</span> <span class="n">feed_pump_energy</span><span class="p">,</span>
-<a id="__codelineno-15-96" name="__codelineno-15-96" href="#__codelineno-15-96"></a>        <span class="s1">'recirc_pump'</span><span class="p">:</span> <span class="n">recirc_pump_energy</span><span class="p">,</span>
-<a id="__codelineno-15-97" name="__codelineno-15-97" href="#__codelineno-15-97"></a>        <span class="s1">'digestate_pump'</span><span class="p">:</span> <span class="n">digestate_pump_energy</span><span class="p">,</span>
-<a id="__codelineno-15-98" name="__codelineno-15-98" href="#__codelineno-15-98"></a>        <span class="s1">'total_pump'</span><span class="p">:</span> <span class="n">total_pump_energy</span><span class="p">,</span>
-<a id="__codelineno-15-99" name="__codelineno-15-99" href="#__codelineno-15-99"></a>        <span class="s1">'mixer'</span><span class="p">:</span> <span class="n">mixer_energy</span><span class="p">,</span>
-<a id="__codelineno-15-100" name="__codelineno-15-100" href="#__codelineno-15-100"></a>        <span class="s1">'total_mechanical'</span><span class="p">:</span> <span class="n">total_mech_energy</span><span class="p">,</span>
-<a id="__codelineno-15-101" name="__codelineno-15-101" href="#__codelineno-15-101"></a>        <span class="s1">'chp_production'</span><span class="p">:</span> <span class="n">chp_energy</span><span class="p">,</span>
-<a id="__codelineno-15-102" name="__codelineno-15-102" href="#__codelineno-15-102"></a>        <span class="s1">'parasitic_fraction'</span><span class="p">:</span> <span class="n">parasitic_fraction</span><span class="p">,</span>
-<a id="__codelineno-15-103" name="__codelineno-15-103" href="#__codelineno-15-103"></a>        <span class="s1">'net_energy'</span><span class="p">:</span> <span class="n">chp_energy</span> <span class="o">-</span> <span class="n">total_mech_energy</span>
-<a id="__codelineno-15-104" name="__codelineno-15-104" href="#__codelineno-15-104"></a>    <span class="p">}</span>
-<a id="__codelineno-15-105" name="__codelineno-15-105" href="#__codelineno-15-105"></a>
-<a id="__codelineno-15-106" name="__codelineno-15-106" href="#__codelineno-15-106"></a><span class="n">analysis</span> <span class="o">=</span> <span class="n">mechanical_energy_analysis</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="n">results</span><span class="p">)</span>
-<a id="__codelineno-15-107" name="__codelineno-15-107" href="#__codelineno-15-107"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Mechanische Energieanalyse:"</span><span class="p">)</span>
-<a id="__codelineno-15-108" name="__codelineno-15-108" href="#__codelineno-15-108"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Förderpumpe: </span><span class="si">{</span><span class="n">analysis</span><span class="p">[</span><span class="s1">'feed_pump'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> kWh"</span><span class="p">)</span>
-<a id="__codelineno-15-109" name="__codelineno-15-109" href="#__codelineno-15-109"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Rezirkulationspumpe: </span><span class="si">{</span><span class="n">analysis</span><span class="p">[</span><span class="s1">'recirc_pump'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> kWh"</span><span class="p">)</span>
-<a id="__codelineno-15-110" name="__codelineno-15-110" href="#__codelineno-15-110"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Gärrestpumpe: </span><span class="si">{</span><span class="n">analysis</span><span class="p">[</span><span class="s1">'digestate_pump'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> kWh"</span><span class="p">)</span>
-<a id="__codelineno-15-111" name="__codelineno-15-111" href="#__codelineno-15-111"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Gesamt Pumpen: </span><span class="si">{</span><span class="n">analysis</span><span class="p">[</span><span class="s1">'total_pump'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> kWh"</span><span class="p">)</span>
-<a id="__codelineno-15-112" name="__codelineno-15-112" href="#__codelineno-15-112"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Rührwerk: </span><span class="si">{</span><span class="n">analysis</span><span class="p">[</span><span class="s1">'mixer'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> kWh"</span><span class="p">)</span>
-<a id="__codelineno-15-113" name="__codelineno-15-113" href="#__codelineno-15-113"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Gesamt mechanisch: </span><span class="si">{</span><span class="n">analysis</span><span class="p">[</span><span class="s1">'total_mechanical'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> kWh"</span><span class="p">)</span>
-<a id="__codelineno-15-114" name="__codelineno-15-114" href="#__codelineno-15-114"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Parasitäre Last: </span><span class="si">{</span><span class="n">analysis</span><span class="p">[</span><span class="s1">'parasitic_fraction'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-15-115" name="__codelineno-15-115" href="#__codelineno-15-115"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Nettoenergieproduktion: </span><span class="si">{</span><span class="n">analysis</span><span class="p">[</span><span class="s1">'net_energy'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> kWh"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyadm1.configurator</span><span class="w"> </span><span class="kn">import</span> <span class="n">BiogasPlant</span><span class="p">,</span> <span class="n">PlantConfigurator</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyadm1.components.mechanical</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pump</span><span class="p">,</span> <span class="n">Mixer</span>
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pyadm1.substrates</span><span class="w"> </span><span class="kn">import</span> <span class="n">Feedstock</span>
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="c1"># Setup</span>
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a><span class="n">feedstock</span> <span class="o">=</span> <span class="n">Feedstock</span><span class="p">(</span><span class="n">feeding_freq</span><span class="o">=</span><span class="mi">48</span><span class="p">)</span>
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="n">plant</span> <span class="o">=</span> <span class="n">BiogasPlant</span><span class="p">(</span><span class="s2">"Mechanische Systemanlage"</span><span class="p">)</span>
+<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a><span class="n">config</span> <span class="o">=</span> <span class="n">PlantConfigurator</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="n">feedstock</span><span class="p">)</span>
+<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>
+<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a><span class="c1"># 1. Substratförderungspumpe</span>
+<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a><span class="n">feed_pump</span> <span class="o">=</span> <span class="n">Pump</span><span class="p">(</span>
+<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>    <span class="s2">"feed_pump"</span><span class="p">,</span>
+<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>    <span class="n">pump_type</span><span class="o">=</span><span class="s2">"progressive_cavity"</span><span class="p">,</span>
+<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a>    <span class="n">Q_nom</span><span class="o">=</span><span class="mf">15.0</span><span class="p">,</span>
+<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a>    <span class="n">pressure_head</span><span class="o">=</span><span class="mf">50.0</span><span class="p">,</span>
+<a id="__codelineno-19-16" name="__codelineno-19-16" href="#__codelineno-19-16"></a>    <span class="n">speed_control</span><span class="o">=</span><span class="kc">True</span>
+<a id="__codelineno-19-17" name="__codelineno-19-17" href="#__codelineno-19-17"></a><span class="p">)</span>
+<a id="__codelineno-19-18" name="__codelineno-19-18" href="#__codelineno-19-18"></a><span class="n">plant</span><span class="o">.</span><span class="n">add_component</span><span class="p">(</span><span class="n">feed_pump</span><span class="p">)</span>
+<a id="__codelineno-19-19" name="__codelineno-19-19" href="#__codelineno-19-19"></a>
+<a id="__codelineno-19-20" name="__codelineno-19-20" href="#__codelineno-19-20"></a><span class="c1"># 2. Fermenter</span>
+<a id="__codelineno-19-21" name="__codelineno-19-21" href="#__codelineno-19-21"></a><span class="n">digester</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">add_digester</span><span class="p">(</span>
+<a id="__codelineno-19-22" name="__codelineno-19-22" href="#__codelineno-19-22"></a>    <span class="s2">"main_digester"</span><span class="p">,</span>
+<a id="__codelineno-19-23" name="__codelineno-19-23" href="#__codelineno-19-23"></a>    <span class="n">V_liq</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span>
+<a id="__codelineno-19-24" name="__codelineno-19-24" href="#__codelineno-19-24"></a>    <span class="n">Q_substrates</span><span class="o">=</span><span class="p">[</span><span class="mi">15</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+<a id="__codelineno-19-25" name="__codelineno-19-25" href="#__codelineno-19-25"></a><span class="p">)</span>
+<a id="__codelineno-19-26" name="__codelineno-19-26" href="#__codelineno-19-26"></a>
+<a id="__codelineno-19-27" name="__codelineno-19-27" href="#__codelineno-19-27"></a><span class="c1"># 3. Hauptrührwerk</span>
+<a id="__codelineno-19-28" name="__codelineno-19-28" href="#__codelineno-19-28"></a><span class="n">main_mixer</span> <span class="o">=</span> <span class="n">Mixer</span><span class="p">(</span>
+<a id="__codelineno-19-29" name="__codelineno-19-29" href="#__codelineno-19-29"></a>    <span class="s2">"main_mixer"</span><span class="p">,</span>
+<a id="__codelineno-19-30" name="__codelineno-19-30" href="#__codelineno-19-30"></a>    <span class="n">mixer_type</span><span class="o">=</span><span class="s2">"propeller"</span><span class="p">,</span>
+<a id="__codelineno-19-31" name="__codelineno-19-31" href="#__codelineno-19-31"></a>    <span class="n">tank_volume</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span>
+<a id="__codelineno-19-32" name="__codelineno-19-32" href="#__codelineno-19-32"></a>    <span class="n">mixing_intensity</span><span class="o">=</span><span class="s2">"medium"</span><span class="p">,</span>
+<a id="__codelineno-19-33" name="__codelineno-19-33" href="#__codelineno-19-33"></a>    <span class="n">intermittent</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-19-34" name="__codelineno-19-34" href="#__codelineno-19-34"></a>    <span class="n">on_time_fraction</span><span class="o">=</span><span class="mf">0.25</span>
+<a id="__codelineno-19-35" name="__codelineno-19-35" href="#__codelineno-19-35"></a><span class="p">)</span>
+<a id="__codelineno-19-36" name="__codelineno-19-36" href="#__codelineno-19-36"></a><span class="n">plant</span><span class="o">.</span><span class="n">add_component</span><span class="p">(</span><span class="n">main_mixer</span><span class="p">)</span>
+<a id="__codelineno-19-37" name="__codelineno-19-37" href="#__codelineno-19-37"></a>
+<a id="__codelineno-19-38" name="__codelineno-19-38" href="#__codelineno-19-38"></a><span class="c1"># 4. Rezirkulationspumpe</span>
+<a id="__codelineno-19-39" name="__codelineno-19-39" href="#__codelineno-19-39"></a><span class="n">recirc_pump</span> <span class="o">=</span> <span class="n">Pump</span><span class="p">(</span>
+<a id="__codelineno-19-40" name="__codelineno-19-40" href="#__codelineno-19-40"></a>    <span class="s2">"recirc_pump"</span><span class="p">,</span>
+<a id="__codelineno-19-41" name="__codelineno-19-41" href="#__codelineno-19-41"></a>    <span class="n">pump_type</span><span class="o">=</span><span class="s2">"centrifugal"</span><span class="p">,</span>
+<a id="__codelineno-19-42" name="__codelineno-19-42" href="#__codelineno-19-42"></a>    <span class="n">Q_nom</span><span class="o">=</span><span class="mf">50.0</span><span class="p">,</span>  <span class="c1"># Höherer Durchfluss für Rezirkulation</span>
+<a id="__codelineno-19-43" name="__codelineno-19-43" href="#__codelineno-19-43"></a>    <span class="n">pressure_head</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span>  <span class="c1"># Niedrigerer Druck</span>
+<a id="__codelineno-19-44" name="__codelineno-19-44" href="#__codelineno-19-44"></a>    <span class="n">speed_control</span><span class="o">=</span><span class="kc">True</span>
+<a id="__codelineno-19-45" name="__codelineno-19-45" href="#__codelineno-19-45"></a><span class="p">)</span>
+<a id="__codelineno-19-46" name="__codelineno-19-46" href="#__codelineno-19-46"></a><span class="n">plant</span><span class="o">.</span><span class="n">add_component</span><span class="p">(</span><span class="n">recirc_pump</span><span class="p">)</span>
+<a id="__codelineno-19-47" name="__codelineno-19-47" href="#__codelineno-19-47"></a>
+<a id="__codelineno-19-48" name="__codelineno-19-48" href="#__codelineno-19-48"></a><span class="c1"># 5. Gärrestpumpe</span>
+<a id="__codelineno-19-49" name="__codelineno-19-49" href="#__codelineno-19-49"></a><span class="n">digestate_pump</span> <span class="o">=</span> <span class="n">Pump</span><span class="p">(</span>
+<a id="__codelineno-19-50" name="__codelineno-19-50" href="#__codelineno-19-50"></a>    <span class="s2">"digestate_pump"</span><span class="p">,</span>
+<a id="__codelineno-19-51" name="__codelineno-19-51" href="#__codelineno-19-51"></a>    <span class="n">pump_type</span><span class="o">=</span><span class="s2">"progressive_cavity"</span><span class="p">,</span>
+<a id="__codelineno-19-52" name="__codelineno-19-52" href="#__codelineno-19-52"></a>    <span class="n">Q_nom</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span>
+<a id="__codelineno-19-53" name="__codelineno-19-53" href="#__codelineno-19-53"></a>    <span class="n">pressure_head</span><span class="o">=</span><span class="mf">30.0</span>
+<a id="__codelineno-19-54" name="__codelineno-19-54" href="#__codelineno-19-54"></a><span class="p">)</span>
+<a id="__codelineno-19-55" name="__codelineno-19-55" href="#__codelineno-19-55"></a><span class="n">plant</span><span class="o">.</span><span class="n">add_component</span><span class="p">(</span><span class="n">digestate_pump</span><span class="p">)</span>
+<a id="__codelineno-19-56" name="__codelineno-19-56" href="#__codelineno-19-56"></a>
+<a id="__codelineno-19-57" name="__codelineno-19-57" href="#__codelineno-19-57"></a><span class="c1"># Energiesystem</span>
+<a id="__codelineno-19-58" name="__codelineno-19-58" href="#__codelineno-19-58"></a><span class="n">config</span><span class="o">.</span><span class="n">add_chp</span><span class="p">(</span><span class="s2">"chp1"</span><span class="p">,</span> <span class="n">P_el_nom</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span>
+<a id="__codelineno-19-59" name="__codelineno-19-59" href="#__codelineno-19-59"></a><span class="n">config</span><span class="o">.</span><span class="n">add_heating</span><span class="p">(</span><span class="s2">"heat1"</span><span class="p">,</span> <span class="n">target_temperature</span><span class="o">=</span><span class="mf">308.15</span><span class="p">)</span>
+<a id="__codelineno-19-60" name="__codelineno-19-60" href="#__codelineno-19-60"></a>
+<a id="__codelineno-19-61" name="__codelineno-19-61" href="#__codelineno-19-61"></a><span class="c1"># Verbindungen</span>
+<a id="__codelineno-19-62" name="__codelineno-19-62" href="#__codelineno-19-62"></a><span class="n">config</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">"feed_pump"</span><span class="p">,</span> <span class="s2">"main_digester"</span><span class="p">,</span> <span class="s2">"liquid"</span><span class="p">)</span>
+<a id="__codelineno-19-63" name="__codelineno-19-63" href="#__codelineno-19-63"></a><span class="n">config</span><span class="o">.</span><span class="n">auto_connect_digester_to_chp</span><span class="p">(</span><span class="s2">"main_digester"</span><span class="p">,</span> <span class="s2">"chp1"</span><span class="p">)</span>
+<a id="__codelineno-19-64" name="__codelineno-19-64" href="#__codelineno-19-64"></a><span class="n">config</span><span class="o">.</span><span class="n">auto_connect_chp_to_heating</span><span class="p">(</span><span class="s2">"chp1"</span><span class="p">,</span> <span class="s2">"heat1"</span><span class="p">)</span>
+<a id="__codelineno-19-65" name="__codelineno-19-65" href="#__codelineno-19-65"></a>
+<a id="__codelineno-19-66" name="__codelineno-19-66" href="#__codelineno-19-66"></a><span class="c1"># Simulieren</span>
+<a id="__codelineno-19-67" name="__codelineno-19-67" href="#__codelineno-19-67"></a><span class="n">plant</span><span class="o">.</span><span class="n">initialize</span><span class="p">()</span>
+<a id="__codelineno-19-68" name="__codelineno-19-68" href="#__codelineno-19-68"></a><span class="n">results</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">simulate</span><span class="p">(</span><span class="n">duration</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="mi">1</span><span class="o">/</span><span class="mi">24</span><span class="p">,</span> <span class="n">save_interval</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<a id="__codelineno-19-69" name="__codelineno-19-69" href="#__codelineno-19-69"></a>
+<a id="__codelineno-19-70" name="__codelineno-19-70" href="#__codelineno-19-70"></a><span class="c1"># Mechanische Energieanalyse</span>
+<a id="__codelineno-19-71" name="__codelineno-19-71" href="#__codelineno-19-71"></a><span class="k">def</span><span class="w"> </span><span class="nf">mechanical_energy_analysis</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="n">results</span><span class="p">):</span>
+<a id="__codelineno-19-72" name="__codelineno-19-72" href="#__codelineno-19-72"></a><span class="w">    </span><span class="sd">"""Analysiere mechanischen Energieverbrauch"""</span>
+<a id="__codelineno-19-73" name="__codelineno-19-73" href="#__codelineno-19-73"></a>    <span class="n">final</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<a id="__codelineno-19-74" name="__codelineno-19-74" href="#__codelineno-19-74"></a>    <span class="n">comp</span> <span class="o">=</span> <span class="n">final</span><span class="p">[</span><span class="s1">'components'</span><span class="p">]</span>
+<a id="__codelineno-19-75" name="__codelineno-19-75" href="#__codelineno-19-75"></a>
+<a id="__codelineno-19-76" name="__codelineno-19-76" href="#__codelineno-19-76"></a>    <span class="c1"># Pumpenenergie (kumuliert, im Zustand der Komponente geführt)</span>
+<a id="__codelineno-19-77" name="__codelineno-19-77" href="#__codelineno-19-77"></a>    <span class="n">feed_pump_energy</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">components</span><span class="p">[</span><span class="s1">'feed_pump'</span><span class="p">]</span><span class="o">.</span><span class="n">state</span><span class="p">[</span><span class="s1">'energy_consumed'</span><span class="p">]</span>
+<a id="__codelineno-19-78" name="__codelineno-19-78" href="#__codelineno-19-78"></a>    <span class="n">recirc_pump_energy</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">components</span><span class="p">[</span><span class="s1">'recirc_pump'</span><span class="p">]</span><span class="o">.</span><span class="n">state</span><span class="p">[</span><span class="s1">'energy_consumed'</span><span class="p">]</span>
+<a id="__codelineno-19-79" name="__codelineno-19-79" href="#__codelineno-19-79"></a>    <span class="n">digestate_pump_energy</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">components</span><span class="p">[</span><span class="s1">'digestate_pump'</span><span class="p">]</span><span class="o">.</span><span class="n">state</span><span class="p">[</span><span class="s1">'energy_consumed'</span><span class="p">]</span>
+<a id="__codelineno-19-80" name="__codelineno-19-80" href="#__codelineno-19-80"></a>    <span class="n">total_pump_energy</span> <span class="o">=</span> <span class="n">feed_pump_energy</span> <span class="o">+</span> <span class="n">recirc_pump_energy</span> <span class="o">+</span> <span class="n">digestate_pump_energy</span>
+<a id="__codelineno-19-81" name="__codelineno-19-81" href="#__codelineno-19-81"></a>
+<a id="__codelineno-19-82" name="__codelineno-19-82" href="#__codelineno-19-82"></a>    <span class="c1"># Rührwerkenergie</span>
+<a id="__codelineno-19-83" name="__codelineno-19-83" href="#__codelineno-19-83"></a>    <span class="n">mixer_energy</span> <span class="o">=</span> <span class="n">plant</span><span class="o">.</span><span class="n">components</span><span class="p">[</span><span class="s1">'main_mixer'</span><span class="p">]</span><span class="o">.</span><span class="n">state</span><span class="p">[</span><span class="s1">'energy_consumed'</span><span class="p">]</span>
+<a id="__codelineno-19-84" name="__codelineno-19-84" href="#__codelineno-19-84"></a>
+<a id="__codelineno-19-85" name="__codelineno-19-85" href="#__codelineno-19-85"></a>    <span class="c1"># Gesamtmechanische Energie</span>
+<a id="__codelineno-19-86" name="__codelineno-19-86" href="#__codelineno-19-86"></a>    <span class="n">total_mech_energy</span> <span class="o">=</span> <span class="n">total_pump_energy</span> <span class="o">+</span> <span class="n">mixer_energy</span>
+<a id="__codelineno-19-87" name="__codelineno-19-87" href="#__codelineno-19-87"></a>
+<a id="__codelineno-19-88" name="__codelineno-19-88" href="#__codelineno-19-88"></a>    <span class="c1"># BHKW-Produktion</span>
+<a id="__codelineno-19-89" name="__codelineno-19-89" href="#__codelineno-19-89"></a>    <span class="n">chp_energy</span> <span class="o">=</span> <span class="n">comp</span><span class="p">[</span><span class="s1">'chp1'</span><span class="p">][</span><span class="s1">'P_el'</span><span class="p">]</span> <span class="o">*</span> <span class="mi">30</span> <span class="o">*</span> <span class="mi">24</span>  <span class="c1"># kWh</span>
+<a id="__codelineno-19-90" name="__codelineno-19-90" href="#__codelineno-19-90"></a>
+<a id="__codelineno-19-91" name="__codelineno-19-91" href="#__codelineno-19-91"></a>    <span class="c1"># Parasitäre Last</span>
+<a id="__codelineno-19-92" name="__codelineno-19-92" href="#__codelineno-19-92"></a>    <span class="n">parasitic_fraction</span> <span class="o">=</span> <span class="n">total_mech_energy</span> <span class="o">/</span> <span class="n">chp_energy</span> <span class="k">if</span> <span class="n">chp_energy</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
+<a id="__codelineno-19-93" name="__codelineno-19-93" href="#__codelineno-19-93"></a>
+<a id="__codelineno-19-94" name="__codelineno-19-94" href="#__codelineno-19-94"></a>    <span class="k">return</span> <span class="p">{</span>
+<a id="__codelineno-19-95" name="__codelineno-19-95" href="#__codelineno-19-95"></a>        <span class="s1">'feed_pump'</span><span class="p">:</span> <span class="n">feed_pump_energy</span><span class="p">,</span>
+<a id="__codelineno-19-96" name="__codelineno-19-96" href="#__codelineno-19-96"></a>        <span class="s1">'recirc_pump'</span><span class="p">:</span> <span class="n">recirc_pump_energy</span><span class="p">,</span>
+<a id="__codelineno-19-97" name="__codelineno-19-97" href="#__codelineno-19-97"></a>        <span class="s1">'digestate_pump'</span><span class="p">:</span> <span class="n">digestate_pump_energy</span><span class="p">,</span>
+<a id="__codelineno-19-98" name="__codelineno-19-98" href="#__codelineno-19-98"></a>        <span class="s1">'total_pump'</span><span class="p">:</span> <span class="n">total_pump_energy</span><span class="p">,</span>
+<a id="__codelineno-19-99" name="__codelineno-19-99" href="#__codelineno-19-99"></a>        <span class="s1">'mixer'</span><span class="p">:</span> <span class="n">mixer_energy</span><span class="p">,</span>
+<a id="__codelineno-19-100" name="__codelineno-19-100" href="#__codelineno-19-100"></a>        <span class="s1">'total_mechanical'</span><span class="p">:</span> <span class="n">total_mech_energy</span><span class="p">,</span>
+<a id="__codelineno-19-101" name="__codelineno-19-101" href="#__codelineno-19-101"></a>        <span class="s1">'chp_production'</span><span class="p">:</span> <span class="n">chp_energy</span><span class="p">,</span>
+<a id="__codelineno-19-102" name="__codelineno-19-102" href="#__codelineno-19-102"></a>        <span class="s1">'parasitic_fraction'</span><span class="p">:</span> <span class="n">parasitic_fraction</span><span class="p">,</span>
+<a id="__codelineno-19-103" name="__codelineno-19-103" href="#__codelineno-19-103"></a>        <span class="s1">'net_energy'</span><span class="p">:</span> <span class="n">chp_energy</span> <span class="o">-</span> <span class="n">total_mech_energy</span>
+<a id="__codelineno-19-104" name="__codelineno-19-104" href="#__codelineno-19-104"></a>    <span class="p">}</span>
+<a id="__codelineno-19-105" name="__codelineno-19-105" href="#__codelineno-19-105"></a>
+<a id="__codelineno-19-106" name="__codelineno-19-106" href="#__codelineno-19-106"></a><span class="n">analysis</span> <span class="o">=</span> <span class="n">mechanical_energy_analysis</span><span class="p">(</span><span class="n">plant</span><span class="p">,</span> <span class="n">results</span><span class="p">)</span>
+<a id="__codelineno-19-107" name="__codelineno-19-107" href="#__codelineno-19-107"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Mechanische Energieanalyse:"</span><span class="p">)</span>
+<a id="__codelineno-19-108" name="__codelineno-19-108" href="#__codelineno-19-108"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Förderpumpe: </span><span class="si">{</span><span class="n">analysis</span><span class="p">[</span><span class="s1">'feed_pump'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> kWh"</span><span class="p">)</span>
+<a id="__codelineno-19-109" name="__codelineno-19-109" href="#__codelineno-19-109"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Rezirkulationspumpe: </span><span class="si">{</span><span class="n">analysis</span><span class="p">[</span><span class="s1">'recirc_pump'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> kWh"</span><span class="p">)</span>
+<a id="__codelineno-19-110" name="__codelineno-19-110" href="#__codelineno-19-110"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Gärrestpumpe: </span><span class="si">{</span><span class="n">analysis</span><span class="p">[</span><span class="s1">'digestate_pump'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> kWh"</span><span class="p">)</span>
+<a id="__codelineno-19-111" name="__codelineno-19-111" href="#__codelineno-19-111"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Gesamt Pumpen: </span><span class="si">{</span><span class="n">analysis</span><span class="p">[</span><span class="s1">'total_pump'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> kWh"</span><span class="p">)</span>
+<a id="__codelineno-19-112" name="__codelineno-19-112" href="#__codelineno-19-112"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Rührwerk: </span><span class="si">{</span><span class="n">analysis</span><span class="p">[</span><span class="s1">'mixer'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> kWh"</span><span class="p">)</span>
+<a id="__codelineno-19-113" name="__codelineno-19-113" href="#__codelineno-19-113"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Gesamt mechanisch: </span><span class="si">{</span><span class="n">analysis</span><span class="p">[</span><span class="s1">'total_mechanical'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> kWh"</span><span class="p">)</span>
+<a id="__codelineno-19-114" name="__codelineno-19-114" href="#__codelineno-19-114"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Parasitäre Last: </span><span class="si">{</span><span class="n">analysis</span><span class="p">[</span><span class="s1">'parasitic_fraction'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-19-115" name="__codelineno-19-115" href="#__codelineno-19-115"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Nettoenergieproduktion: </span><span class="si">{</span><span class="n">analysis</span><span class="p">[</span><span class="s1">'net_energy'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> kWh"</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="optimierungsstrategien">Optimierungsstrategien<a class="headerlink" href="#optimierungsstrategien" title="Permanent link">&para;</a></h2>
 <h3 id="1-pumpenoptimierung">1. Pumpenoptimierung<a class="headerlink" href="#1-pumpenoptimierung" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">optimize_pump_sizing</span><span class="p">(</span><span class="n">Q_required</span><span class="p">,</span> <span class="n">H_required</span><span class="p">,</span> <span class="n">pump_type</span><span class="o">=</span><span class="s2">"progressive_cavity"</span><span class="p">):</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="w">    </span><span class="sd">"""Optimiere Pumpendimensionierung für Effizienz"""</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>    <span class="c1"># Dimensioniere für 80-90% Nennlast (höchster Wirkungsgrad)</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>    <span class="n">Q_nom</span> <span class="o">=</span> <span class="n">Q_required</span> <span class="o">/</span> <span class="mf">0.85</span>
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>    <span class="c1"># Füge Sicherheitsmarge für Druckhöhe hinzu</span>
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>    <span class="n">H_nom</span> <span class="o">=</span> <span class="n">H_required</span> <span class="o">*</span> <span class="mf">1.2</span>
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>    <span class="n">pump</span> <span class="o">=</span> <span class="n">Pump</span><span class="p">(</span>
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>        <span class="s2">"optimized_pump"</span><span class="p">,</span>
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>        <span class="n">pump_type</span><span class="o">=</span><span class="n">pump_type</span><span class="p">,</span>
-<a id="__codelineno-16-13" name="__codelineno-16-13" href="#__codelineno-16-13"></a>        <span class="n">Q_nom</span><span class="o">=</span><span class="n">Q_nom</span><span class="p">,</span>
-<a id="__codelineno-16-14" name="__codelineno-16-14" href="#__codelineno-16-14"></a>        <span class="n">pressure_head</span><span class="o">=</span><span class="n">H_nom</span><span class="p">,</span>
-<a id="__codelineno-16-15" name="__codelineno-16-15" href="#__codelineno-16-15"></a>        <span class="n">speed_control</span><span class="o">=</span><span class="kc">True</span>  <span class="c1"># FU für Teillastoptimierung</span>
-<a id="__codelineno-16-16" name="__codelineno-16-16" href="#__codelineno-16-16"></a>    <span class="p">)</span>
-<a id="__codelineno-16-17" name="__codelineno-16-17" href="#__codelineno-16-17"></a>
-<a id="__codelineno-16-18" name="__codelineno-16-18" href="#__codelineno-16-18"></a>    <span class="k">return</span> <span class="n">pump</span>
-<a id="__codelineno-16-19" name="__codelineno-16-19" href="#__codelineno-16-19"></a>
-<a id="__codelineno-16-20" name="__codelineno-16-20" href="#__codelineno-16-20"></a><span class="c1"># Beispiel: 12 m³/h erforderlich bei 40 m Druckhöhe</span>
-<a id="__codelineno-16-21" name="__codelineno-16-21" href="#__codelineno-16-21"></a><span class="n">optimized</span> <span class="o">=</span> <span class="n">optimize_pump_sizing</span><span class="p">(</span><span class="mf">12.0</span><span class="p">,</span> <span class="mf">40.0</span><span class="p">)</span>
-<a id="__codelineno-16-22" name="__codelineno-16-22" href="#__codelineno-16-22"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Optimierte Pumpengröße: </span><span class="si">{</span><span class="n">optimized</span><span class="o">.</span><span class="n">Q_nom</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> m³/h"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">optimize_pump_sizing</span><span class="p">(</span><span class="n">Q_required</span><span class="p">,</span> <span class="n">H_required</span><span class="p">,</span> <span class="n">pump_type</span><span class="o">=</span><span class="s2">"progressive_cavity"</span><span class="p">):</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="w">    </span><span class="sd">"""Optimiere Pumpendimensionierung für Effizienz"""</span>
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>    <span class="c1"># Dimensioniere für 80-90% Nennlast (höchster Wirkungsgrad)</span>
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>    <span class="n">Q_nom</span> <span class="o">=</span> <span class="n">Q_required</span> <span class="o">/</span> <span class="mf">0.85</span>
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>
+<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>    <span class="c1"># Füge Sicherheitsmarge für Druckhöhe hinzu</span>
+<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>    <span class="n">H_nom</span> <span class="o">=</span> <span class="n">H_required</span> <span class="o">*</span> <span class="mf">1.2</span>
+<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>
+<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>    <span class="n">pump</span> <span class="o">=</span> <span class="n">Pump</span><span class="p">(</span>
+<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>        <span class="s2">"optimized_pump"</span><span class="p">,</span>
+<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a>        <span class="n">pump_type</span><span class="o">=</span><span class="n">pump_type</span><span class="p">,</span>
+<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a>        <span class="n">Q_nom</span><span class="o">=</span><span class="n">Q_nom</span><span class="p">,</span>
+<a id="__codelineno-20-14" name="__codelineno-20-14" href="#__codelineno-20-14"></a>        <span class="n">pressure_head</span><span class="o">=</span><span class="n">H_nom</span><span class="p">,</span>
+<a id="__codelineno-20-15" name="__codelineno-20-15" href="#__codelineno-20-15"></a>        <span class="n">speed_control</span><span class="o">=</span><span class="kc">True</span>  <span class="c1"># FU für Teillastoptimierung</span>
+<a id="__codelineno-20-16" name="__codelineno-20-16" href="#__codelineno-20-16"></a>    <span class="p">)</span>
+<a id="__codelineno-20-17" name="__codelineno-20-17" href="#__codelineno-20-17"></a>
+<a id="__codelineno-20-18" name="__codelineno-20-18" href="#__codelineno-20-18"></a>    <span class="k">return</span> <span class="n">pump</span>
+<a id="__codelineno-20-19" name="__codelineno-20-19" href="#__codelineno-20-19"></a>
+<a id="__codelineno-20-20" name="__codelineno-20-20" href="#__codelineno-20-20"></a><span class="c1"># Beispiel: 12 m³/h erforderlich bei 40 m Druckhöhe</span>
+<a id="__codelineno-20-21" name="__codelineno-20-21" href="#__codelineno-20-21"></a><span class="n">optimized</span> <span class="o">=</span> <span class="n">optimize_pump_sizing</span><span class="p">(</span><span class="mf">12.0</span><span class="p">,</span> <span class="mf">40.0</span><span class="p">)</span>
+<a id="__codelineno-20-22" name="__codelineno-20-22" href="#__codelineno-20-22"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Optimierte Pumpengröße: </span><span class="si">{</span><span class="n">optimized</span><span class="o">.</span><span class="n">Q_nom</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> m³/h"</span><span class="p">)</span>
 </code></pre></div>
 <h3 id="2-mischoptimierung">2. Mischoptimierung<a class="headerlink" href="#2-mischoptimierung" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">optimize_mixing_strategy</span><span class="p">(</span><span class="n">substrate_type</span><span class="p">,</span> <span class="n">tank_volume</span><span class="p">):</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">    </span><span class="sd">"""Wähle optimale Mischstrategie basierend auf Substrat"""</span>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>    <span class="n">strategies</span> <span class="o">=</span> <span class="p">{</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>        <span class="s1">'liquid_manure'</span><span class="p">:</span> <span class="p">{</span>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>            <span class="s1">'intensity'</span><span class="p">:</span> <span class="s1">'low'</span><span class="p">,</span>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>            <span class="s1">'on_time_fraction'</span><span class="p">:</span> <span class="mf">0.20</span><span class="p">,</span>
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>            <span class="s1">'mixer_type'</span><span class="p">:</span> <span class="s1">'propeller'</span>
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>        <span class="p">},</span>
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>        <span class="s1">'energy_crops'</span><span class="p">:</span> <span class="p">{</span>
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>            <span class="s1">'intensity'</span><span class="p">:</span> <span class="s1">'medium'</span><span class="p">,</span>
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>            <span class="s1">'on_time_fraction'</span><span class="p">:</span> <span class="mf">0.25</span><span class="p">,</span>
-<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>            <span class="s1">'mixer_type'</span><span class="p">:</span> <span class="s1">'propeller'</span>
-<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>        <span class="p">},</span>
-<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a>        <span class="s1">'high_solids'</span><span class="p">:</span> <span class="p">{</span>
-<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a>            <span class="s1">'intensity'</span><span class="p">:</span> <span class="s1">'medium'</span><span class="p">,</span>
-<a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a>            <span class="s1">'on_time_fraction'</span><span class="p">:</span> <span class="mf">0.30</span><span class="p">,</span>
-<a id="__codelineno-17-18" name="__codelineno-17-18" href="#__codelineno-17-18"></a>            <span class="s1">'mixer_type'</span><span class="p">:</span> <span class="s1">'paddle'</span>
-<a id="__codelineno-17-19" name="__codelineno-17-19" href="#__codelineno-17-19"></a>        <span class="p">},</span>
-<a id="__codelineno-17-20" name="__codelineno-17-20" href="#__codelineno-17-20"></a>        <span class="s1">'fibrous'</span><span class="p">:</span> <span class="p">{</span>
-<a id="__codelineno-17-21" name="__codelineno-17-21" href="#__codelineno-17-21"></a>            <span class="s1">'intensity'</span><span class="p">:</span> <span class="s1">'high'</span><span class="p">,</span>
-<a id="__codelineno-17-22" name="__codelineno-17-22" href="#__codelineno-17-22"></a>            <span class="s1">'on_time_fraction'</span><span class="p">:</span> <span class="mf">0.35</span><span class="p">,</span>
-<a id="__codelineno-17-23" name="__codelineno-17-23" href="#__codelineno-17-23"></a>            <span class="s1">'mixer_type'</span><span class="p">:</span> <span class="s1">'paddle'</span>
-<a id="__codelineno-17-24" name="__codelineno-17-24" href="#__codelineno-17-24"></a>        <span class="p">}</span>
-<a id="__codelineno-17-25" name="__codelineno-17-25" href="#__codelineno-17-25"></a>    <span class="p">}</span>
-<a id="__codelineno-17-26" name="__codelineno-17-26" href="#__codelineno-17-26"></a>
-<a id="__codelineno-17-27" name="__codelineno-17-27" href="#__codelineno-17-27"></a>    <span class="n">strategy</span> <span class="o">=</span> <span class="n">strategies</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">substrate_type</span><span class="p">,</span> <span class="n">strategies</span><span class="p">[</span><span class="s1">'energy_crops'</span><span class="p">])</span>
-<a id="__codelineno-17-28" name="__codelineno-17-28" href="#__codelineno-17-28"></a>
-<a id="__codelineno-17-29" name="__codelineno-17-29" href="#__codelineno-17-29"></a>    <span class="n">mixer</span> <span class="o">=</span> <span class="n">Mixer</span><span class="p">(</span>
-<a id="__codelineno-17-30" name="__codelineno-17-30" href="#__codelineno-17-30"></a>        <span class="s2">"optimized_mixer"</span><span class="p">,</span>
-<a id="__codelineno-17-31" name="__codelineno-17-31" href="#__codelineno-17-31"></a>        <span class="n">mixer_type</span><span class="o">=</span><span class="n">strategy</span><span class="p">[</span><span class="s1">'mixer_type'</span><span class="p">],</span>
-<a id="__codelineno-17-32" name="__codelineno-17-32" href="#__codelineno-17-32"></a>        <span class="n">tank_volume</span><span class="o">=</span><span class="n">tank_volume</span><span class="p">,</span>
-<a id="__codelineno-17-33" name="__codelineno-17-33" href="#__codelineno-17-33"></a>        <span class="n">mixing_intensity</span><span class="o">=</span><span class="n">strategy</span><span class="p">[</span><span class="s1">'intensity'</span><span class="p">],</span>
-<a id="__codelineno-17-34" name="__codelineno-17-34" href="#__codelineno-17-34"></a>        <span class="n">intermittent</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-17-35" name="__codelineno-17-35" href="#__codelineno-17-35"></a>        <span class="n">on_time_fraction</span><span class="o">=</span><span class="n">strategy</span><span class="p">[</span><span class="s1">'on_time_fraction'</span><span class="p">]</span>
-<a id="__codelineno-17-36" name="__codelineno-17-36" href="#__codelineno-17-36"></a>    <span class="p">)</span>
-<a id="__codelineno-17-37" name="__codelineno-17-37" href="#__codelineno-17-37"></a>
-<a id="__codelineno-17-38" name="__codelineno-17-38" href="#__codelineno-17-38"></a>    <span class="k">return</span> <span class="n">mixer</span><span class="p">,</span> <span class="n">strategy</span>
-<a id="__codelineno-17-39" name="__codelineno-17-39" href="#__codelineno-17-39"></a>
-<a id="__codelineno-17-40" name="__codelineno-17-40" href="#__codelineno-17-40"></a><span class="c1"># Beispiel: Faserreiche Substrate</span>
-<a id="__codelineno-17-41" name="__codelineno-17-41" href="#__codelineno-17-41"></a><span class="n">mixer</span><span class="p">,</span> <span class="n">strategy</span> <span class="o">=</span> <span class="n">optimize_mixing_strategy</span><span class="p">(</span><span class="s1">'fibrous'</span><span class="p">,</span> <span class="mi">2000</span><span class="p">)</span>
-<a id="__codelineno-17-42" name="__codelineno-17-42" href="#__codelineno-17-42"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Optimierte Mischstrategie:"</span><span class="p">)</span>
-<a id="__codelineno-17-43" name="__codelineno-17-43" href="#__codelineno-17-43"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"- Typ: </span><span class="si">{</span><span class="n">strategy</span><span class="p">[</span><span class="s1">'mixer_type'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-17-44" name="__codelineno-17-44" href="#__codelineno-17-44"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"- Intensität: </span><span class="si">{</span><span class="n">strategy</span><span class="p">[</span><span class="s1">'intensity'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-17-45" name="__codelineno-17-45" href="#__codelineno-17-45"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"- Einschaltzeit: </span><span class="si">{</span><span class="n">strategy</span><span class="p">[</span><span class="s1">'on_time_fraction'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">optimize_mixing_strategy</span><span class="p">(</span><span class="n">substrate_type</span><span class="p">,</span> <span class="n">tank_volume</span><span class="p">):</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="w">    </span><span class="sd">"""Wähle optimale Mischstrategie basierend auf Substrat"""</span>
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>    <span class="n">strategies</span> <span class="o">=</span> <span class="p">{</span>
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>        <span class="s1">'liquid_manure'</span><span class="p">:</span> <span class="p">{</span>
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>            <span class="s1">'intensity'</span><span class="p">:</span> <span class="s1">'low'</span><span class="p">,</span>
+<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>            <span class="s1">'on_time_fraction'</span><span class="p">:</span> <span class="mf">0.20</span><span class="p">,</span>
+<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a>            <span class="s1">'mixer_type'</span><span class="p">:</span> <span class="s1">'propeller'</span>
+<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a>        <span class="p">},</span>
+<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>        <span class="s1">'energy_crops'</span><span class="p">:</span> <span class="p">{</span>
+<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a>            <span class="s1">'intensity'</span><span class="p">:</span> <span class="s1">'medium'</span><span class="p">,</span>
+<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a>            <span class="s1">'on_time_fraction'</span><span class="p">:</span> <span class="mf">0.25</span><span class="p">,</span>
+<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a>            <span class="s1">'mixer_type'</span><span class="p">:</span> <span class="s1">'propeller'</span>
+<a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a>        <span class="p">},</span>
+<a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a>        <span class="s1">'high_solids'</span><span class="p">:</span> <span class="p">{</span>
+<a id="__codelineno-21-16" name="__codelineno-21-16" href="#__codelineno-21-16"></a>            <span class="s1">'intensity'</span><span class="p">:</span> <span class="s1">'medium'</span><span class="p">,</span>
+<a id="__codelineno-21-17" name="__codelineno-21-17" href="#__codelineno-21-17"></a>            <span class="s1">'on_time_fraction'</span><span class="p">:</span> <span class="mf">0.30</span><span class="p">,</span>
+<a id="__codelineno-21-18" name="__codelineno-21-18" href="#__codelineno-21-18"></a>            <span class="s1">'mixer_type'</span><span class="p">:</span> <span class="s1">'paddle'</span>
+<a id="__codelineno-21-19" name="__codelineno-21-19" href="#__codelineno-21-19"></a>        <span class="p">},</span>
+<a id="__codelineno-21-20" name="__codelineno-21-20" href="#__codelineno-21-20"></a>        <span class="s1">'fibrous'</span><span class="p">:</span> <span class="p">{</span>
+<a id="__codelineno-21-21" name="__codelineno-21-21" href="#__codelineno-21-21"></a>            <span class="s1">'intensity'</span><span class="p">:</span> <span class="s1">'high'</span><span class="p">,</span>
+<a id="__codelineno-21-22" name="__codelineno-21-22" href="#__codelineno-21-22"></a>            <span class="s1">'on_time_fraction'</span><span class="p">:</span> <span class="mf">0.35</span><span class="p">,</span>
+<a id="__codelineno-21-23" name="__codelineno-21-23" href="#__codelineno-21-23"></a>            <span class="s1">'mixer_type'</span><span class="p">:</span> <span class="s1">'paddle'</span>
+<a id="__codelineno-21-24" name="__codelineno-21-24" href="#__codelineno-21-24"></a>        <span class="p">}</span>
+<a id="__codelineno-21-25" name="__codelineno-21-25" href="#__codelineno-21-25"></a>    <span class="p">}</span>
+<a id="__codelineno-21-26" name="__codelineno-21-26" href="#__codelineno-21-26"></a>
+<a id="__codelineno-21-27" name="__codelineno-21-27" href="#__codelineno-21-27"></a>    <span class="n">strategy</span> <span class="o">=</span> <span class="n">strategies</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">substrate_type</span><span class="p">,</span> <span class="n">strategies</span><span class="p">[</span><span class="s1">'energy_crops'</span><span class="p">])</span>
+<a id="__codelineno-21-28" name="__codelineno-21-28" href="#__codelineno-21-28"></a>
+<a id="__codelineno-21-29" name="__codelineno-21-29" href="#__codelineno-21-29"></a>    <span class="n">mixer</span> <span class="o">=</span> <span class="n">Mixer</span><span class="p">(</span>
+<a id="__codelineno-21-30" name="__codelineno-21-30" href="#__codelineno-21-30"></a>        <span class="s2">"optimized_mixer"</span><span class="p">,</span>
+<a id="__codelineno-21-31" name="__codelineno-21-31" href="#__codelineno-21-31"></a>        <span class="n">mixer_type</span><span class="o">=</span><span class="n">strategy</span><span class="p">[</span><span class="s1">'mixer_type'</span><span class="p">],</span>
+<a id="__codelineno-21-32" name="__codelineno-21-32" href="#__codelineno-21-32"></a>        <span class="n">tank_volume</span><span class="o">=</span><span class="n">tank_volume</span><span class="p">,</span>
+<a id="__codelineno-21-33" name="__codelineno-21-33" href="#__codelineno-21-33"></a>        <span class="n">mixing_intensity</span><span class="o">=</span><span class="n">strategy</span><span class="p">[</span><span class="s1">'intensity'</span><span class="p">],</span>
+<a id="__codelineno-21-34" name="__codelineno-21-34" href="#__codelineno-21-34"></a>        <span class="n">intermittent</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-21-35" name="__codelineno-21-35" href="#__codelineno-21-35"></a>        <span class="n">on_time_fraction</span><span class="o">=</span><span class="n">strategy</span><span class="p">[</span><span class="s1">'on_time_fraction'</span><span class="p">]</span>
+<a id="__codelineno-21-36" name="__codelineno-21-36" href="#__codelineno-21-36"></a>    <span class="p">)</span>
+<a id="__codelineno-21-37" name="__codelineno-21-37" href="#__codelineno-21-37"></a>
+<a id="__codelineno-21-38" name="__codelineno-21-38" href="#__codelineno-21-38"></a>    <span class="k">return</span> <span class="n">mixer</span><span class="p">,</span> <span class="n">strategy</span>
+<a id="__codelineno-21-39" name="__codelineno-21-39" href="#__codelineno-21-39"></a>
+<a id="__codelineno-21-40" name="__codelineno-21-40" href="#__codelineno-21-40"></a><span class="c1"># Beispiel: Faserreiche Substrate</span>
+<a id="__codelineno-21-41" name="__codelineno-21-41" href="#__codelineno-21-41"></a><span class="n">mixer</span><span class="p">,</span> <span class="n">strategy</span> <span class="o">=</span> <span class="n">optimize_mixing_strategy</span><span class="p">(</span><span class="s1">'fibrous'</span><span class="p">,</span> <span class="mi">2000</span><span class="p">)</span>
+<a id="__codelineno-21-42" name="__codelineno-21-42" href="#__codelineno-21-42"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Optimierte Mischstrategie:"</span><span class="p">)</span>
+<a id="__codelineno-21-43" name="__codelineno-21-43" href="#__codelineno-21-43"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"- Typ: </span><span class="si">{</span><span class="n">strategy</span><span class="p">[</span><span class="s1">'mixer_type'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-21-44" name="__codelineno-21-44" href="#__codelineno-21-44"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"- Intensität: </span><span class="si">{</span><span class="n">strategy</span><span class="p">[</span><span class="s1">'intensity'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-21-45" name="__codelineno-21-45" href="#__codelineno-21-45"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"- Einschaltzeit: </span><span class="si">{</span><span class="n">strategy</span><span class="p">[</span><span class="s1">'on_time_fraction'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 <h3 id="3-energieminimierung">3. Energieminimierung<a class="headerlink" href="#3-energieminimierung" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">minimize_mechanical_energy</span><span class="p">(</span><span class="n">plant_config</span><span class="p">):</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="w">    </span><span class="sd">"""Strategien zur Minimierung mechanischer Energie"""</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>    <span class="n">strategies</span> <span class="o">=</span> <span class="p">[]</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>    <span class="c1"># 1. Nutze intermittierend Mischen</span>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>    <span class="n">strategies</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>        <span class="s1">'name'</span><span class="p">:</span> <span class="s1">'Intermittierendes Mischen'</span><span class="p">,</span>
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>        <span class="s1">'saving'</span><span class="p">:</span> <span class="mf">0.70</span><span class="p">,</span>  <span class="c1"># 70% Einsparung</span>
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>        <span class="s1">'implementation'</span><span class="p">:</span> <span class="s1">'on_time_fraction=0.25'</span>
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>    <span class="p">})</span>
-<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>
-<a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a>    <span class="c1"># 2. Frequenzumrichter für Pumpen</span>
-<a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>    <span class="n">strategies</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
-<a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>        <span class="s1">'name'</span><span class="p">:</span> <span class="s1">'FU für Teillastbetrieb'</span><span class="p">,</span>
-<a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a>        <span class="s1">'saving'</span><span class="p">:</span> <span class="mf">0.30</span><span class="p">,</span>  <span class="c1"># 30% Einsparung bei Teillast</span>
-<a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a>        <span class="s1">'implementation'</span><span class="p">:</span> <span class="s1">'speed_control=True'</span>
-<a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a>    <span class="p">})</span>
-<a id="__codelineno-18-19" name="__codelineno-18-19" href="#__codelineno-18-19"></a>
-<a id="__codelineno-18-20" name="__codelineno-18-20" href="#__codelineno-18-20"></a>    <span class="c1"># 3. Richtige Dimensionierung</span>
-<a id="__codelineno-18-21" name="__codelineno-18-21" href="#__codelineno-18-21"></a>    <span class="n">strategies</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
-<a id="__codelineno-18-22" name="__codelineno-18-22" href="#__codelineno-18-22"></a>        <span class="s1">'name'</span><span class="p">:</span> <span class="s1">'Optimale Dimensionierung'</span><span class="p">,</span>
-<a id="__codelineno-18-23" name="__codelineno-18-23" href="#__codelineno-18-23"></a>        <span class="s1">'saving'</span><span class="p">:</span> <span class="mf">0.15</span><span class="p">,</span>  <span class="c1"># 15% durch Wirkungsgradoptimierung</span>
-<a id="__codelineno-18-24" name="__codelineno-18-24" href="#__codelineno-18-24"></a>        <span class="s1">'implementation'</span><span class="p">:</span> <span class="s1">'Q_nom = Q_required / 0.85'</span>
-<a id="__codelineno-18-25" name="__codelineno-18-25" href="#__codelineno-18-25"></a>    <span class="p">})</span>
-<a id="__codelineno-18-26" name="__codelineno-18-26" href="#__codelineno-18-26"></a>
-<a id="__codelineno-18-27" name="__codelineno-18-27" href="#__codelineno-18-27"></a>    <span class="c1"># 4. Niedrigere Mischintensität wo möglich</span>
-<a id="__codelineno-18-28" name="__codelineno-18-28" href="#__codelineno-18-28"></a>    <span class="n">strategies</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
-<a id="__codelineno-18-29" name="__codelineno-18-29" href="#__codelineno-18-29"></a>        <span class="s1">'name'</span><span class="p">:</span> <span class="s1">'Angepasste Mischintensität'</span><span class="p">,</span>
-<a id="__codelineno-18-30" name="__codelineno-18-30" href="#__codelineno-18-30"></a>        <span class="s1">'saving'</span><span class="p">:</span> <span class="mf">0.40</span><span class="p">,</span>  <span class="c1"># 40% durch niedrigere Intensität</span>
-<a id="__codelineno-18-31" name="__codelineno-18-31" href="#__codelineno-18-31"></a>        <span class="s1">'implementation'</span><span class="p">:</span> <span class="s1">'mixing_intensity="low" für Flüssigsubstrate'</span>
-<a id="__codelineno-18-32" name="__codelineno-18-32" href="#__codelineno-18-32"></a>    <span class="p">})</span>
-<a id="__codelineno-18-33" name="__codelineno-18-33" href="#__codelineno-18-33"></a>
-<a id="__codelineno-18-34" name="__codelineno-18-34" href="#__codelineno-18-34"></a>    <span class="n">total_potential</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s1">'saving'</span><span class="p">]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">strategies</span><span class="p">)</span>
-<a id="__codelineno-18-35" name="__codelineno-18-35" href="#__codelineno-18-35"></a>
-<a id="__codelineno-18-36" name="__codelineno-18-36" href="#__codelineno-18-36"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Energieminimierungsstrategien:"</span><span class="p">)</span>
-<a id="__codelineno-18-37" name="__codelineno-18-37" href="#__codelineno-18-37"></a>    <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">strategies</span><span class="p">:</span>
-<a id="__codelineno-18-38" name="__codelineno-18-38" href="#__codelineno-18-38"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"- </span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="s1">'saving'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> Einsparung"</span><span class="p">)</span>
-<a id="__codelineno-18-39" name="__codelineno-18-39" href="#__codelineno-18-39"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Umsetzung: </span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="s1">'implementation'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-18-40" name="__codelineno-18-40" href="#__codelineno-18-40"></a>
-<a id="__codelineno-18-41" name="__codelineno-18-41" href="#__codelineno-18-41"></a>    <span class="k">return</span> <span class="n">strategies</span>
-<a id="__codelineno-18-42" name="__codelineno-18-42" href="#__codelineno-18-42"></a>
-<a id="__codelineno-18-43" name="__codelineno-18-43" href="#__codelineno-18-43"></a><span class="n">strategies</span> <span class="o">=</span> <span class="n">minimize_mechanical_energy</span><span class="p">({})</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">minimize_mechanical_energy</span><span class="p">(</span><span class="n">plant_config</span><span class="p">):</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="w">    </span><span class="sd">"""Strategien zur Minimierung mechanischer Energie"""</span>
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>    <span class="n">strategies</span> <span class="o">=</span> <span class="p">[]</span>
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>
+<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>    <span class="c1"># 1. Nutze intermittierend Mischen</span>
+<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>    <span class="n">strategies</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>        <span class="s1">'name'</span><span class="p">:</span> <span class="s1">'Intermittierendes Mischen'</span><span class="p">,</span>
+<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a>        <span class="s1">'saving'</span><span class="p">:</span> <span class="mf">0.70</span><span class="p">,</span>  <span class="c1"># 70% Einsparung</span>
+<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a>        <span class="s1">'implementation'</span><span class="p">:</span> <span class="s1">'on_time_fraction=0.25'</span>
+<a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a>    <span class="p">})</span>
+<a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a>
+<a id="__codelineno-22-13" name="__codelineno-22-13" href="#__codelineno-22-13"></a>    <span class="c1"># 2. Frequenzumrichter für Pumpen</span>
+<a id="__codelineno-22-14" name="__codelineno-22-14" href="#__codelineno-22-14"></a>    <span class="n">strategies</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+<a id="__codelineno-22-15" name="__codelineno-22-15" href="#__codelineno-22-15"></a>        <span class="s1">'name'</span><span class="p">:</span> <span class="s1">'FU für Teillastbetrieb'</span><span class="p">,</span>
+<a id="__codelineno-22-16" name="__codelineno-22-16" href="#__codelineno-22-16"></a>        <span class="s1">'saving'</span><span class="p">:</span> <span class="mf">0.30</span><span class="p">,</span>  <span class="c1"># 30% Einsparung bei Teillast</span>
+<a id="__codelineno-22-17" name="__codelineno-22-17" href="#__codelineno-22-17"></a>        <span class="s1">'implementation'</span><span class="p">:</span> <span class="s1">'speed_control=True'</span>
+<a id="__codelineno-22-18" name="__codelineno-22-18" href="#__codelineno-22-18"></a>    <span class="p">})</span>
+<a id="__codelineno-22-19" name="__codelineno-22-19" href="#__codelineno-22-19"></a>
+<a id="__codelineno-22-20" name="__codelineno-22-20" href="#__codelineno-22-20"></a>    <span class="c1"># 3. Richtige Dimensionierung</span>
+<a id="__codelineno-22-21" name="__codelineno-22-21" href="#__codelineno-22-21"></a>    <span class="n">strategies</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+<a id="__codelineno-22-22" name="__codelineno-22-22" href="#__codelineno-22-22"></a>        <span class="s1">'name'</span><span class="p">:</span> <span class="s1">'Optimale Dimensionierung'</span><span class="p">,</span>
+<a id="__codelineno-22-23" name="__codelineno-22-23" href="#__codelineno-22-23"></a>        <span class="s1">'saving'</span><span class="p">:</span> <span class="mf">0.15</span><span class="p">,</span>  <span class="c1"># 15% durch Wirkungsgradoptimierung</span>
+<a id="__codelineno-22-24" name="__codelineno-22-24" href="#__codelineno-22-24"></a>        <span class="s1">'implementation'</span><span class="p">:</span> <span class="s1">'Q_nom = Q_required / 0.85'</span>
+<a id="__codelineno-22-25" name="__codelineno-22-25" href="#__codelineno-22-25"></a>    <span class="p">})</span>
+<a id="__codelineno-22-26" name="__codelineno-22-26" href="#__codelineno-22-26"></a>
+<a id="__codelineno-22-27" name="__codelineno-22-27" href="#__codelineno-22-27"></a>    <span class="c1"># 4. Niedrigere Mischintensität wo möglich</span>
+<a id="__codelineno-22-28" name="__codelineno-22-28" href="#__codelineno-22-28"></a>    <span class="n">strategies</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+<a id="__codelineno-22-29" name="__codelineno-22-29" href="#__codelineno-22-29"></a>        <span class="s1">'name'</span><span class="p">:</span> <span class="s1">'Angepasste Mischintensität'</span><span class="p">,</span>
+<a id="__codelineno-22-30" name="__codelineno-22-30" href="#__codelineno-22-30"></a>        <span class="s1">'saving'</span><span class="p">:</span> <span class="mf">0.40</span><span class="p">,</span>  <span class="c1"># 40% durch niedrigere Intensität</span>
+<a id="__codelineno-22-31" name="__codelineno-22-31" href="#__codelineno-22-31"></a>        <span class="s1">'implementation'</span><span class="p">:</span> <span class="s1">'mixing_intensity="low" für Flüssigsubstrate'</span>
+<a id="__codelineno-22-32" name="__codelineno-22-32" href="#__codelineno-22-32"></a>    <span class="p">})</span>
+<a id="__codelineno-22-33" name="__codelineno-22-33" href="#__codelineno-22-33"></a>
+<a id="__codelineno-22-34" name="__codelineno-22-34" href="#__codelineno-22-34"></a>    <span class="n">total_potential</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s1">'saving'</span><span class="p">]</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">strategies</span><span class="p">)</span>
+<a id="__codelineno-22-35" name="__codelineno-22-35" href="#__codelineno-22-35"></a>
+<a id="__codelineno-22-36" name="__codelineno-22-36" href="#__codelineno-22-36"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Energieminimierungsstrategien:"</span><span class="p">)</span>
+<a id="__codelineno-22-37" name="__codelineno-22-37" href="#__codelineno-22-37"></a>    <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">strategies</span><span class="p">:</span>
+<a id="__codelineno-22-38" name="__codelineno-22-38" href="#__codelineno-22-38"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"- </span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="s1">'saving'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> Einsparung"</span><span class="p">)</span>
+<a id="__codelineno-22-39" name="__codelineno-22-39" href="#__codelineno-22-39"></a>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Umsetzung: </span><span class="si">{</span><span class="n">s</span><span class="p">[</span><span class="s1">'implementation'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-22-40" name="__codelineno-22-40" href="#__codelineno-22-40"></a>
+<a id="__codelineno-22-41" name="__codelineno-22-41" href="#__codelineno-22-41"></a>    <span class="k">return</span> <span class="n">strategies</span>
+<a id="__codelineno-22-42" name="__codelineno-22-42" href="#__codelineno-22-42"></a>
+<a id="__codelineno-22-43" name="__codelineno-22-43" href="#__codelineno-22-43"></a><span class="n">strategies</span> <span class="o">=</span> <span class="n">minimize_mechanical_energy</span><span class="p">({})</span>
 </code></pre></div>
 <h2 id="fehlerbehebung">Fehlerbehebung<a class="headerlink" href="#fehlerbehebung" title="Permanent link">&para;</a></h2>
 <h3 id="problem-pumpe-liefert-unzureichenden-durchfluss">Problem: Pumpe liefert unzureichenden Durchfluss<a class="headerlink" href="#problem-pumpe-liefert-unzureichenden-durchfluss" title="Permanent link">&para;</a></h3>
 <p><strong>Diagnose:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="n">pump_result</span> <span class="o">=</span> <span class="n">pump</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="o">/</span><span class="mi">24</span><span class="p">,</span> <span class="p">{</span><span class="s1">'Q_setpoint'</span><span class="p">:</span> <span class="mi">15</span><span class="p">,</span> <span class="s1">'enable_pump'</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="k">if</span> <span class="n">pump_result</span><span class="p">[</span><span class="s1">'Q_actual'</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.8</span> <span class="o">*</span> <span class="n">pump_result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'Q_setpoint'</span><span class="p">,</span> <span class="mi">15</span><span class="p">):</span>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Niedriger Pumpendurchfluss - prüfe:"</span><span class="p">)</span>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"- Aktuelle Effizienz: </span><span class="si">{</span><span class="n">pump_result</span><span class="p">[</span><span class="s1">'efficiency'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"- Druckhöhe: </span><span class="si">{</span><span class="n">pump_result</span><span class="p">[</span><span class="s1">'pressure_actual'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> m"</span><span class="p">)</span>
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"- Ist Pumpe richtig dimensioniert für Anwendung?"</span><span class="p">)</span>
-<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>
-<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>    <span class="c1"># Prüfe ob Überlast</span>
-<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>    <span class="k">if</span> <span class="n">pump</span><span class="o">.</span><span class="n">speed_fraction</span> <span class="o">&gt;</span> <span class="mf">1.0</span><span class="p">:</span>
-<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"- WARNUNG: Pumpe überlastet!"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="n">pump_result</span> <span class="o">=</span> <span class="n">pump</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="o">/</span><span class="mi">24</span><span class="p">,</span> <span class="p">{</span><span class="s1">'Q_setpoint'</span><span class="p">:</span> <span class="mi">15</span><span class="p">,</span> <span class="s1">'enable_pump'</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="k">if</span> <span class="n">pump_result</span><span class="p">[</span><span class="s1">'Q_actual'</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.8</span> <span class="o">*</span> <span class="n">pump_result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'Q_setpoint'</span><span class="p">,</span> <span class="mi">15</span><span class="p">):</span>
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Niedriger Pumpendurchfluss - prüfe:"</span><span class="p">)</span>
+<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"- Aktuelle Effizienz: </span><span class="si">{</span><span class="n">pump_result</span><span class="p">[</span><span class="s1">'efficiency'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"- Druckhöhe: </span><span class="si">{</span><span class="n">pump_result</span><span class="p">[</span><span class="s1">'pressure_actual'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> m"</span><span class="p">)</span>
+<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"- Ist Pumpe richtig dimensioniert für Anwendung?"</span><span class="p">)</span>
+<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>
+<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>    <span class="c1"># Prüfe ob Überlast</span>
+<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>    <span class="k">if</span> <span class="n">pump</span><span class="o">.</span><span class="n">speed_fraction</span> <span class="o">&gt;</span> <span class="mf">1.0</span><span class="p">:</span>
+<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"- WARNUNG: Pumpe überlastet!"</span><span class="p">)</span>
 </code></pre></div>
 <p><strong>Lösungen:</strong><br />
 - Erhöhe Pumpengröße wenn konsistent überlastet<br />
@@ -3947,42 +4128,42 @@ Modell für diesen Schritt.</p>
 - Prüfe auf Blockaden oder Verschleiß  </p>
 <h3 id="problem-ruhrwerk-verbraucht-zu-viel-energie">Problem: Rührwerk verbraucht zu viel Energie<a class="headerlink" href="#problem-ruhrwerk-verbraucht-zu-viel-energie" title="Permanent link">&para;</a></h3>
 <p><strong>Diagnose:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="n">mixer_result</span> <span class="o">=</span> <span class="n">mixer</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="o">/</span><span class="mi">24</span><span class="p">,</span> <span class="p">{})</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="n">specific_power</span> <span class="o">=</span> <span class="n">mixer_result</span><span class="p">[</span><span class="s1">'P_consumed'</span><span class="p">]</span> <span class="o">/</span> <span class="n">mixer</span><span class="o">.</span><span class="n">tank_volume</span>  <span class="c1"># kW/m³</span>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="k">if</span> <span class="n">specific_power</span> <span class="o">&gt;</span> <span class="mf">6.0</span><span class="p">:</span>  <span class="c1"># Obergrenze für mittlere Intensität</span>
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Hohe spezifische Leistung: </span><span class="si">{</span><span class="n">specific_power</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> W/m³"</span><span class="p">)</span>
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Optimierungsoptionen:"</span><span class="p">)</span>
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">mixer</span><span class="o">.</span><span class="n">intermittent</span><span class="p">:</span>
-<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"- Aktiviere intermittierenden Betrieb (70</span><span class="si">% E</span><span class="s2">insparung)"</span><span class="p">)</span>
-<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>
-<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a>    <span class="k">if</span> <span class="n">mixer</span><span class="o">.</span><span class="n">mixing_intensity</span> <span class="o">==</span> <span class="s2">"high"</span><span class="p">:</span>
-<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"- Reduziere auf mittlere Intensität wenn möglich"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="n">mixer_result</span> <span class="o">=</span> <span class="n">mixer</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="o">/</span><span class="mi">24</span><span class="p">,</span> <span class="p">{})</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="n">specific_power</span> <span class="o">=</span> <span class="n">mixer_result</span><span class="p">[</span><span class="s1">'P_consumed'</span><span class="p">]</span> <span class="o">/</span> <span class="n">mixer</span><span class="o">.</span><span class="n">tank_volume</span>  <span class="c1"># kW/m³</span>
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="k">if</span> <span class="n">specific_power</span> <span class="o">&gt;</span> <span class="mf">6.0</span><span class="p">:</span>  <span class="c1"># Obergrenze für mittlere Intensität</span>
+<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Hohe spezifische Leistung: </span><span class="si">{</span><span class="n">specific_power</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> W/m³"</span><span class="p">)</span>
+<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Optimierungsoptionen:"</span><span class="p">)</span>
+<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>
+<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>    <span class="k">if</span> <span class="ow">not</span> <span class="n">mixer</span><span class="o">.</span><span class="n">intermittent</span><span class="p">:</span>
+<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"- Aktiviere intermittierenden Betrieb (70</span><span class="si">% E</span><span class="s2">insparung)"</span><span class="p">)</span>
+<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>
+<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>    <span class="k">if</span> <span class="n">mixer</span><span class="o">.</span><span class="n">mixing_intensity</span> <span class="o">==</span> <span class="s2">"high"</span><span class="p">:</span>
+<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"- Reduziere auf mittlere Intensität wenn möglich"</span><span class="p">)</span>
 </code></pre></div>
 <p><strong>Lösungen:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c1"># Implementiere intermittierenden Betrieb</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="n">mixer_optimized</span> <span class="o">=</span> <span class="n">Mixer</span><span class="p">(</span>
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>    <span class="s2">"mix1"</span><span class="p">,</span>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>    <span class="n">tank_volume</span><span class="o">=</span><span class="n">mixer</span><span class="o">.</span><span class="n">tank_volume</span><span class="p">,</span>
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>    <span class="n">mixing_intensity</span><span class="o">=</span><span class="s2">"medium"</span><span class="p">,</span>
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a>    <span class="n">intermittent</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>    <span class="n">on_time_fraction</span><span class="o">=</span><span class="mf">0.25</span>  <span class="c1"># 75% Energieeinsparung</span>
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="c1"># Implementiere intermittierenden Betrieb</span>
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="n">mixer_optimized</span> <span class="o">=</span> <span class="n">Mixer</span><span class="p">(</span>
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>    <span class="s2">"mix1"</span><span class="p">,</span>
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>    <span class="n">tank_volume</span><span class="o">=</span><span class="n">mixer</span><span class="o">.</span><span class="n">tank_volume</span><span class="p">,</span>
+<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>    <span class="n">mixing_intensity</span><span class="o">=</span><span class="s2">"medium"</span><span class="p">,</span>
+<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>    <span class="n">intermittent</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>    <span class="n">on_time_fraction</span><span class="o">=</span><span class="mf">0.25</span>  <span class="c1"># 75% Energieeinsparung</span>
+<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a><span class="p">)</span>
 </code></pre></div>
 <h3 id="problem-schlechte-mischqualitat">Problem: Schlechte Mischqualität<a class="headerlink" href="#problem-schlechte-mischqualitat" title="Permanent link">&para;</a></h3>
 <p><strong>Diagnose:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="k">if</span> <span class="n">mixer_result</span><span class="p">[</span><span class="s1">'mixing_quality'</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.7</span><span class="p">:</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Niedrige Mischqualität: </span><span class="si">{</span><span class="n">mixer_result</span><span class="p">[</span><span class="s1">'mixing_quality'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mischzeit: </span><span class="si">{</span><span class="n">mixer_result</span><span class="p">[</span><span class="s1">'mixing_time'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> min"</span><span class="p">)</span>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Reynolds-Zahl: </span><span class="si">{</span><span class="n">mixer_result</span><span class="p">[</span><span class="s1">'reynolds_number'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>    <span class="k">if</span> <span class="n">mixer_result</span><span class="p">[</span><span class="s1">'reynolds_number'</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">1000</span><span class="p">:</span>
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"- Laminare Strömung - erhöhe Drehzahl oder Rührblattgröße"</span><span class="p">)</span>
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>
-<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a>    <span class="k">if</span> <span class="n">mixer_result</span><span class="p">[</span><span class="s1">'mixing_time'</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">30</span><span class="p">:</span>
-<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"- Lange Mischzeit - erhöhe Intensität oder Einschaltzeit"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="k">if</span> <span class="n">mixer_result</span><span class="p">[</span><span class="s1">'mixing_quality'</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mf">0.7</span><span class="p">:</span>
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Niedrige Mischqualität: </span><span class="si">{</span><span class="n">mixer_result</span><span class="p">[</span><span class="s1">'mixing_quality'</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mischzeit: </span><span class="si">{</span><span class="n">mixer_result</span><span class="p">[</span><span class="s1">'mixing_time'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> min"</span><span class="p">)</span>
+<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Reynolds-Zahl: </span><span class="si">{</span><span class="n">mixer_result</span><span class="p">[</span><span class="s1">'reynolds_number'</span><span class="p">]</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a>
+<a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a>    <span class="k">if</span> <span class="n">mixer_result</span><span class="p">[</span><span class="s1">'reynolds_number'</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">1000</span><span class="p">:</span>
+<a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"- Laminare Strömung - erhöhe Drehzahl oder Rührblattgröße"</span><span class="p">)</span>
+<a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a>
+<a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>    <span class="k">if</span> <span class="n">mixer_result</span><span class="p">[</span><span class="s1">'mixing_time'</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">30</span><span class="p">:</span>
+<a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a>        <span class="nb">print</span><span class="p">(</span><span class="s2">"- Lange Mischzeit - erhöhe Intensität oder Einschaltzeit"</span><span class="p">)</span>
 </code></pre></div>
 <p><strong>Lösungen:</strong><br />
 - Erhöhe Mischintensität für schwierige Substrate<br />
