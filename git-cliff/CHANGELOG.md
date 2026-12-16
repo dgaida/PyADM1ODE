@@ -6,7 +6,17 @@ All notable changes to this project will be documented in this file.
 
 ### Features
 
+- Substrate quality over time, pipe friction and Buswell gas  
+
+## [0.7.5] - 2026-12-08
+
+### Features
+
 - Recirculation, internal heat sources and plant indicators  
+
+### Miscellaneous Tasks
+
+- Auto version and badges [skip ci]  
 
 ## [0.7.4] - 2026-12-05
 
