@@ -49,7 +49,7 @@ class TestInoculumChargeBookkeeping:
 
     def test_tank_without_substrate_matches_the_reference_ion_difference(self, feedstock):
         """Its buffer is carried by ammonium, so the strong-ion difference stays small."""
-        state = _digester(feedstock)._build_pre_inoculated_state([0.0, 0.0])
+        state = _digester(feedstock, T_ad=298.15)._build_pre_inoculated_state([0.0, 0.0])
         difference = state[_IDX_S_CATION] - state[_IDX_S_ANION]
         assert difference == pytest.approx(_REFERENCE_ION_DIFFERENCE, abs=5e-4)
 
@@ -79,12 +79,29 @@ class TestTacIndicator:
         d.initialize({"Q_substrates": [0.0, 0.0]})
         assert 3.0 < d._compute_indicators()["TAC"] < 20.0
 
+    def test_pure_nahco3_matches_theoretical_titration(self, feedstock):
+        """0.1 M NaHCO3 at pH 7.0 titrates to ~3.872 kg CaCO3/m3 at endpoint pH 5."""
+        d = _digester(feedstock, T_ad=298.15)
+        st = [0.0] * 41
+        K_a_co2 = 10.0**-6.35
+        S_H = 10.0**-7.0
+        st[9] = 0.1  # S_co2 (total IC)
+        st[35] = 0.1 * K_a_co2 / (K_a_co2 + S_H)  # S_hco3_ion
+        st[29] = st[35]  # Na+ spectator cation
+        d.adm1_state = st
+        tac_with_na = d._compute_indicators()["TAC"]
+        assert tac_with_na == pytest.approx(3.8721, rel=1e-3)
+        # Spectator strong ions must not change titration alkalinity.
+        d.adm1_state[29] = 0.5
+        assert d._compute_indicators()["TAC"] == pytest.approx(tac_with_na, rel=1e-12)
+
     def test_guard_reports_nan_and_warns_once(self, feedstock, monkeypatch):
-        """A state whose strong ions exceed the buffer yields NaN, not a huge FOS/TAC."""
+        """A state whose weak-base species fall below the pH 5 endpoint yields NaN."""
         monkeypatch.setattr(Digester, "_tac_warned", False, raising=False)
         d = _digester(feedstock)
         d.initialize({"Q_substrates": [0.0, 0.0]})
-        d.adm1_state[_IDX_S_CATION] = 0.5  # far beyond the carbonate buffer
+        # Zero dissociated bases while keeping total pools positive (acidified below pH 5).
+        d.adm1_state[31:37] = [0.0] * 6
 
         with pytest.warns(RuntimeWarning, match="TAC <= 0"):
             first = d._compute_indicators()["TAC"]

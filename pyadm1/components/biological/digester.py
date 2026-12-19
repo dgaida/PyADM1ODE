@@ -557,8 +557,8 @@ class Digester(Component):
         K_a_bu = 10.0**-4.82
         K_a_pro = 10.0**-4.88
         K_a_ac = 10.0**-4.76
-        K_a_co2 = 10.0**-6.35
-        K_a_IN = 10.0**-9.25
+        K_a_co2 = 10.0**-6.35 * np.exp((7646.0 / (100.0 * R_gas)) * (1.0 / T_base - 1.0 / T_ad))
+        K_a_IN = 10.0**-9.25 * np.exp((51965.0 / (100.0 * R_gas)) * (1.0 / T_base - 1.0 / T_ad))
         K_w = 1.0e-14 * np.exp((55900.0 / (100.0 * R_gas)) * (1.0 / T_base - 1.0 / T_ad))
 
         # --- Target pH 7 and typical healthy-digester dissolved concentrations ---
@@ -750,29 +750,21 @@ class Digester(Component):
             + (ion_pro_mol - a_pro * total_pro_mol)
             + (ion_bu_mol - a_bu * total_bu_mol)
             + (ion_va_mol - a_va * total_va_mol)
-            + float(st[_IDX_S_ANION])
-            - float(st[_IDX_S_CATION])
         )
         tac = 50.0 * tac_mol
 
         if tac <= 0.0:
-            # An acid capacity of zero or less is chemically impossible for a
-            # digestate at neutral pH: it means the state's strong-ion
-            # difference does not match its weak-acid buffer (a state not built
-            # by this library), so the ion term of the TAC formula
-            # over-subtracts. Reporting NaN keeps
-            # the artefact out of FOS/TAC ratios — dividing by a value drifting
-            # through zero produced numbers in the 1e9 range — and makes the
-            # broken state visible instead of silently plausible.
+            # An acid capacity of zero or less indicates an acidified or
+            # inconsistent state whose weak-base species do not exceed the
+            # pH 5 titration endpoint. Reporting NaN keeps the artefact out
+            # of FOS/TAC ratios instead of dividing by a value near zero.
             if not Digester._tac_warned:
                 Digester._tac_warned = True
                 warnings.warn(
                     f"Digester '{self.component_id}': TAC <= 0 "
-                    f"({tac:.3g} kg CaCO3/m3). The strong-ion difference "
-                    f"S_cation-S_anion={float(st[_IDX_S_CATION]) - float(st[_IDX_S_ANION]):.4g} "
-                    "kmol/m3 exceeds the carbonate buffer, which the ADM1da TAC "
-                    "formula subtracts — usually a sign that the state carries "
-                    "too little ammonium. TAC/FOS-TAC reported as NaN.",
+                    f"({tac:.3g} kg CaCO3/m3). Weak-base buffering species do "
+                    "not exceed the pH 5 titration endpoint. "
+                    "TAC/FOS-TAC reported as NaN.",
                     RuntimeWarning,
                     stacklevel=2,
                 )
@@ -874,7 +866,7 @@ class Digester(Component):
             Q_in = float(inputs["Q_in"])
             state_in = inputs["state_in"]
 
-            self.adm1.create_influent(self.Q_substrates, int(t / dt))
+            self.adm1.create_influent(self.Q_substrates, round(t / dt))
             Q_sub = float(np.sum(self.adm1._Q)) if self.adm1._Q is not None else 0.0
             Q_total = Q_in + Q_sub
             q_liquid_in = max(Q_in, 0.0)
@@ -893,7 +885,7 @@ class Digester(Component):
                 # collapse the per-substrate breakdown into a single mixed flow.
                 self.adm1._Q = [Q_total]
         else:
-            self.adm1.create_influent(self.Q_substrates, int(t / dt))
+            self.adm1.create_influent(self.Q_substrates, round(t / dt))
             q_fresh = float(np.sum(self.adm1._Q)) if self.adm1._Q is not None else 0.0
         q_recirculation = min(max(float(inputs.get("Q_recirculation", 0.0)), 0.0), q_liquid_in)
 

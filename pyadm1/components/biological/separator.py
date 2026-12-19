@@ -307,7 +307,7 @@ class Separator(Component):
         vs_sep_eff = min(self.separation_efficiency * 1.1, 0.95)
 
         m_TS_solid = m_TS_total * self.separation_efficiency  # kg/d to solid
-        m_VS_solid = m_VS_total * vs_sep_eff  # kg/d VS to solid
+        m_VS_solid = min(m_VS_total * vs_sep_eff, m_TS_solid)  # kg/d VS to solid (VS <= TS)
 
         m_TS_liquid = m_TS_total - m_TS_solid  # kg/d to liquid
         m_VS_liquid = m_VS_total - m_VS_solid  # kg/d VS to liquid

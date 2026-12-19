@@ -951,8 +951,6 @@ def tac_torch(x: torch.Tensor, p: Adm1TorchParams) -> torch.Tensor:
         + (x[..., _IDX_S_PRO_ION] / _COD_PRO - a_pro * x[..., _IDX_S_PRO] / _COD_PRO)
         + (x[..., _IDX_S_BU_ION] / _COD_BU - a_bu * x[..., _IDX_S_BU] / _COD_BU)
         + (x[..., _IDX_S_VA_ION] / _COD_VA - a_va * x[..., _IDX_S_VA] / _COD_VA)
-        + x[..., _IDX_S_ANION]
-        - x[..., _IDX_S_CATION]
     )
     return 50.0 * tac_mol
 
