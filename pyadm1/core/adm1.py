@@ -1268,7 +1268,11 @@ class ADM1:
         # Free ammonia leaves with the gas [kmol N per m³ liquid and day]. Its
         # gas concentration follows the liquid without delay, and the gas
         # leaves at ``Rho_T_11 * V_gas / pTOTAL`` m³/d.
-        Rho_T_nh3 = Rho_T_11 * self._V_gas / (pTOTAL * self.V_liq) * self._K_H_nh3 * S_nh3 if Rho_T_11 > 0.0 else 0.0
+        Rho_T_nh3 = (
+            Rho_T_11 * self._V_gas / (pTOTAL * self.V_liq) * self._K_H_nh3 * S_nh3
+            if Rho_T_11 > 0.0 and pTOTAL > 0.0
+            else 0.0
+        )
 
         # ---- Carbon stoichiometry coefficients for S_co2 balance --------
         C = st
@@ -1489,9 +1493,13 @@ class ADM1:
         diff_S_nh3 = D_in * s_in[36] - D_out * S_nh3 - Rho_A_IN - Rho_T_nh3
 
         # --- Gas phase (37–40) ---
-        diff_p_h2 = Rho_T_h2 * self._RT / 16.0 - p_gas_h2 / pTOTAL * Rho_T_11
-        diff_p_ch4 = Rho_T_ch4 * self._RT / 64.0 - p_gas_ch4 / pTOTAL * Rho_T_11
-        diff_p_co2 = Rho_T_co2 * self._RT - p_gas_co2 / pTOTAL * Rho_T_11
+        if pTOTAL > 0.0:
+            inv_p = Rho_T_11 / pTOTAL
+        else:
+            inv_p = 0.0
+        diff_p_h2 = Rho_T_h2 * self._RT / 16.0 - p_gas_h2 * inv_p
+        diff_p_ch4 = Rho_T_ch4 * self._RT / 64.0 - p_gas_ch4 * inv_p
+        diff_p_co2 = Rho_T_co2 * self._RT - p_gas_co2 * inv_p
         diff_pTOT = self._RT / 16.0 * Rho_T_h2 + self._RT / 64.0 * Rho_T_ch4 + self._RT * Rho_T_co2 - Rho_T_11
 
         return (

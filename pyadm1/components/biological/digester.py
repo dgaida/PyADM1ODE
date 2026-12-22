@@ -874,7 +874,7 @@ class Digester(Component):
             Q_in = float(inputs["Q_in"])
             state_in = inputs["state_in"]
 
-            self.adm1.create_influent(self.Q_substrates, int(t / dt))
+            self.adm1.create_influent(self.Q_substrates, round(t / dt))
             Q_sub = float(np.sum(self.adm1._Q)) if self.adm1._Q is not None else 0.0
             Q_total = Q_in + Q_sub
             q_liquid_in = max(Q_in, 0.0)
@@ -893,7 +893,7 @@ class Digester(Component):
                 # collapse the per-substrate breakdown into a single mixed flow.
                 self.adm1._Q = [Q_total]
         else:
-            self.adm1.create_influent(self.Q_substrates, int(t / dt))
+            self.adm1.create_influent(self.Q_substrates, round(t / dt))
             q_fresh = float(np.sum(self.adm1._Q)) if self.adm1._Q is not None else 0.0
         q_recirculation = min(max(float(inputs.get("Q_recirculation", 0.0)), 0.0), q_liquid_in)
 

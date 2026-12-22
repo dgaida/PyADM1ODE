@@ -1210,7 +1210,7 @@ class Feedstock:
         alpha_IN = s.Kain_35 / (s.Kain_35 + S_H)
 
         S_hco3 = Feedstock._calc_bicarbonate(s, acids, alpha)
-        S_co2 = max(S_hco3, 0.0)
+        S_co2 = max(S_hco3, 0.0) * (1.0 + S_H / s.Kaco2_35)
 
         ions = {key: alpha[key] * acids[key] for key in acids}
         S_nh3 = alpha_IN * S_nh4
@@ -1294,6 +1294,7 @@ class Feedstock:
         fTS = s.TS / 1000.0
 
         f_fiber_deg = fTS * s.fRF * s.fOTSrf
+        f_fiber_inert = fTS * s.fRF * (1.0 - s.fOTSrf)
         f_protein = fTS * s.fRP
         f_lipid = fTS * s.fRFe
         f_NFE = fTS - fTS * s.fRF - f_protein - f_lipid - fTS * s.fRA
@@ -1308,6 +1309,7 @@ class Feedstock:
 
         X_ch_raw_NFE = f_NFE * rho / s.M_Xch
         X_ch_raw_fiber = f_fiber_deg * rho / s.M_Xch
+        X_fiber_inert = f_fiber_inert * rho / s.M_Xch
         return {
             "X_PS_ch": (X_ch_raw_fiber + X_ch_raw_NFE * s.fsOTS) * f_deg,
             "X_PS_pr": X_pr_raw * f_deg * s.fsOTS,
@@ -1315,7 +1317,7 @@ class Feedstock:
             "X_PF_ch": X_ch_raw_NFE * f_deg * s.ffOTS,
             "X_PF_pr": X_pr_raw * f_deg * s.ffOTS,
             "X_PF_li": X_li_raw * f_deg * s.ffOTS,
-            "X_I": X_org_raw * s.aXI,
+            "X_I": X_org_raw * s.aXI + X_fiber_inert,
             "S_I": X_org_raw * s.aSi,
         }
 
